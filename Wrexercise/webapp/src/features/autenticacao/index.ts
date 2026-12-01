@@ -11,10 +11,4 @@ export {
   useSair,
   useSessao,
 } from "./useSessao";
-export type {
-  EntrarData,
-  FeatureFlag,
-  ModoInicio,
-  RegistrarData,
-  Usuario,
-} from "./useSessao";
+export type { FeatureFlag } from "./useSessao";

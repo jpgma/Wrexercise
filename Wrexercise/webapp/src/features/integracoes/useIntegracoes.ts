@@ -10,10 +10,10 @@ export const appIntegracaoLabels: Record<AppIntegracao, string> = {
   Movr: "Movr",
 };
 
-export type SituacaoRascunho = "Pendente" | "Postada" | "Expirada";
+type SituacaoRascunho = "Pendente" | "Postada" | "Expirada";
 
 /** O treino que um app conectado preparou para o formulário de registro. */
-export type Rascunho = {
+type Rascunho = {
   id: string;
   app: AppIntegracao;
   tipo: TipoAtividade;
@@ -35,7 +35,7 @@ export type AppConectado = {
 
 const appsConectadosKey = ["apps-conectados"] as const;
 
-export function rascunhoKey(rascunhoId: string) {
+function rascunhoKey(rascunhoId: string) {
   return ["rascunhos", rascunhoId] as const;
 }
 
@@ -74,7 +74,7 @@ export function useDesconectarApp() {
   });
 }
 
-export type AutorizarAppData = {
+type AutorizarAppData = {
   app: AppIntegracao;
   codeChallenge: string;
   redirectUri: string;

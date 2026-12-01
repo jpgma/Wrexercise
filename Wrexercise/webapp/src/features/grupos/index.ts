@@ -10,13 +10,7 @@ export {
   useSairDoGrupo,
   useTransferirGrupo,
 } from "./useGrupos";
-export type {
-  CriarGrupoData,
-  Grupo,
-  GrupoResumo,
-  Membro,
-  Papel,
-} from "./useGrupos";
+export type { Papel } from "./useGrupos";
 export {
   canAlterarPapel,
   canConvidar,

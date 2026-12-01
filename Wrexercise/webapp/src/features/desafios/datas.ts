@@ -91,7 +91,3 @@ export function formatarDiaEMes(data: string): string {
 export function formatarSemanaCurta(data: string): string {
   return `${data.slice(8)}/${data.slice(5, 7)}`;
 }
-
-export function formatarDuracao(segundos: number): string {
-  return `${Math.round(segundos / 60)} min`;
-}

@@ -32,7 +32,6 @@ internal static class AtividadesRoutes
     public static void MapAtividadesRoutes(this IEndpointRouteBuilder routes)
     {
         var autenticado = routes.MapGroup("").RequireSessao();
-        autenticado.MapGet("/api/atividades/recentes", ListarRecentes.HandleAsync);
         autenticado.MapGet("/api/atividades/em-andamento", ObterTreinoAtual.HandleAsync);
 
         var doGrupo = routes.MapGroup("/api/grupos/{grupoId:guid}/atividades").RequireSessao();

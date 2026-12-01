@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -94,13 +95,14 @@ function Galeria({
     };
   }, []);
 
-  useLayoutEffect(() => {
+  const rolarAoInicial = useEffectEvent(() => {
     const trilho = trilhoRef.current;
     if (trilho && total > 0) {
       trilho.scrollLeft = indiceInicial * trilho.clientWidth;
     }
-    // Só ao chegar as evidências: depois disso, a posição é de quem rola.
-  }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
+  // Só ao chegar as evidências: depois disso, a posição é de quem rola.
+  useLayoutEffect(() => rolarAoInicial(), [total]);
 
   // Trocar de slide pausa o vídeo que ficou para trás.
   useEffect(() => {

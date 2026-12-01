@@ -18,7 +18,6 @@ export {
   PoseNoRegistro,
   useEnviarPose,
 } from "./PoseNoRegistro";
-export { useImitaEuAberto } from "./useConvocacoes";
 export { EnergiaPerfil } from "./SaldoEnergia";
 export { LojaCartas } from "./LojaCartas";
 export { EditorAvatar } from "./EditorAvatar";

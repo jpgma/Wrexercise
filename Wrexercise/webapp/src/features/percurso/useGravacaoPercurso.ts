@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import type { TipoAtividade } from "@/features/atividades";
 import { ApiError } from "@/services/api";
 import {
@@ -64,7 +70,7 @@ export async function iniciarGravacaoPercurso(atividadeId: string) {
 }
 
 /** Esquece o percurso deste aparelho: depois de terminar (e enviar tudo) ou de cancelar o treino. */
-export async function descartarGravacaoPercurso(atividadeId: string) {
+async function descartarGravacaoPercurso(atividadeId: string) {
   emMemoria.delete(atividadeId);
   await apagarRascunho(chave(atividadeId));
 }
@@ -238,6 +244,11 @@ export function useGravacaoPercurso({
     );
   }, [aoReceber, pararGps]);
 
+  // O último ponto do servidor só importa na primeira leitura: não recomeça a leitura do buffer.
+  const proximoSeqAoRetomar = useEffectEvent((seq: number) =>
+    Math.max(seq, ultimoSeqServidor + 1),
+  );
+
   // Descobre se este aparelho é o que grava, e continua de onde parou.
   useEffect(() => {
     if (!temPercurso) return;
@@ -253,7 +264,7 @@ export function useGravacaoPercurso({
       // Cada reabertura é um trecho novo: a lacuna não conta.
       buffer.current = {
         ...lido,
-        proximoSeq: Math.max(lido.proximoSeq, ultimoSeqServidor + 1),
+        proximoSeq: proximoSeqAoRetomar(lido.proximoSeq),
         segmento: lido.segmento + 1,
       };
       setPendentes([...lido.pendentes]);
@@ -264,8 +275,6 @@ export function useGravacaoPercurso({
     return () => {
       ativo = false;
     };
-    // O último ponto do servidor só importa na primeira leitura.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [atividadeId, temPercurso, salvar, app]);
 
   // Grava com a tela à mostra; ao sair, guarda tudo; ao voltar, um trecho novo.

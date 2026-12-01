@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "react-router";
 import {
   animacoes,
@@ -160,7 +166,7 @@ export function useFoco({
   }, []);
 
   // Ao abrir, o alvo gira até `sul`; ao fechar ou trocar, quem saiu gira de volta para o centro.
-  useEffect(() => {
+  const trocarAlvo = useEffectEvent(() => {
     const saiu = anterior.current;
     anterior.current = alvoId;
     if (saiu === alvoId) return;
@@ -205,9 +211,9 @@ export function useFoco({
         (ok) => ok && atuar(alvoId, pose("parado", "sul")),
       );
     }
-    // Só a troca de alvo recomeça o giro.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [alvoId]);
+  });
+  // Só a troca de alvo recomeça o giro.
+  useEffect(() => trocarAlvo(), [alvoId]);
 
   useEffect(
     () => () => {

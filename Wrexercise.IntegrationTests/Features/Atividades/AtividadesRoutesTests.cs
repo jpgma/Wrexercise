@@ -152,21 +152,6 @@ public sealed class AtividadesRoutesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Recentes_AgregaVariosGrupos()
-    {
-        var ana = await _host.CreateUsuarioAsync();
-        var grupoA = await _host.CreateGrupoAsync(ana, "A");
-        var grupoB = await _host.CreateGrupoAsync(ana, "B");
-        await PostAtividadeAsync(ana, grupoA, Valid());
-        await PostAtividadeAsync(ana, grupoB, Valid() with { Tipo = TipoAtividade.Yoga });
-
-        var response = await ana.Client.GetAsync("/api/atividades/recentes", Token);
-        response.EnsureSuccessStatusCode();
-        var pagina = await response.Content.ReadFromJsonAsync(AppJsonContext.Default.AtividadesPaginadasResponse, Token);
-        Assert.Equal(2, pagina!.Atividades.Count);
-    }
-
-    [Fact]
     public async Task Progresso_ContaAtividadeElegivelNaSemana()
     {
         var ana = await _host.CreateUsuarioAsync();

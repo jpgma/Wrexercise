@@ -11,26 +11,26 @@ import {
 
 export type Papel = "Proprietario" | "Administrador" | "Membro";
 
-export type GrupoResumo = {
+type GrupoResumo = {
   id: string;
   nome: string;
   papel: Papel;
   totalMembros: number;
 };
 
-export type Grupo = GrupoResumo & {
+type Grupo = GrupoResumo & {
   fusoHorario: string;
   maxMembros: number;
 };
 
-export type Membro = {
+type Membro = {
   usuarioId: string;
   nomeExibicao: string;
   papel: Papel;
   joinedAt: string;
 };
 
-export type CriarGrupoData = {
+type CriarGrupoData = {
   nome: string;
   fusoHorario: string;
 };

@@ -3,7 +3,6 @@ import type {
   OrigemDataCaptura,
   SituacaoVerificacao,
   TipoAtividade,
-  TipoComprovacao,
 } from "./types";
 
 export const tipoAtividadeLabels: Record<TipoAtividade, string> = {
@@ -24,12 +23,6 @@ export const tipoAtividadeLabels: Record<TipoAtividade, string> = {
 export const tiposAtividade = Object.keys(
   tipoAtividadeLabels,
 ) as TipoAtividade[];
-
-export const tipoComprovacaoLabels: Record<TipoComprovacao, string> = {
-  RegistroManual: "Registro manual",
-  Fotografia: "Fotografia",
-  CapturaDeTela: "Captura de tela",
-};
 
 export const situacaoVerificacaoLabels: Record<SituacaoVerificacao, string> = {
   EmAndamento: "Ao vivo",

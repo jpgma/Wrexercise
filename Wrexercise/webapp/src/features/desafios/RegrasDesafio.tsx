@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { getRotuloMeta } from "./metas";
-import { formatarData, formatarDuracao, getTotalSemanas } from "./datas";
+import { formatarDuracao } from "@/features/atividades";
+import { formatarData, getTotalSemanas } from "./datas";
 import type { Desafio } from "./useDesafios";
 
 function Regra({

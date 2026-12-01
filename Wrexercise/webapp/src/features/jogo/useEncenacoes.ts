@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   animacoes,
   type Direcao,
@@ -161,7 +167,7 @@ export function useEncenacoes({
     .map((r) => `${r.id}:${r.efeito}`)
     .join(",")}|${despertos.join(",")}`;
 
-  useEffect(() => {
+  const encenar = useEffectEvent(() => {
     if (chave === "|||") return;
     const fila = novas;
     pendentes.current = fila.map((j) => j.id);
@@ -527,9 +533,9 @@ export function useEncenacoes({
       setAtiva(false);
       setBrilho(false);
     };
-    // Recomeça só quando muda o conjunto de Jogadas novas; o fim é tratado por `encerrar`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chave]);
+  });
+  // Recomeça só quando muda o conjunto de Jogadas novas; o fim é tratado por `encerrar`.
+  useEffect(() => encenar(), [chave]);
 
   return { atuacoes, carta, ativa, brilho, pular: encerrar };
 }

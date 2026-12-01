@@ -79,25 +79,6 @@ export function useFilaAvaliacao(grupoId: string) {
   });
 }
 
-export function useAtividadesRecentes(enabled: boolean) {
-  return useInfiniteQuery({
-    queryKey: [...atividadesKey, "recentes"],
-    queryFn: async ({ pageParam, signal }) => {
-      const params = new URLSearchParams({ limite: "10" });
-      if (pageParam) params.set("cursor", pageParam);
-      const { atividades, proximoCursor } = await getJson<{
-        atividades: AtividadeResumo[];
-        proximoCursor: string | null;
-      }>(`/api/atividades/recentes?${params}`, signal);
-      return { atividades, proximoCursor };
-    },
-    initialPageParam: null as string | null,
-    getNextPageParam: (last) => last.proximoCursor,
-    enabled,
-    retry: shouldRetry,
-  });
-}
-
 export function useAtividade(id: string, enabled = true) {
   return useQuery({
     queryKey: atividadeKey(id),
@@ -118,9 +99,6 @@ export function useExcluirAtividade(id: string, grupoId: string) {
       void queryClient.invalidateQueries({
         queryKey: atividadesDoGrupoKey(grupoId),
       });
-      void queryClient.invalidateQueries({
-        queryKey: [...atividadesKey, "recentes"],
-      });
       void queryClient.invalidateQueries({ queryKey: ["desafios"] });
       void queryClient.invalidateQueries({ queryKey: gruposKey });
       void queryClient.invalidateQueries({ queryKey: ["jogo"] });
@@ -138,9 +116,6 @@ export function useCorrigirDuracao(id: string, grupoId: string) {
       queryClient.setQueryData(atividadeKey(id), atividade);
       void queryClient.invalidateQueries({
         queryKey: atividadesDoGrupoKey(grupoId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: [...atividadesKey, "recentes"],
       });
       // A duração muda a meta do dia, o progresso, o perfil e o Jogo.
       void queryClient.invalidateQueries({ queryKey: ["desafios"] });
@@ -161,9 +136,6 @@ export function useCriarAtividade(grupoId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: atividadesDoGrupoKey(grupoId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: [...atividadesKey, "recentes"],
       });
       void queryClient.invalidateQueries({ queryKey: ["desafios"] });
       // Poses da cena do Jogo (chave de features/jogo; uma feature não importa o miolo da outra).

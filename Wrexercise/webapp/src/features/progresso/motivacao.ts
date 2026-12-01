@@ -1,6 +1,6 @@
 import type { ProximoClassificacao } from "./types";
 
-export type Motivacao = {
+type Motivacao = {
   /** Curto, cabe no título do cabeçalho. */
   titulo: string;
   detalhe: string;

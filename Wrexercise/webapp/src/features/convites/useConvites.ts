@@ -2,14 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { gruposKey, shouldRetry } from "@/features/grupos";
 import { deleteEmpty, getJson, postJson } from "@/services/api";
 
-export type Convite = {
+type Convite = {
   token: string;
   criadoPor: string;
   createdAt: string;
   expiresAt: string;
 };
 
-export type ConviteConsulta = {
+type ConviteConsulta = {
   grupoNome: string;
   convidadoPor: string;
   totalMembros: number;

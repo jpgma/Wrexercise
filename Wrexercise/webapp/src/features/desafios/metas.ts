@@ -1,5 +1,8 @@
-import { tipoAtividadeLabels, type TipoAtividade } from "@/features/atividades";
-import { formatarDuracao } from "./datas";
+import {
+  formatarDuracao,
+  tipoAtividadeLabels,
+  type TipoAtividade,
+} from "@/features/atividades";
 
 /** Um mínimo próprio para estes tipos, no lugar da duração mínima do desafio (decisão 0045). */
 export type MetaPorTipo = {
@@ -27,7 +30,7 @@ function getMinimoDoTipo(desafio: MetaDoDesafio, tipo: string) {
   );
 }
 
-/** "Pedal: 90 min, Corrida: 20 min". */
+/** "Pedal: 1h 30min, Corrida: 20 min". */
 function listarMinimosPorTipo(desafio: MetaDoDesafio) {
   return desafio.metasPorTipo
     .map(
@@ -36,7 +39,7 @@ function listarMinimosPorTipo(desafio: MetaDoDesafio) {
     .join(", ");
 }
 
-/** "60 min por dia (Pedal: 90 min, Corrida: 20 min)". */
+/** "1h por dia (Pedal: 1h 30min, Corrida: 20 min)". */
 export function formatarMeta(desafio: MetaDoDesafio) {
   const base = `${formatarDuracao(desafio.duracaoMinimaSegundos)} por dia`;
   return desafio.metasPorTipo.length > 0
@@ -44,7 +47,7 @@ export function formatarMeta(desafio: MetaDoDesafio) {
     : base;
 }
 
-/** "60 min de treino (Pedal: 90 min, Corrida: 20 min)". */
+/** "1h de treino (Pedal: 1h 30min, Corrida: 20 min)". */
 export function descreverMeta(desafio: MetaDoDesafio) {
   const base = `${formatarDuracao(desafio.duracaoMinimaSegundos)} de treino`;
   return desafio.metasPorTipo.length > 0
@@ -52,7 +55,7 @@ export function descreverMeta(desafio: MetaDoDesafio) {
     : base;
 }
 
-export type FaltaNoDia =
+type FaltaNoDia =
   | { conta: true }
   | {
       conta: false;

@@ -1074,7 +1074,6 @@ GET  /api/grupos/{id}/atividades
 POST /api/grupos/{id}/atividades
 GET  /api/grupos/{id}/atividades/para-avaliar
 POST /api/grupos/{id}/atividades/em-andamento
-GET  /api/atividades/recentes
 GET  /api/atividades/em-andamento
 GET  /api/atividades/{id}
 DELETE /api/atividades/{id}

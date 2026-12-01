@@ -10,21 +10,21 @@ import {
 import { desativarPush, reiniciarPush } from "@/services/push";
 import { apagarTodosRascunhos } from "@/services/rascunhos";
 
-export type ModoInicio = "App" | "Jogo";
+type ModoInicio = "App" | "Jogo";
 
-export type Usuario = {
+type Usuario = {
   id: string;
   nomeExibicao: string;
   email: string;
   modoInicio: ModoInicio;
 };
 
-export type EntrarData = {
+type EntrarData = {
   email: string;
   senha: string;
 };
 
-export type RegistrarData = EntrarData & {
+type RegistrarData = EntrarData & {
   nomeExibicao: string;
   conviteToken?: string;
 };
@@ -66,7 +66,10 @@ export function useSessao() {
   return useSessaoQuery(selectUsuario);
 }
 
-/** Diz se a feature flag está ligada. Enquanto a sessão carrega, fica desligada. */
+/**
+ * Diz se a feature flag está ligada. Enquanto a sessão carrega, fica desligada.
+ * Pode estar sem uso: é o passo 4 do roteiro de flags do AGENTS.md, para esconder a interface.
+ */
 export function useFeatureFlag(flag: FeatureFlag): boolean {
   const { data } = useSessaoQuery(
     (sessao) => sessao?.featureFlags.includes(flag) ?? false,

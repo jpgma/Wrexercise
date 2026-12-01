@@ -23,7 +23,7 @@ export type Desafio = {
   metasPorTipo: MetaPorTipo[];
 };
 
-export type ProgressoParticipante = {
+type ProgressoParticipante = {
   usuarioId: string;
   nomeExibicao: string;
   sessoesVerificadas: number;
@@ -32,7 +32,7 @@ export type ProgressoParticipante = {
   contaNestaSemana: boolean;
 };
 
-export type Progresso = {
+type Progresso = {
   sessoesPorSemana: number;
   totalSemanas: number;
   semanaAtual: { numero: number; inicio: string; fim: string } | null;
@@ -50,7 +50,7 @@ export type Progresso = {
   }[];
 };
 
-export type CriarDesafioData = {
+type CriarDesafioData = {
   nome: string;
   descricao: string;
   dataInicio: string;

@@ -3,9 +3,7 @@ export {
   formatarDataHora,
   formatarDataRelativa,
   formatarDuracao,
-  situacaoVerificacaoLabels,
   tipoAtividadeLabels,
-  tipoComprovacaoLabels,
   tiposAtividade,
 } from "./labels";
 export {
@@ -24,7 +22,6 @@ export {
   duracaoMinimaS,
   prepararVideo,
   VideoNaoProcessadoError,
-  type AnaliseVideo,
   type TrechoVideo,
 } from "./prepararVideo";
 export { EvidenciasAtividade } from "./EvidenciasAtividade";
@@ -47,9 +44,7 @@ export {
   anexarEvidencia,
   useAtividade,
   useAtividadesFeed,
-  useAtividadesRecentes,
   useCriarAtividade,
-  useExcluirAtividade,
   useFilaAvaliacao,
 } from "./useAtividades";
 export { getRotaTreino, PortaoTreino, useSegundosDesde } from "./PortaoTreino";
@@ -63,18 +58,13 @@ export {
   useTreinoAtual,
 } from "./useTreinoAoVivo";
 export type {
-  TerminarTreinoData,
   Torcida,
-  PercursoResumo,
   TipoRecorde,
   TreinoAtual,
   Atividade,
-  Aviso,
-  TipoAviso,
   AtividadeResumo,
   CriarAtividadeData,
   FiltroAtividades,
   SituacaoVerificacao,
   TipoAtividade,
-  TipoComprovacao,
 } from "./types";

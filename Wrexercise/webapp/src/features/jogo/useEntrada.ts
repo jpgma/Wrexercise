@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { getDirecao } from "./animacoes";
 import type { Atuacao, Ponto } from "./useEncenacoes";
 
@@ -131,7 +137,7 @@ export function useEntrada({
     setAtiva(false);
   }, []);
 
-  useEffect(() => {
+  const entrar = useEffectEvent(() => {
     if (!ativa) return;
     registrarEntrada();
     const depois = (ms: number, executar: () => void) =>
@@ -194,9 +200,9 @@ export function useEntrada({
       ativos.current.forEach((t) => window.clearTimeout(t));
       ativos.current = [];
     };
-    // Roda uma vez, com as posições do primeiro desenho da cena.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ativa]);
+  });
+  // Roda uma vez, com as posições do primeiro desenho da cena.
+  useEffect(() => entrar(), [ativa]);
 
   return { ativa, atuacoes, portaAberta, pular: encerrar };
 }

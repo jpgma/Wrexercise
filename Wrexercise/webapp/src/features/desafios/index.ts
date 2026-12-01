@@ -6,18 +6,10 @@ export {
   useEditarDesafio,
   useProgresso,
 } from "./useDesafios";
-export type {
-  CriarDesafioData,
-  Desafio,
-  Progresso,
-  ProgressoParticipante,
-  SituacaoDesafio,
-} from "./useDesafios";
+export type { Desafio } from "./useDesafios";
 export {
-  addDias,
   formatarData,
   formatarDiaEMes,
-  formatarDuracao,
   formatarSemanaCurta,
   formatarTempoAteFim,
   getDataFim,
@@ -33,9 +25,6 @@ export {
   descreverMeta,
   formatarFaltaNoDia,
   formatarMeta,
-  getRotuloMeta,
-  type FaltaNoDia,
-  type MetaPorTipo,
 } from "./metas";
 export {
   canGerenciarDesafios,

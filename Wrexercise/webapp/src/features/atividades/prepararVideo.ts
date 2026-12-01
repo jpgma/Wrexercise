@@ -32,7 +32,7 @@ const bytesAmostraHash = 8 * 1024 * 1024;
 
 export class VideoNaoProcessadoError extends Error {}
 
-export type AnaliseVideo = {
+type AnaliseVideo = {
   duracao: number;
   /** O navegador decodifica o original e codifica H.264 (e AAC, se houver áudio). */
   podeConverter: boolean;

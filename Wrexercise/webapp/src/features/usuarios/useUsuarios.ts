@@ -14,7 +14,7 @@ export type Conquista = {
   falta: string | null;
 };
 
-export type MeuPerfil = {
+type MeuPerfil = {
   membroDesde: string;
   totalTreinos: number;
   totalSegundos: number;
@@ -27,7 +27,7 @@ export type MeuPerfil = {
   conquistas: Conquista[];
 };
 
-export type PerfilMembro = {
+type PerfilMembro = {
   usuarioId: string;
   nomeExibicao: string;
   papel: Papel;

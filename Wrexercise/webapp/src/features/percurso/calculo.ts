@@ -24,7 +24,7 @@ export const deslocamentoMinimoMetros = 5;
 /** No aparelho: um ponto a cada 3 s ou a cada 5 m, o que vier primeiro. */
 export const intervaloMinimoMs = 3000;
 
-export const tiposComPercurso: readonly TipoAtividade[] = [
+const tiposComPercurso: readonly TipoAtividade[] = [
   "Corrida",
   "Caminhada",
   "Ciclismo",
