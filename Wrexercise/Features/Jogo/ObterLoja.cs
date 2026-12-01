@@ -25,7 +25,8 @@ internal static class ObterLoja
                     .Where(carta => CatalogoCartas.IsLiberada(carta, flags))
                     .Select(ErrosJogo.ToResponse)
                     .ToList(),
-                estado.Mao.Select(ToMaoResponse).ToList()),
+                estado.Mao.Select(ToMaoResponse).ToList(),
+                CatalogoCartas.TiposEscolhiveis),
             AppJsonContext.Default.LojaResponse);
     }
 

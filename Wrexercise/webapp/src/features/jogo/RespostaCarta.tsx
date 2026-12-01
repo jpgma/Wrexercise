@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { ApiError, getErrorMessage } from "@/services/api";
-import { IconeCarta } from "./CartaJogo";
-import { getCodigos, getVez, objetivoCurto } from "./textosCartas";
+import type { TipoAtividade } from "@/features/atividades";
+import { CartaJogo } from "./CartaJogo";
+import { EscolherTipo } from "./EscolherTipo";
 import {
+  exigeTipo,
+  getCodigos,
+  getVez,
+  objetivoCurto,
+  primeiroNome,
+} from "./textosCartas";
+import {
+  type CartaMao,
   type CodigoProvocacao,
   type CodigoResposta,
   type Jogada,
@@ -23,6 +32,7 @@ const avisoResposta: Record<CodigoResposta, string> = {
   Aposta: "Aposta feita. Cumprindo, a recompensa dobra!",
   PrazoExtra: "Carta aceita com 24 horas a mais.",
   MudancaDePlanos: "Objetivo trocado. Bora treinar!",
+  Contraproposta: "Treino trocado. Agora é do seu jeito!",
 };
 
 /** O que aconteceu ao responder: para a encenação e para o aviso de quem respondeu. */
@@ -32,107 +42,201 @@ export type RespostaEnviada = {
   aviso: string;
 };
 
-/** Aceitar usando uma Resposta da Mão: escolhe a carta e, na MUDANÇA DE PLANOS, o objetivo novo. */
-function AceitarComResposta({
+/** Por que uma Resposta da Mão não serve para esta carta, ou `null` se serve. */
+function getMotivoBloqueio(carta: CartaMao, jogada: Jogada): string | null {
+  switch (carta.codigo) {
+    case "DesafioDuplo":
+      return jogada.desafioDuplo ? "Já é um desafio devolvido" : null;
+    case "MudancaDePlanos":
+      if (jogada.objetivosEquivalentes.length > 0) return null;
+      return jogada.cartaFusao
+        ? "Não vale em fusão"
+        : "Sem objetivo do mesmo nível";
+    case "Contraproposta":
+      return exigeTipo(getCodigos(jogada)) ? null : "Só contra VOCÊ VAI DE…";
+    default:
+      return null;
+  }
+}
+
+/** A Resposta foi feita para esta carta: a CONTRAPROPOSTA na VOCÊ VAI DE…, a MUDANÇA DE PLANOS com troca. */
+function isContraEstaCarta(carta: CartaMao, jogada: Jogada): boolean {
+  return (
+    (carta.codigo === "Contraproposta" && exigeTipo(getCodigos(jogada))) ||
+    (carta.codigo === "MudancaDePlanos" &&
+      jogada.objetivosEquivalentes.length > 0)
+  );
+}
+
+/**
+ * As Respostas da Mão, em cima dos botões de aceitar e recusar, para ninguém esquecer que pode usar
+ * uma (decisão 0093). A que serve contra esta carta ganha o selo "Serve aqui!"; as que não servem
+ * aparecem apagadas, com o motivo. Escolhida a carta, aparece o que ela pede: o objetivo da
+ * MUDANÇA DE PLANOS, o tipo novo da CONTRAPROPOSTA ou, no DESAFIO DUPLO da VOCÊ VAI DE…, o tipo de
+ * quem enviou.
+ */
+function RespostasDaMao({
   jogada,
   pendente,
+  cartaId,
+  onEscolher,
   onResponder,
 }: {
   jogada: Jogada;
   pendente: boolean;
+  cartaId: string | undefined;
+  onEscolher: (id: string | undefined) => void;
   onResponder: (dados: Omit<RespostaJogada, "id" | "resposta">) => void;
 }) {
   const loja = useLoja();
-  const [cartaId, setCartaId] = useState<string>();
   const [objetivo, setObjetivo] = useState<CodigoProvocacao>();
+  const [tipo, setTipo] = useState<TipoAtividade>();
 
-  const respostas = (loja.data?.mao ?? []).filter(
-    (c) =>
-      c.tipo === "Resposta" &&
-      !(c.codigo === "DesafioDuplo" && jogada.desafioDuplo) &&
-      !(
-        c.codigo === "MudancaDePlanos" &&
-        jogada.objetivosEquivalentes.length === 0
-      ),
-  );
-  if (respostas.length === 0) return null;
+  const respostas = (loja.data?.mao ?? [])
+    .filter((c) => c.tipo === "Resposta")
+    .map((carta) => ({
+      carta,
+      bloqueio: getMotivoBloqueio(carta, jogada),
+      serve: isContraEstaCarta(carta, jogada),
+    }))
+    // As que servem contra esta carta primeiro, as que não servem por último.
+    .sort(
+      (a, b) =>
+        Number(b.serve) - Number(a.serve) ||
+        Number(a.bloqueio !== null) - Number(b.bloqueio !== null),
+    );
 
-  const escolhida = respostas.find((c) => c.id === cartaId);
-  const precisaObjetivo = escolhida?.codigo === "MudancaDePlanos";
-  const pronta = escolhida && (!precisaObjetivo || objetivo);
+  if (!loja.data) return null;
+  if (respostas.length === 0) {
+    return (
+      <p className="mt-3 text-center text-xs text-muted">
+        Sem Respostas na mão · elas ficam na Loja pra próxima
+      </p>
+    );
+  }
+
+  const escolhida = respostas.find(
+    (r) => r.carta.id === cartaId && r.bloqueio === null,
+  )?.carta;
+  const tipos = loja.data.tiposEscolhiveis;
+  const nomeRemetente = primeiroNome(jogada.remetenteNome);
+  const pedeObjetivo = escolhida?.codigo === "MudancaDePlanos";
+  const pedeTipo =
+    escolhida?.codigo === "Contraproposta" ||
+    (escolhida?.codigo === "DesafioDuplo" && exigeTipo(getCodigos(jogada)));
+  const pronta =
+    escolhida && (!pedeObjetivo || objetivo) && (!pedeTipo || tipo);
 
   return (
-    <div className="mt-3 border-t-2 border-border pt-3">
+    <div className="mt-3 rounded-lg border-2 border-border p-3">
       <p id={`respostas-${jogada.id}`} className="eyebrow mb-2">
-        Ou aceite com uma Resposta
+        Suas Respostas
       </p>
       <div
         role="radiogroup"
         aria-labelledby={`respostas-${jogada.id}`}
-        className="flex flex-wrap gap-2"
+        className="grid grid-cols-3 gap-2 sm:grid-cols-5"
       >
-        {respostas.map((carta) => {
-          const marcada = carta.id === cartaId;
+        {respostas.map(({ carta, bloqueio, serve }) => {
+          const marcada = carta.id === escolhida?.id;
           return (
             <button
               key={carta.id}
               type="button"
               role="radio"
               aria-checked={marcada}
-              className={`flex min-h-11 items-center gap-2 rounded-md border-2 px-2 text-left tap ${marcada ? "border-game bg-game-soft" : "border-border"}`}
+              aria-disabled={bloqueio !== null}
+              aria-describedby={`motivo-${carta.id}`}
+              className={`relative flex flex-col items-center gap-1 rounded-md p-1 text-center tap ${marcada ? "ring-3 ring-game" : ""} ${bloqueio ? "cursor-not-allowed" : ""}`}
               onClick={() => {
-                setCartaId(marcada ? undefined : carta.id);
+                if (bloqueio) return;
+                onEscolher(marcada ? undefined : carta.id);
                 setObjetivo(undefined);
+                setTipo(undefined);
               }}
             >
-              <IconeCarta codigo={carta.codigo} />
-              <span className="font-display text-sm uppercase">
+              {serve && (
+                <span className="chip chip-game absolute -top-2 left-1/2 z-10 -translate-x-1/2 px-1 text-[10px] whitespace-nowrap uppercase motion-safe:animate-pop">
+                  Serve aqui!
+                </span>
+              )}
+              <CartaJogo carta={carta} compacta apagada={bloqueio !== null} />
+              <span className="font-display text-[11px] leading-tight uppercase">
                 {carta.nome}
+              </span>
+              <span
+                id={`motivo-${carta.id}`}
+                className={`text-[11px] leading-tight text-muted ${bloqueio ? "" : "sr-only"}`}
+              >
+                {bloqueio ?? carta.efeito}
               </span>
             </button>
           );
         })}
       </div>
+
       {escolhida && (
-        <p className="mt-2 text-sm text-muted">{escolhida.efeito}</p>
-      )}
-      {precisaObjetivo && (
-        <fieldset className="mt-3">
-          <legend className="eyebrow mb-2">Trocar por</legend>
-          <div className="grid gap-2">
-            {jogada.objetivosEquivalentes.map((codigo) => (
-              <label
-                key={codigo}
-                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-2 px-3 text-sm ${objetivo === codigo ? "border-game bg-game-soft" : "border-border"}`}
-              >
-                <input
-                  type="radio"
-                  name={`objetivo-${jogada.id}`}
-                  value={codigo}
-                  checked={objetivo === codigo}
-                  onChange={() => setObjetivo(codigo)}
-                  className="accent-game"
-                />
-                {objetivoCurto[codigo]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      )}
-      {escolhida && (
-        <button
-          type="button"
-          className="btn-primary mt-3 h-11 w-full"
-          disabled={!pronta || pendente}
-          onClick={() =>
-            onResponder({
-              cartaRespostaId: escolhida.id,
-              objetivo: precisaObjetivo ? objetivo : undefined,
-            })
-          }
-        >
-          {pronta ? `Aceitar com ${escolhida.nome}` : "Escolha o objetivo"}
-        </button>
+        <div className="mt-3 grid gap-3">
+          <p className="text-sm text-muted">{escolhida.efeito}</p>
+          {pedeObjetivo && (
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold">Trocar por</legend>
+              <div className="grid gap-2">
+                {jogada.objetivosEquivalentes.map((codigo) => (
+                  <label
+                    key={codigo}
+                    className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-2 px-3 text-sm ${objetivo === codigo ? "border-game bg-game-soft" : "border-border"}`}
+                  >
+                    <input
+                      type="radio"
+                      name={`objetivo-${jogada.id}`}
+                      value={codigo}
+                      checked={objetivo === codigo}
+                      onChange={() => setObjetivo(codigo)}
+                      className="accent-game"
+                    />
+                    {objetivoCurto[codigo]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {pedeTipo && (
+            <EscolherTipo
+              legenda={
+                escolhida.codigo === "Contraproposta"
+                  ? "Você vai de…"
+                  : `${nomeRemetente} vai de…`
+              }
+              tipos={tipos}
+              valor={tipo}
+              desativado={
+                escolhida.codigo === "Contraproposta"
+                  ? jogada.tipoAtividade
+                  : null
+              }
+              onChange={setTipo}
+            />
+          )}
+          <button
+            type="button"
+            className="btn-primary h-12 w-full"
+            disabled={!pronta || pendente}
+            onClick={() =>
+              onResponder({
+                cartaRespostaId: escolhida.id,
+                objetivo: pedeObjetivo ? objetivo : undefined,
+                tipoAtividade: pedeTipo ? tipo : undefined,
+              })
+            }
+          >
+            {pronta
+              ? `Aceitar com ${escolhida.nome}`
+              : pedeTipo
+                ? "Escolha o treino"
+                : "Escolha o objetivo"}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -156,6 +260,8 @@ export function PainelResposta({
 }) {
   const responder = useResponderJogada(grupoId);
   const loja = useLoja();
+  // A Resposta escolhida: com ela, o aceite sem Resposta fica em segundo plano.
+  const [respostaId, setRespostaId] = useState<string>();
   const energia = useEnergia();
   // Com FADIGA ativa, recusar soma 1 treino, até 5 (decisão 0089).
   const fadigaRestante = energia.data?.fadigaRestante ?? 0;
@@ -230,13 +336,21 @@ export function PainelResposta({
           {getErrorMessage(responder.error)}
         </p>
       )}
+      <RespostasDaMao
+        jogada={jogada}
+        pendente={responder.isPending}
+        cartaId={respostaId}
+        onEscolher={setRespostaId}
+        onResponder={(extra) => enviar("Aceita", extra)}
+      />
       <button
         type="button"
-        className="btn-primary mt-3 h-12 w-full"
+        className={`mt-3 w-full ${respostaId ? "btn-ghost min-h-11 border-2 border-border text-sm" : "btn-primary h-12"}`}
         disabled={responder.isPending}
         onClick={() => enviar("Aceita")}
       >
-        Aceitar · +{jogada.recompensa} EN
+        {respostaId ? "Aceitar sem Resposta" : "Aceitar"} · +{jogada.recompensa}{" "}
+        EN
       </button>
       <button
         type="button"
@@ -257,11 +371,6 @@ export function PainelResposta({
               jogada.carta.preco + (jogada.cartaFusao?.preco ?? 0)
             } EN) e ganha uma revanche. E você fica sem jogar Provocações até recarregar.`}
       </p>
-      <AceitarComResposta
-        jogada={jogada}
-        pendente={responder.isPending}
-        onResponder={(extra) => enviar("Aceita", extra)}
-      />
     </div>
   );
 }

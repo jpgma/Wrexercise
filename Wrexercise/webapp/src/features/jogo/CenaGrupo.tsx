@@ -1060,13 +1060,18 @@ function Praca({
   const atuaNoFoco = (id: string) =>
     id === foco.alvoId || (emAcao && id === usuarioId);
 
-  const arremessar = (carta: CartaMao, fusao?: CartaMao) => {
+  const arremessar = (
+    carta: CartaMao,
+    fusao?: CartaMao,
+    tipoAtividade?: string,
+  ) => {
     if (!alvo) return;
     const nome = primeiroNome(alvo.nomeExibicao);
     const envio = jogar.mutateAsync({
       cartaId: carta.id,
       destinatarioId: alvo.usuarioId,
       cartaFusaoId: fusao?.id,
+      tipoAtividade,
     });
     void Promise.allSettled([
       envio,

@@ -73,7 +73,8 @@ internal static class ListarJogadas
                 CalculoEnergia.GetRecompensa(x.Jogada.ToRecompensa(comoDestinatario: true)),
                 x.Jogada.Estado.RespondidaEm,
                 x.Jogada.DestinatarioId == usuarioId && x.Jogada.JaCumpre,
-                x.Jogada.RemetenteId == usuarioId ? x.Jogada.Devolucao : 0))
+                x.Jogada.RemetenteId == usuarioId ? x.Jogada.Devolucao : 0,
+                x.Jogada.Estado.TipoAtividade))
             .ToList();
 
         return Results.Json(new JogadasResponse(resposta), AppJsonContext.Default.JogadasResponse);

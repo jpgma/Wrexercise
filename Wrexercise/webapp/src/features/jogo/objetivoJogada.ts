@@ -58,8 +58,12 @@ export function getAvisoCarta(
 ): AvisoCarta | null {
   const codigos: CodigoCarta[] = [jogada.objetivo];
   if (jogada.cartaFusao) codigos.push(jogada.cartaFusao.codigo);
-  // Sem tipo escolhido ainda não dá para falar da VARIEDADE.
-  if (codigos.includes("Variedade") && !treino.tipo) return null;
+  // Sem tipo escolhido ainda não dá para falar da VARIEDADE nem da VOCÊ VAI DE….
+  if (
+    (codigos.includes("Variedade") || codigos.includes("VoceVaiDe")) &&
+    !treino.tipo
+  )
+    return null;
 
   const nome = primeiroNome(jogada.remetenteNome);
   const inicio = treino.inicio.getTime();
@@ -102,6 +106,14 @@ export function getAvisoCarta(
   )
     return naoCumpre(
       `é ${tipoAtividadeLabels[jogada.tipoEvitar as TipoAtividade] ?? jogada.tipoEvitar}`,
+    );
+  if (
+    codigos.includes("VoceVaiDe") &&
+    jogada.tipoAtividade &&
+    treino.tipo !== jogada.tipoAtividade
+  )
+    return naoCumpre(
+      `não é ${tipoAtividadeLabels[jogada.tipoAtividade as TipoAtividade] ?? jogada.tipoAtividade}`,
     );
   if (
     codigos.includes("FimDeSemana") &&

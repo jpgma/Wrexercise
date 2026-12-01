@@ -4,11 +4,14 @@ import { Link } from "react-router";
 import { CartaJogo } from "./CartaJogo";
 import { ComoJogar } from "./ComoJogar";
 import { ConvocarGalera } from "./ConvocarGalera";
+import { EscolherTreinoColega } from "./EscolherTreinoColega";
 import { MesaJogadas } from "./MesaJogadas";
 import { getProximoPasso } from "./proximoPasso";
 import { FadigaExplicada, SaldoEnergia } from "./SaldoEnergia";
 import { useAvisoFadiga, useEnergia } from "./useEnergia";
+import type { TipoAtividade } from "@/features/atividades";
 import {
+  exigeTipo,
   getBloqueioJogada,
   getEfeitoComNome,
   getEfeitoFusao,
@@ -242,8 +245,15 @@ export function MaoJogo({
   recolhida: boolean;
   selecao: SelecaoMao | null;
   onSelecao: (selecao: SelecaoMao | null) => void;
-  /** Com `fusao`, as duas Provocações vão na mesma Jogada. */
-  onArremessar: (carta: CartaMao, fusao?: CartaMao) => void;
+  /**
+   * Com `fusao`, as duas Provocações vão na mesma Jogada. `tipoAtividade`: o treino escolhido na
+   * VOCÊ VAI DE… (decisão 0093).
+   */
+  onArremessar: (
+    carta: CartaMao,
+    fusao?: CartaMao,
+    tipoAtividade?: TipoAtividade,
+  ) => void;
   onRival: () => void;
   onArrasto: (fracao: number) => void;
 }) {
@@ -280,6 +290,11 @@ export function MaoJogo({
       ? !alvo
       : recebe && !bloqueio && c.tipo === "Provocacao";
   const [convocando, setConvocando] = useState<CartaMao | null>(null);
+  // A VOCÊ VAI DE… pede o tipo do treino antes do arremesso (decisão 0093).
+  const [escolhendoTipo, setEscolhendoTipo] = useState<{
+    carta: CartaMao;
+    fusao?: CartaMao;
+  } | null>(null);
   const total = mao.length + (comRival ? 1 : 0) + (mao.length < limite ? 1 : 0);
   // Fora do Foco o leque é mais fechado: a Mão está guardada, não em jogo.
   const abertura = alvo ? 4 : 2;
@@ -314,6 +329,14 @@ export function MaoJogo({
         : null;
 
   const acionar = (s: SelecaoMao) => {
+    if (
+      s.tipo === "carta" &&
+      exigeTipo(s.fusao ? [s.carta.codigo, s.fusao.codigo] : [s.carta.codigo])
+    ) {
+      onArrasto(0);
+      setEscolhendoTipo({ carta: s.carta, fusao: s.fusao });
+      return;
+    }
     onSelecao(null);
     onArrasto(0);
     if (s.tipo === "rival") onRival();
@@ -533,6 +556,19 @@ export function MaoJogo({
         )}
       </ul>
       <MesaJogadas grupoId={grupoId} filtro={alvo?.usuarioId} />
+      <EscolherTreinoColega
+        nome={nome}
+        envio={escolhendoTipo}
+        tipos={loja.data?.tiposEscolhiveis ?? []}
+        previa={previa.data}
+        onArremessar={(tipo) => {
+          if (!escolhendoTipo) return;
+          setEscolhendoTipo(null);
+          onSelecao(null);
+          onArremessar(escolhendoTipo.carta, escolhendoTipo.fusao, tipo);
+        }}
+        onClose={() => setEscolhendoTipo(null)}
+      />
       <ConvocarGalera
         grupoId={grupoId}
         carta={convocando}

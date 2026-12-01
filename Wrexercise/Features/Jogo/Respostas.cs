@@ -66,20 +66,30 @@ internal sealed record CartaCatalogoResponse(string Codigo, string Nome, string 
 
 internal sealed record CartaMaoResponse(Guid Id, string Codigo, string Nome, string Tipo, int Preco, string Efeito);
 
+/// <param name="TiposEscolhiveis">Os tipos que a VOCÊ VAI DE… e a CONTRAPROPOSTA podem escolher (decisão 0093).</param>
 internal sealed record LojaResponse(
     int Saldo,
     int LimiteMao,
     IReadOnlyList<CartaCatalogoResponse> Catalogo,
-    IReadOnlyList<CartaMaoResponse> Mao);
+    IReadOnlyList<CartaMaoResponse> Mao,
+    IReadOnlyList<string> TiposEscolhiveis);
 
 internal sealed record ComprarCartaRequest(string? Codigo);
 
 /// <param name="CartaFusaoId">A segunda Provocação da Mão, para jogar uma Fusão (decisão 0070).</param>
-internal sealed record JogarCartaRequest(Guid? CartaId, Guid? DestinatarioId, Guid? CartaFusaoId = null);
+internal sealed record JogarCartaRequest(
+    Guid? CartaId,
+    Guid? DestinatarioId,
+    Guid? CartaFusaoId = null,
+    string? TipoAtividade = null);
 
 /// <param name="CartaRespostaId">A Resposta da Mão usada para aceitar, se houver.</param>
 /// <param name="Objetivo">O objetivo novo, só com a MUDANÇA DE PLANOS.</param>
-internal sealed record ResponderJogadaRequest(string? Resposta, Guid? CartaRespostaId = null, string? Objetivo = null);
+internal sealed record ResponderJogadaRequest(
+    string? Resposta,
+    Guid? CartaRespostaId = null,
+    string? Objetivo = null,
+    string? TipoAtividade = null);
 
 internal sealed record MarcarJogadasVistasRequest(IReadOnlyList<Guid>? Ids);
 
@@ -148,7 +158,8 @@ internal sealed record JogadaResponse(
     int Recompensa,
     DateTimeOffset? RespondidaEm,
     bool JaCumpre,
-    int Devolucao = 0);
+    int Devolucao = 0,
+    string? TipoAtividade = null);
 
 internal sealed record JogadasResponse(IReadOnlyList<JogadaResponse> Jogadas);
 

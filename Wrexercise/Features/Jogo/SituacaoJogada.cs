@@ -79,6 +79,7 @@ internal static class SituacaoJogada
 
 /// <summary>Uma Jogada como está gravada.</summary>
 /// <param name="CodigoFusao">A segunda Provocação de uma Fusão, ou <c>null</c> (decisão 0070).</param>
+/// <param name="TipoAtividade">O tipo exigido pela VOCÊ VAI DE… (decisão 0093), ou <c>null</c>.</param>
 internal sealed record JogadaEstado(
     string Codigo,
     DateTimeOffset EnviadaEm,
@@ -87,7 +88,8 @@ internal sealed record JogadaEstado(
     DateTimeOffset? RespondidaEm,
     int? DuracaoAlvoSegundos,
     string? TipoEvitar,
-    string? CodigoFusao = null);
+    string? CodigoFusao = null,
+    string? TipoAtividade = null);
 
 /// <summary>Uma atividade candidata, com o início no fuso do grupo.</summary>
 /// <param name="RegistradaEm">Quando a atividade foi registrada: define qual é o próximo treino (decisão 0075).</param>
@@ -255,6 +257,8 @@ internal static class ObjetivoCarta
         CodigoCarta.AntesDas8 => IsProximoTreino(jogada)
             ? atividade.InicioLocal.AddSeconds(atividade.DuracaoSegundos) <= atividade.InicioLocal.Date.AddHours(8)
             : atividade.InicioLocal.Hour < 8,
+        // Decisão 0093: o próximo treino é do tipo escolhido.
+        CodigoCarta.VoceVaiDe => atividade.Tipo == jogada.TipoAtividade,
         _ => false,
     };
 }

@@ -334,12 +334,16 @@ O catálogo fica no código, sem tabela. Cada carta tem nome, tipo, preço e efe
 | VARIEDADE | `Provocacao` | 35 | Uma atividade de tipo diferente do treino de referência do destinatário neste grupo, no momento do envio: o mais recente entre os já verificados e os que quem joga aprovou com "Dar moral" (`decisoes/0071-referencia-da-variedade.md`). |
 | FIM DE SEMANA | `Provocacao` | 35 | Uma atividade que comece no sábado ou no domingo. |
 | ANTES DAS 8 | `Provocacao` | 40 | Uma atividade que termine até as 08:00 do dia em que começou (`decisoes/0075-proximo-treino-e-antes-das-8.md`). |
+| VOCÊ VAI DE… | `Provocacao` | 50 | Uma atividade do tipo que quem joga escolhe, entre todos menos `Outro` e `Esporte` (`decisoes/0093-voce-vai-de-e-contraproposta.md`). |
 | DESAFIO DUPLO | `Resposta` | 40 | Aceita a Provocação e devolve o mesmo objetivo para o remetente, como uma Jogada nova. |
 | APOSTA | `Resposta` | 25 | Aceita a Provocação. Se a Jogada for concluída, a recompensa do destinatário dobra. Se não for, a carta está perdida. |
 | PRAZO EXTRA | `Resposta` | 20 | Aceita a Provocação com 24 horas a mais de prazo. |
 | MUDANÇA DE PLANOS | `Resposta` | 25 | Aceita a Provocação trocando o objetivo por um equivalente da mesma faixa de preço, à escolha de quem aceita. |
+| CONTRAPROPOSTA | `Resposta` | 20 | Aceita a VOCÊ VAI DE…, sozinha ou numa Fusão, trocando o tipo escolhido por outro da mesma lista. Contra outra carta, não vale (`CARTA_INVALIDA`). |
 
 - **Trocas da MUDANÇA DE PLANOS:** `+10 MIN ↔ VARIEDADE ↔ FIM DE SEMANA` e `+20 MIN ↔ ANTES DAS 8`. A duração-alvo e o tipo a evitar do objetivo novo são fixados no aceite; na VARIEDADE, vale o último treino de quem responde que não esteja rejeitado nem anulado. Trocar para +10 MIN ou +20 MIN exige um desafio ativo. O prazo passa a ser o maior entre o atual e o da carta nova, contado do envio (`decisoes/0036-respostas.md`).
+- **VOCÊ VAI DE…** (`decisoes/0093-voce-vai-de-e-contraproposta.md`): o tipo é escolhido no arremesso, numa janela com a grade de tipos, e fica em `jogadas.tipo_atividade`. Janela: qualquer treino. Prazo: 48 horas. Não entra nas trocas da MUDANÇA DE PLANOS. Quem não pode fazer o tipo escolhido tem a CONTRAPROPOSTA ou a recusa, com FADIGA.
+- **DESAFIO DUPLO na VOCÊ VAI DE…:** quem devolve escolhe o tipo da Jogada que volta para quem enviou; a Jogada original mantém o dela.
 - **DESAFIO DUPLO:** a Jogada devolvida usa a Provocação original, que a Jogada original já gastou (§6.2). A duração-alvo é copiada, o tipo a evitar da VARIEDADE é o do treino de referência de quem vai cumprir (aqui, conta o "Dar moral" de quem devolve) e o prazo começa no aceite. A devolução não confere os limites de §6.3, mas exige que quem enviou esteja no modo Jogo.
 - Os objetivos usam as regras e o fuso do grupo da Jogada. Sem desafio ativo, as cartas +10 MIN e +20 MIN não podem ser jogadas nesse grupo. A duração-alvo e o tipo a evitar da VARIEDADE são fixados no envio. O treino de referência da VARIEDADE é o que começou por último entre os `Verificada` do destinatário e os que quem joga aprovou com `Kudos` e não estão `Rejeitada` nem `Anulada`; sem nenhum, qualquer tipo vale. Em +10 MIN e +20 MIN, somam-se as atividades do dia do próximo treino dentro do prazo da Jogada e da janela da carta (§6.4).
 - **Só o próximo treino vale** (`decisoes/0075-proximo-treino-e-antes-das-8.md`): o objetivo precisa ser cumprido no primeiro treino depois do aceite que esteja dentro da janela da carta (`decisoes/0086-janela-da-carta-e-responder-depois.md`), e não em qualquer treino no prazo. Treino fora da janela não conta nem faz a Jogada falhar. Um treino feito depois que a carta chegou e antes do aceite também vale, se cumpre, e nunca faz falhar (`decisoes/0076-chegada-da-carta-e-treino-antes-do-aceite.md`).
@@ -372,7 +376,7 @@ O catálogo fica no código, sem tabela. Cada carta tem nome, tipo, preço e efe
 - O remetente recebe uma `Notificacao` quando a carta é aceita, recusada ou concluída. A conclusão também avisa o destinatário. Ela é gravada pelo contrato `Features/Jogo/Contracts/JogadasConcluidas.cs`, chamado em todo lugar que deixa uma atividade `Verificada`, na mesma transação. A expiração e a falha geram `CartaNaoCumprida` para o remetente, só na lista, com a devolução de metade do preço. Esse aviso só é criado até 7 dias depois do prazo, a partir de 22/11/2026, e só quando a devolução é maior que 0. A recusa gera `CartaRecusada`, com o texto "{nome} recusou a sua carta · +N EN de volta".
 - Diante de uma Provocação, o destinatário pode:
   - **Aceitar**, de graça;
-  - **Aceitar com uma Resposta** da própria Mão (DESAFIO DUPLO, APOSTA, PRAZO EXTRA ou MUDANÇA DE PLANOS), no máximo uma por Jogada;
+  - **Aceitar com uma Resposta** da própria Mão (DESAFIO DUPLO, APOSTA, PRAZO EXTRA, MUDANÇA DE PLANOS ou CONTRAPROPOSTA), no máximo uma por Jogada. No painel da resposta, as Respostas da Mão aparecem como cartas, sob "Suas Respostas", acima de "Aceitar" e "Recusar". A que serve contra esta carta ganha o selo "Serve aqui!"; as que não servem ficam apagadas, com o motivo. Sem Respostas: "Sem Respostas na mão · elas ficam na Loja pra próxima" (`decisoes/0093-voce-vai-de-e-contraproposta.md`);
   - **Recusar**, de graça, mas com FADIGA (§5.4). Deixar a carta expirar sem resposta tem o mesmo efeito. Recusar é um toque só: o custo fica no próprio botão ("Recusar · FADIGA: 3 treinos com −50% EN", "Recusar · FADIGA +1: N treinos com −50% EN" ou "Recusar · FADIGA já no máximo (5)"), na Chegada e na Mesa. Quem enviou recebe o preço inteiro de volta e ganha a Revanche (§6.4, decisão 0089), e o texto da Chegada diz "Recusando, quem enviou recebe tudo de volta (+N EN) e ganha uma revanche. E você fica sem jogar Provocações até recarregar." (em DESAFIO DUPLO: "Recusando, o desafio devolvido acaba.").
 - Antes da resposta, a Chegada e a Mesa dizem se um treino já feito depois que a carta chegou cumpre o objetivo ("Seu treino já cumpre esta carta. Aceite e ganhe!").
 - Responder grava `vista_em` e marca como lido o aviso `CartaRecebida` da carta.
@@ -397,7 +401,7 @@ O catálogo fica no código, sem tabela. Cada carta tem nome, tipo, preço e efe
 
 ### 6.4. Ciclo de vida de uma Jogada
 
-**Gravado:** remetente, destinatário, grupo, carta, a segunda carta de uma Fusão (`carta_fusao_id`, §6.5), `enviada_em`, `expira_em`, `resposta` (`Aceita` ou `Recusada`), `respondida_em`, carta de resposta usada, `origem_id` (a Jogada original, no DESAFIO DUPLO), o objetivo trocado pela MUDANÇA DE PLANOS (`codigo_objetivo`), o tipo-alvo da VARIEDADE (o tipo a evitar, fixado no envio), `vista_em` e `resultado_visto_em`.
+**Gravado:** remetente, destinatário, grupo, carta, a segunda carta de uma Fusão (`carta_fusao_id`, §6.5), `enviada_em`, `expira_em`, `resposta` (`Aceita` ou `Recusada`), `respondida_em`, carta de resposta usada, `origem_id` (a Jogada original, no DESAFIO DUPLO), o objetivo trocado pela MUDANÇA DE PLANOS (`codigo_objetivo`), o tipo-alvo da VARIEDADE (o tipo a evitar, fixado no envio), o tipo escolhido na VOCÊ VAI DE… (`tipo_atividade`, trocado pela CONTRAPROPOSTA), `vista_em` e `resultado_visto_em`.
 
 **Calculado na leitura**, sem tarefa agendada:
 
@@ -412,7 +416,7 @@ O catálogo fica no código, sem tabela. Cada carta tem nome, tipo, preço e efe
 | `Falhou` | Aceita, e o próximo treino não cumpriu o objetivo (`decisoes/0075-proximo-treino-e-antes-das-8.md`). |
 
 - **Janela:** os treinos do destinatário no grupo da Jogada, não `Rejeitada` nem `Anulada`, com `started_at` entre `enviada_em` e `expira_em`. A Jogada precisa ter sido aceita antes de `expira_em`.
-- **Janela da carta** (`decisoes/0086-janela-da-carta-e-responder-depois.md`): só entra o treino que começa dentro da janela da carta. Em ANTES DAS 8, o treino começa antes das 08:00 (fuso do grupo) e precisa terminar até as 08:00 do mesmo dia; se não terminar, a Jogada falha. Em FIM DE SEMANA, o treino começa no sábado ou no domingo; por isso essa carta nunca falha, só vence ou expira. Em +10 MIN, +20 MIN e VARIEDADE, todos os treinos estão na janela. Na Fusão, o treino precisa estar na janela das duas cartas. Treino fora da janela não conta nem faz a Jogada falhar. Exemplo: aceite na segunda às 17h. Academia na segunda às 19h: não conta. Terça, das 06h30 às 07h30: vale. Terça, das 07h30 às 08h30: falha.
+- **Janela da carta** (`decisoes/0086-janela-da-carta-e-responder-depois.md`): só entra o treino que começa dentro da janela da carta. Em ANTES DAS 8, o treino começa antes das 08:00 (fuso do grupo) e precisa terminar até as 08:00 do mesmo dia; se não terminar, a Jogada falha. Em FIM DE SEMANA, o treino começa no sábado ou no domingo; por isso essa carta nunca falha, só vence ou expira. Em +10 MIN, +20 MIN, VARIEDADE e VOCÊ VAI DE…, todos os treinos estão na janela. Na Fusão, o treino precisa estar na janela das duas cartas. Treino fora da janela não conta nem faz a Jogada falhar. Exemplo: aceite na segunda às 17h. Academia na segunda às 19h: não conta. Terça, das 06h30 às 07h30: vale. Terça, das 07h30 às 08h30: falha.
 - **Próximo treino** (a vez): o primeiro treino registrado (`created_at`) entre os que começam depois de `respondida_em` (o aceite) e dentro da janela da carta. Em +10 MIN e +20 MIN fora da Fusão, a vez é o dia desse treino, no fuso do grupo: os treinos desse dia somam.
 - **Treino antes do aceite** (`decisoes/0076-chegada-da-carta-e-treino-antes-do-aceite.md`): um treino que começou entre `enviada_em` e `respondida_em` conta se cumpre o objetivo e nunca faz a Jogada falhar. Nas cartas de duração, ele soma com o dia da vez, e um dia de antes do aceite também cumpre sozinho. Ele salva a Jogada mesmo depois de uma falha da vez.
 - **Atividade que conta:** a vez ou um treino antes do aceite, quando cumpre o objetivo da carta.
@@ -432,7 +436,7 @@ O catálogo fica no código, sem tabela. Cada carta tem nome, tipo, preço e efe
 
 Duas Provocações diferentes jogadas juntas, numa Jogada só (`decisoes/0070-fusao-de-provocacoes.md`).
 
-- **Pares:** quaisquer duas Provocações de códigos diferentes, 10 pares ao todo. Duas cartas iguais e cartas de Resposta não se fundem (`FUSAO_INVALIDA`).
+- **Pares:** quaisquer duas Provocações de códigos diferentes, menos VOCÊ VAI DE… com VARIEDADE, que se contradizem: 14 pares ao todo. Duas cartas iguais e cartas de Resposta não se fundem (`FUSAO_INVALIDA`).
 - **Objetivo:** um mesmo treino cumpre os dois objetivos. Duas atividades, cada uma cumprindo um, não concluem a Fusão. O treino também precisa estar na janela das duas cartas (§6.4).
   - A duração de +10 MIN e +20 MIN, numa Fusão, é a dessa atividade: não se somam as atividades do dia.
   - +10 MIN com +20 MIN pede a duração mínima do desafio + 30 minutos.
@@ -446,6 +450,7 @@ Duas Provocações diferentes jogadas juntas, numa Jogada só (`decisoes/0070-fu
   - APOSTA dobra a soma dos preços, não o bônus: 75 × 2 + 15 = 165 EN no exemplo.
   - DESAFIO DUPLO devolve a Fusão inteira, com as duas Provocações, que a Jogada original já gastou. Não há devolução de metade (§6.4).
   - MUDANÇA DE PLANOS não vale numa Fusão (`CARTA_INVALIDA`).
+  - CONTRAPROPOSTA vale numa Fusão com a VOCÊ VAI DE…: troca só o tipo, e a outra carta fica.
 - **Na Mão:** a Fusão é montada no Foco, na hora de jogar. Com uma Provocação escolhida, as outras que podem se fundir mostram o selo "Fundir". Tocar numa delas junta as duas; tocar numa das duas a tira do par. O texto mostra o prêmio e o objetivo combinado, e o botão vira "Jogar fusão". Fora do Foco, a escolha é de uma carta só.
 - **Animação:** as duas cartas recuam, batem uma na outra com um clarão e faíscas em pixel art (`fusao.png`), tremem e ficam juntas, brilhando, com o selo "FUSÃO". No arremesso, as duas voam juntas, e as faíscas estouram em quem recebe, com "FUSÃO!". Com movimento reduzido, o par aparece já fundido, sem faíscas.
 - **Na Mesa:** a mini-carta mostra os dois ícones. Os detalhes mostram os dois nomes, o selo "FUSÃO", o objetivo combinado e o aviso de tudo ou nada.

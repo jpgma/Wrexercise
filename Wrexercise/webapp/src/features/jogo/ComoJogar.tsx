@@ -44,7 +44,7 @@ const resumo = [
   "Com EN você compra cartas na Loja.",
   "Provocação: você joga num colega e dá um objetivo para o próximo treino dele, com prazo. Na ANTES DAS 8 e na FIM DE SEMANA, só conta o treino na janela da carta.",
   "Carta recebida: ela aparece assim que você abre o app. Responda na hora ou depois do treino. Um treino feito depois que ela chegou vale, se cumprir.",
-  "Resposta: você usa ao aceitar uma Provocação.",
+  "Resposta: você usa ao aceitar uma Provocação. Quando chega uma carta, as suas aparecem primeiro, e a que serve ganha o selo “Serve aqui!”.",
   "Cumpriu: os dois ganham EN, e uma carta cumprida recarrega 1 treino da FADIGA. Não cumpriu ou venceu o prazo: FADIGA, e quem jogou recebe metade do preço de volta.",
   "Recusou: FADIGA (+1 treino se já estiver cansado, até 5). Quem jogou recebe tudo de volta e ganha uma revanche, sem esperar 24 horas.",
   "Com FADIGA, você não joga Provocações até recarregar treinando.",

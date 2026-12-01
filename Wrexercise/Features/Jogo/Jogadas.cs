@@ -79,8 +79,11 @@ internal sealed record JogadaCarregada(
         Situacao == SituacaoJogada.Recusada && Estado.RespondidaEm >= Fadiga.InicioRegras2;
 }
 
-/// <summary>O que fica fixado no objetivo de uma Jogada: a duração-alvo e o tipo a evitar.</summary>
-internal sealed record ParametrosObjetivo(int? DuracaoAlvoSegundos, string? TipoEvitar);
+/// <summary>
+/// O que fica fixado no objetivo de uma Jogada: a duração-alvo, o tipo a evitar e o tipo exigido pela VOCÊ VAI DE…
+/// (decisão 0093).
+/// </summary>
+internal sealed record ParametrosObjetivo(int? DuracaoAlvoSegundos, string? TipoEvitar, string? TipoAtividade = null);
 
 /// <param name="OrigemId">A Jogada original, na devolução do DESAFIO DUPLO.</param>
 /// <param name="ExpiraLocal">O prazo no horário local do grupo.</param>
@@ -130,7 +133,7 @@ internal static class Jogadas
             SELECT j.id, j.grupo_id, j.remetente_id, j.destinatario_id, j.carta_id, c.preco, {ObjetivoSql},
                 j.enviada_em, j.expira_em, j.resposta, j.respondida_em, j.duracao_alvo_segundos, j.tipo_evitar,
                 j.vista_em, j.resultado_visto_em, now(), c.codigo, j.carta_resposta_id, cr.codigo, j.origem_id,
-                j.carta_fusao_id, cf.codigo, cf.preco, now() AT TIME ZONE g.fuso_horario
+                j.carta_fusao_id, cf.codigo, cf.preco, now() AT TIME ZONE g.fuso_horario, j.tipo_atividade
             FROM jogadas j
             JOIN grupos g ON g.id = j.grupo_id
             JOIN cartas c ON c.id = j.carta_id
@@ -166,7 +169,8 @@ internal static class Jogadas
                         reader.IsDBNull(10) ? null : TimestampLeitura.FromReader(reader, 10),
                         reader.IsDBNull(11) ? null : reader.GetInt32(11),
                         reader.IsDBNull(12) ? null : reader.GetString(12),
-                        reader.IsDBNull(21) ? null : reader.GetString(21)),
+                        reader.IsDBNull(21) ? null : reader.GetString(21),
+                        reader.IsDBNull(24) ? null : reader.GetString(24)),
                     reader.IsDBNull(13) ? null : TimestampLeitura.FromReader(reader, 13),
                     reader.IsDBNull(14) ? null : TimestampLeitura.FromReader(reader, 14),
                     reader.IsDBNull(20) ? null : reader.GetGuid(20),
@@ -368,8 +372,8 @@ internal static class Jogadas
         await using var insert = new NpgsqlCommand("""
             INSERT INTO jogadas (
                 grupo_id, remetente_id, destinatario_id, carta_id, origem_id, enviada_em, expira_em,
-                duracao_alvo_segundos, tipo_evitar, carta_fusao_id)
-            SELECT g.id, $2, $3, $4, $5, $6, $7 AT TIME ZONE g.fuso_horario, $8, $9, $10
+                duracao_alvo_segundos, tipo_evitar, carta_fusao_id, tipo_atividade)
+            SELECT g.id, $2, $3, $4, $5, $6, $7 AT TIME ZONE g.fuso_horario, $8, $9, $10, $11
             FROM grupos g
             WHERE g.id = $1
             RETURNING id, expira_em
@@ -385,6 +389,7 @@ internal static class Jogadas
             NpgsqlDbType.Integer, (object?)jogada.Parametros.DuracaoAlvoSegundos ?? DBNull.Value);
         insert.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)jogada.Parametros.TipoEvitar ?? DBNull.Value);
         insert.Parameters.AddWithValue(NpgsqlDbType.Uuid, (object?)jogada.CartaFusaoId ?? DBNull.Value);
+        insert.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)jogada.Parametros.TipoAtividade ?? DBNull.Value);
         await using var reader = await insert.ExecuteReaderAsync(cancellationToken);
         await reader.ReadAsync(cancellationToken);
         return (reader.GetGuid(0), TimestampLeitura.FromReader(reader, 1));

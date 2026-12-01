@@ -1,4 +1,3 @@
-using Wrexercise.Features.Atividades.Contracts;
 
 namespace Wrexercise.Features.Jogo;
 
@@ -141,23 +140,8 @@ internal static class SituacaoConvocacao
     public const string DecisaoRecusada = "Recusada";
     public const string DecisaoDesistiu = "Desistiu";
 
-    /// <summary>
-    /// Os tipos que o anfitrião pode escolher: todos, menos os genéricos demais para um objetivo comum
-    /// (<c>Outro</c> e <c>Esporte</c>).
-    /// </summary>
-    public static readonly IReadOnlyList<string> Tipos =
-    [
-        TipoAtividade.Musculacao,
-        TipoAtividade.Corrida,
-        TipoAtividade.Caminhada,
-        TipoAtividade.Ciclismo,
-        TipoAtividade.Natacao,
-        TipoAtividade.Futebol,
-        TipoAtividade.Volei,
-        TipoAtividade.Luta,
-        TipoAtividade.Yoga,
-        TipoAtividade.Calistenia,
-    ];
+    /// <summary>Os tipos que o anfitrião pode escolher (<see cref="CatalogoCartas.TiposEscolhiveis"/>).</summary>
+    public static IReadOnlyList<string> Tipos => CatalogoCartas.TiposEscolhiveis;
 
     /// <summary>Situações de uma atividade que ainda podem virar <c>Verificada</c>.</summary>
     private static readonly HashSet<string> SituacoesPendentes =

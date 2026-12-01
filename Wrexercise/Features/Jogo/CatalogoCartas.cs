@@ -1,3 +1,4 @@
+using Wrexercise.Features.Atividades.Contracts;
 using Wrexercise.Infrastructure.FeatureFlags;
 
 namespace Wrexercise.Features.Jogo;
@@ -18,10 +19,16 @@ internal static class CodigoCarta
     public const string Variedade = "Variedade";
     public const string FimDeSemana = "FimDeSemana";
     public const string AntesDas8 = "AntesDas8";
+
+    /// <summary>Quem joga escolhe o tipo do próximo treino de quem recebe (decisão 0093).</summary>
+    public const string VoceVaiDe = "VoceVaiDe";
     public const string DesafioDuplo = "DesafioDuplo";
     public const string Aposta = "Aposta";
     public const string PrazoExtra = "PrazoExtra";
     public const string MudancaDePlanos = "MudancaDePlanos";
+
+    /// <summary>Aceita a VOCÊ VAI DE… trocando o tipo escolhido por outro (decisão 0093).</summary>
+    public const string Contraproposta = "Contraproposta";
     public const string TodoMundo = "TodoMundo";
 }
 
@@ -45,6 +52,8 @@ internal static class CatalogoCartas
             "Um treino no sábado ou no domingo."),
         new(CodigoCarta.AntesDas8, "ANTES DAS 8", TipoCarta.Provocacao, 40,
             "Um treino que termine até as 8h."),
+        new(CodigoCarta.VoceVaiDe, "VOCÊ VAI DE…", TipoCarta.Provocacao, 50,
+            "Você escolhe o tipo do próximo treino do colega."),
         new(CodigoCarta.DesafioDuplo, "DESAFIO DUPLO", TipoCarta.Resposta, 40,
             "Você aceita e devolve o mesmo desafio pra quem mandou."),
         new(CodigoCarta.Aposta, "APOSTA", TipoCarta.Resposta, 25,
@@ -53,6 +62,8 @@ internal static class CatalogoCartas
             "Você aceita com 24 horas a mais de prazo."),
         new(CodigoCarta.MudancaDePlanos, "MUDANÇA DE PLANOS", TipoCarta.Resposta, 25,
             "Você aceita, mas troca o objetivo por outro do mesmo nível."),
+        new(CodigoCarta.Contraproposta, "CONTRAPROPOSTA", TipoCarta.Resposta, 20,
+            "Contra a VOCÊ VAI DE…: você aceita, mas escolhe outro tipo de treino."),
         new(CodigoCarta.TodoMundo, "TODO MUNDO", TipoCarta.Global, 150,
             "Essa semana todo mundo vai de um treino que você escolhe. Quem cumprir ganha +30 EN."),
     ];
@@ -69,8 +80,35 @@ internal static class CatalogoCartas
     public const int BonusFusaoPorCento = 20;
 
     /// <summary>Uma Fusão junta duas Provocações diferentes numa Jogada só (decisão 0070).</summary>
+    /// <remarks>VOCÊ VAI DE… e VARIEDADE se contradizem e não se fundem (decisão 0093).</remarks>
     public static bool PodeFundir(Carta a, Carta b) =>
-        a.Tipo == TipoCarta.Provocacao && b.Tipo == TipoCarta.Provocacao && a.Codigo != b.Codigo;
+        a.Tipo == TipoCarta.Provocacao && b.Tipo == TipoCarta.Provocacao && a.Codigo != b.Codigo
+        && !(IsPar(a, b, CodigoCarta.VoceVaiDe, CodigoCarta.Variedade));
+
+    private static bool IsPar(Carta a, Carta b, string x, string y) =>
+        (a.Codigo == x && b.Codigo == y) || (a.Codigo == y && b.Codigo == x);
+
+    /// <summary>Se a Jogada pede um tipo de treino escolhido: tem a VOCÊ VAI DE…, sozinha ou numa Fusão.</summary>
+    public static bool ExigeTipo(string codigo, string? codigoFusao) =>
+        codigo == CodigoCarta.VoceVaiDe || codigoFusao == CodigoCarta.VoceVaiDe;
+
+    /// <summary>
+    /// Os tipos que se podem escolher para alguém, na VOCÊ VAI DE… e na Convocação: todos, menos os genéricos demais
+    /// para um objetivo comum (<c>Outro</c> e <c>Esporte</c>).
+    /// </summary>
+    public static readonly IReadOnlyList<string> TiposEscolhiveis =
+    [
+        TipoAtividade.Musculacao,
+        TipoAtividade.Corrida,
+        TipoAtividade.Caminhada,
+        TipoAtividade.Ciclismo,
+        TipoAtividade.Natacao,
+        TipoAtividade.Futebol,
+        TipoAtividade.Volei,
+        TipoAtividade.Luta,
+        TipoAtividade.Yoga,
+        TipoAtividade.Calistenia,
+    ];
 
     /// <summary>
     /// Os objetivos que a MUDANÇA DE PLANOS pode pôr no lugar de uma Provocação: os da mesma faixa de preço

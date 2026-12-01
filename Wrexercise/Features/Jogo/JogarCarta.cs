@@ -81,18 +81,26 @@ internal static class JogarCarta
             return ErrosJogo.Limite(limite);
         }
 
+        // Decisão 0093: a VOCÊ VAI DE… vem com o tipo escolhido; as outras cartas, sem tipo.
+        if (!IsTipoValido(CatalogoCartas.ExigeTipo(carta!.Codigo, fusao?.Codigo), request.TipoAtividade))
+        {
+            return ErrosJogo.DadosInvalidos();
+        }
+
         var (parametros, erro) = await Jogadas.FixarObjetivoAsync(
-            connection, transaction, carta!.Codigo, grupoId, destinatarioId, remetenteId, cancellationToken, fusao?.Codigo);
+            connection, transaction, carta.Codigo, grupoId, destinatarioId, remetenteId, cancellationToken, fusao?.Codigo);
         if (erro is not null)
         {
             return erro;
         }
 
+        parametros = parametros! with { TipoAtividade = request.TipoAtividade };
+
         var (jogadaId, expiraEm) = await Jogadas.InsertAsync(
             connection,
             transaction,
             new NovaJogada(grupoId, remetenteId, destinatarioId, cartaId, null, agora.Utc,
-                PrazoJogada.Calcular(carta.Codigo, fusao?.Codigo, agora.Local), parametros!,
+                PrazoJogada.Calcular(carta.Codigo, fusao?.Codigo, agora.Local), parametros,
                 fusao is null ? null : request.CartaFusaoId),
             cancellationToken);
 
@@ -153,6 +161,14 @@ internal static class JogarCarta
 
         return (carta, fusao, comprada.Preco + segunda.Preco, null);
     }
+
+    /// <summary>
+    /// O tipo vem só quando a Jogada exige um (VOCÊ VAI DE…, decisão 0093), e é um dos que se podem escolher.
+    /// </summary>
+    public static bool IsTipoValido(bool exigeTipo, string? tipoAtividade) =>
+        exigeTipo
+            ? tipoAtividade is not null && CatalogoCartas.TiposEscolhiveis.Contains(tipoAtividade)
+            : tipoAtividade is null;
 
     public static IResult DestinatarioInvalido() => ApiProblem.Create(
         StatusCodes.Status400BadRequest,

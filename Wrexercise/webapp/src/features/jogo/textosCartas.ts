@@ -19,16 +19,34 @@ export const objetivoCurto: Record<CodigoProvocacao, string> = {
   Variedade: "Treino de outro tipo",
   FimDeSemana: "Treino no fim de semana",
   AntesDas8: "Treino antes das 8h",
+  VoceVaiDe: "Treino do tipo escolhido",
 };
+
+/** O nome do tipo de treino, como a interface o mostra ("Natação"). */
+export function getNomeTipo(tipo: string): string {
+  return tipoAtividadeLabels[tipo as TipoAtividade] ?? tipo;
+}
 
 /** O bônus de quem cumpre uma Fusão, em % da soma dos preços (`CatalogoCartas.BonusFusaoPorCento`). */
 const BonusFusaoPorCento = 20;
 
-/** Duas Provocações diferentes podem ser jogadas juntas, numa Fusão (decisão 0070). */
+/**
+ * Duas Provocações diferentes podem ser jogadas juntas, numa Fusão (decisão 0070). VOCÊ VAI DE… e
+ * VARIEDADE se contradizem e não se fundem (decisão 0093).
+ */
 export function podeFundir(a: Carta, b: Carta): boolean {
+  const par = [a.codigo, b.codigo];
   return (
-    a.tipo === "Provocacao" && b.tipo === "Provocacao" && a.codigo !== b.codigo
+    a.tipo === "Provocacao" &&
+    b.tipo === "Provocacao" &&
+    a.codigo !== b.codigo &&
+    !(par.includes("VoceVaiDe") && par.includes("Variedade"))
   );
+}
+
+/** A Jogada pede um tipo escolhido: tem a VOCÊ VAI DE…, sozinha ou numa Fusão (decisão 0093). */
+export function exigeTipo(codigos: CodigoCarta[]): boolean {
+  return codigos.includes("VoceVaiDe");
 }
 
 /** O que quem cumpre uma Fusão ganha: a soma das duas cartas mais o bônus. O servidor confirma. */
@@ -42,12 +60,22 @@ const minutosExtras: Partial<Record<CodigoCarta, number>> = {
   Mais20Min: 20,
 };
 
-/** As partes do objetivo de uma Fusão, sempre na mesma ordem: duração, tipo, dia e hora. */
+/**
+ * As partes do objetivo de uma Fusão, sempre na mesma ordem: o tipo escolhido, duração, tipo a
+ * evitar, dia e hora.
+ */
 function partesDaFusao(
   codigos: CodigoCarta[],
-  textos: { duracao: string | null; tipo: string; dia: string; hora: string },
+  textos: {
+    escolhido: string;
+    duracao: string | null;
+    tipo: string;
+    dia: string;
+    hora: string;
+  },
 ): string[] {
   const partes: string[] = [];
+  if (codigos.includes("VoceVaiDe")) partes.push(textos.escolhido);
   if (textos.duracao) partes.push(textos.duracao);
   if (codigos.includes("Variedade")) partes.push(textos.tipo);
   if (codigos.includes("FimDeSemana")) partes.push(textos.dia);
@@ -61,6 +89,7 @@ export function getEfeitoFusao(a: Carta, b: Carta): string {
     (minutosExtras[a.codigo] ?? 0) + (minutosExtras[b.codigo] ?? 0);
   // Curto: a linha da Mão tem só duas linhas, e o prêmio vem primeiro.
   const partes = partesDaFusao([a.codigo, b.codigo], {
+    escolhido: "do tipo que você escolher",
     duracao: minutos > 0 ? `com +${minutos} min` : null,
     tipo: "de outro tipo",
     dia: "no fim de semana",
@@ -75,6 +104,7 @@ type DadosObjetivo = {
   fusao: CodigoCarta | null;
   duracaoAlvoSegundos: number | null;
   tipoEvitar: string | null;
+  tipoAtividade: string | null;
 };
 
 /** O objetivo por extenso, igual para a Jogada e para a prévia antes do arremesso. */
@@ -82,8 +112,12 @@ function getObjetivoDe(dados: DadosObjetivo): string {
   const outroTipo = dados.tipoEvitar
     ? `que não seja ${tipoAtividadeLabels[dados.tipoEvitar as TipoAtividade] ?? dados.tipoEvitar}`
     : "de qualquer tipo";
+  const escolhido = dados.tipoAtividade
+    ? `de ${getNomeTipo(dados.tipoAtividade)}`
+    : "do tipo escolhido";
   if (dados.fusao) {
     const partes = partesDaFusao([dados.objetivo, dados.fusao], {
+      escolhido,
       duracao: dados.duracaoAlvoSegundos
         ? `de ${formatarDuracao(dados.duracaoAlvoSegundos)} ou mais`
         : null,
@@ -105,6 +139,8 @@ function getObjetivoDe(dados: DadosObjetivo): string {
       return "Um treino no sábado ou no domingo";
     case "AntesDas8":
       return "Um treino que termine até as 8h";
+    case "VoceVaiDe":
+      return `Um treino ${escolhido}`;
   }
 }
 
@@ -115,6 +151,7 @@ export function getObjetivo(jogada: Jogada): string {
     fusao: jogada.cartaFusao?.codigo ?? null,
     duracaoAlvoSegundos: jogada.duracaoAlvoSegundos,
     tipoEvitar: jogada.tipoEvitar,
+    tipoAtividade: jogada.tipoAtividade,
   });
 }
 
@@ -159,12 +196,14 @@ export function getPrevia(
   carta: Carta,
   fusao: Carta | undefined,
   previa: PreviaJogada,
+  tipoAtividade?: string,
 ): string {
   const objetivo = getObjetivoDe({
     objetivo: carta.codigo as CodigoProvocacao,
     fusao: fusao?.codigo ?? null,
     duracaoAlvoSegundos: previa.duracaoAlvoSegundos,
     tipoEvitar: previa.tipoEvitar,
+    tipoAtividade: tipoAtividade ?? null,
   });
   const pedido = objetivo.startsWith("Um ")
     ? `de um ${objetivo.slice(3)}`

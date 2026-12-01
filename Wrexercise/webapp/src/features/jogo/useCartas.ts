@@ -1,12 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TipoAtividade } from "@/features/atividades";
 import { shouldRetry } from "@/features/grupos";
 import { getJson, postJson, postJsonEmpty, putJsonEmpty } from "@/services/api";
 
 export type CodigoProvocacao =
-  "Mais10Min" | "Mais20Min" | "Variedade" | "FimDeSemana" | "AntesDas8";
+  | "Mais10Min"
+  | "Mais20Min"
+  | "Variedade"
+  | "FimDeSemana"
+  | "AntesDas8"
+  /** Quem joga escolhe o tipo do próximo treino (decisão 0093). */
+  | "VoceVaiDe";
 
 export type CodigoResposta =
-  "DesafioDuplo" | "Aposta" | "PrazoExtra" | "MudancaDePlanos";
+  | "DesafioDuplo"
+  | "Aposta"
+  | "PrazoExtra"
+  | "MudancaDePlanos"
+  /** Troca o tipo escolhido pela VOCÊ VAI DE… (decisão 0093). */
+  | "Contraproposta";
 
 /** As cartas Globais valem para o grupo inteiro (decisão 0091). */
 export type CodigoGlobal = "TodoMundo";
@@ -30,6 +42,8 @@ export type Loja = {
   limiteMao: number;
   catalogo: Carta[];
   mao: CartaMao[];
+  /** Os tipos que a VOCÊ VAI DE… e a CONTRAPROPOSTA podem escolher (decisão 0093). */
+  tiposEscolhiveis: TipoAtividade[];
 };
 
 export type SituacaoJogada =
@@ -83,6 +97,8 @@ export type Jogada = {
    * enviou, metade do preço (decisão 0087). Senão, 0.
    */
   devolucao: number;
+  /** O tipo exigido pela VOCÊ VAI DE…, sozinha ou numa Fusão (decisão 0093), ou `null`. */
+  tipoAtividade: string | null;
 };
 
 /** Uma carta recebida que espera resposta, em qualquer grupo: a Chegada (decisão 0076). */
@@ -203,6 +219,8 @@ export function useJogarCarta(grupoId: string) {
       destinatarioId: string;
       /** A segunda Provocação, para jogar uma Fusão. */
       cartaFusaoId?: string;
+      /** O tipo escolhido, só na VOCÊ VAI DE… (decisão 0093). */
+      tipoAtividade?: string;
     }) =>
       postJson<{ id: string; expiraEm: string }>(
         `/api/grupos/${grupoId}/jogadas`,
@@ -224,6 +242,11 @@ export type RespostaJogada = {
   cartaRespostaId?: string;
   /** O objetivo novo, só com a MUDANÇA DE PLANOS. */
   objetivo?: CodigoProvocacao;
+  /**
+   * Na VOCÊ VAI DE… (decisão 0093): o tipo novo da CONTRAPROPOSTA, ou o tipo de quem enviou no
+   * DESAFIO DUPLO.
+   */
+  tipoAtividade?: string;
 };
 
 export function useResponderJogada(grupoId: string) {

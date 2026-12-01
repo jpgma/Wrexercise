@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { Dialog } from "@/components/Dialog";
 import { useToast } from "@/components/Toast";
-import {
-  type TipoAtividade,
-  TipoAtividadeIcone,
-  tipoAtividadeLabels,
-} from "@/features/atividades";
+import { type TipoAtividade, tipoAtividadeLabels } from "@/features/atividades";
 import { getErrorMessage } from "@/services/api";
 import { CartaJogo } from "./CartaJogo";
+import { EscolherTipo } from "./EscolherTipo";
 import type { CartaMao } from "./useCartas";
 import { useConvocar, usePreviaConvocacao } from "./useConvocacoes";
 
@@ -98,25 +95,12 @@ function Conteudo({
         </p>
       ) : (
         <>
-          <fieldset>
-            <legend className="mb-2 text-sm font-semibold">
-              Escolha o treino
-            </legend>
-            <div className="grid grid-cols-3 gap-2">
-              {p.tipos.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={tipo === t}
-                  onClick={() => setTipo(t)}
-                  className={`flex min-h-11 flex-col items-center gap-1 rounded-lg border-2 p-2 text-xs tap ${tipo === t ? "border-outline bg-reward text-on-reward" : "border-border bg-surface"}`}
-                >
-                  <TipoAtividadeIcone tipo={t} className="size-6" />
-                  {tipoAtividadeLabels[t]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <EscolherTipo
+            legenda="Escolha o treino"
+            tipos={p.tipos}
+            valor={tipo ?? undefined}
+            onChange={setTipo}
+          />
 
           {nomeTipo && (
             <p aria-live="polite" className="text-sm">

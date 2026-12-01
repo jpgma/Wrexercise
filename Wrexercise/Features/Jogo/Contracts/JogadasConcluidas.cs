@@ -29,7 +29,7 @@ internal static class JogadasConcluidas
             SELECT j.id, j.remetente_id, j.destinatario_id, {Jogadas.ObjetivoSql}, j.enviada_em, j.expira_em, j.resposta,
                 j.respondida_em, j.duracao_alvo_segundos, j.tipo_evitar,
                 o.id, o.started_at AT TIME ZONE g.fuso_horario, o.tipo, o.duracao_segundos, cf.codigo,
-                o.situacao_verificacao = 'Verificada', o.created_at, {Jogadas.AntesDoAceiteSql("o")}
+                o.situacao_verificacao = 'Verificada', o.created_at, {Jogadas.AntesDoAceiteSql("o")}, j.tipo_atividade
             FROM atividades x
             JOIN jogadas j ON j.destinatario_id = x.usuario_id AND j.grupo_id = x.grupo_id
                 AND j.resposta = 'Aceita'
@@ -62,7 +62,8 @@ internal static class JogadasConcluidas
                             TimestampLeitura.FromReader(reader, 7),
                             reader.IsDBNull(8) ? null : reader.GetInt32(8),
                             reader.IsDBNull(9) ? null : reader.GetString(9),
-                            reader.IsDBNull(14) ? null : reader.GetString(14)),
+                            reader.IsDBNull(14) ? null : reader.GetString(14),
+                            reader.IsDBNull(18) ? null : reader.GetString(18)),
                         []);
                     jogadas[jogadaId] = jogada;
                 }

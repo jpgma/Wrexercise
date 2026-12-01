@@ -8,6 +8,8 @@
   (decisão 0091). O desenho veio de uma geração no ChatGPT, reduzida à grade de 24×32: ficou igual à
   moldura da Provocação, em amarelo, e por isso é desenhada aqui.
 - Ícones 32×32 das cinco Provocações e das quatro Respostas, e o do TODO MUNDO (Global).
+- Ícones da VOCÊ VAI DE… e da CONTRAPROPOSTA (decisão 0093), fora da grade da fonte: saem sempre do
+  desenho de 16×16 deste script, ampliado 2×.
 
 Se existir fonte/icones.png (uma folha gerada no Gemini, ver prompts-gemini.md), cada ícone sai
 dela: a célula da grade de 3×3 é reduzida para 32×32 por moda de cor, com a mesma escala para
@@ -307,6 +309,52 @@ def todo_mundo():
     return s
 
 
+def voce_vai_de():
+    """Alvo com um dardo cravado no centro: quem joga escolhe o treino do colega."""
+    import math
+
+    s = icone()
+    cx, cy = 7.0, 8.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if d <= 6.4:
+                # Cinco anéis alternados, coral por fora e no centro.
+                s.px(x, y, CORAL if int(d // 1.3) % 2 == 0 else GIZ)
+    s.outline(TINTA, where="outside")
+    # Dardo entrando de cima à direita: haste em tinta e penas amarelas.
+    for i in range(6):
+        s.px(7 + i, 8 - i, TINTA)
+    s.rect(13, 0, 14, 1, AMARELO)
+    s.px(12, 1, AMARELO_ESCURO)
+    s.px(14, 2, AMARELO_ESCURO)
+    return s
+
+
+def contraproposta():
+    """Balão de fala com duas setas trocando de lado: aceito, mas do meu jeito."""
+    s = icone()
+    s.rect(1, 2, 14, 10, GIZ)
+    s.outline(TINTA, where="inside")
+    s.rect(2, 9, 13, 9, GIZ_SOMBRA)
+    # Rabicho do balão, saindo da borda de baixo.
+    s.px(4, 10, GIZ_SOMBRA)
+    s.rect(3, 10, 3, 13, TINTA)
+    s.px(4, 11, GIZ)
+    s.px(5, 11, TINTA)
+    s.px(4, 12, TINTA)
+    # Seta violeta para a direita, em cima, e seta lima para a esquerda, embaixo.
+    s.rect(4, 5, 11, 5, VIOLETA)
+    s.px(12, 5, VIOLETA)
+    s.px(11, 4, VIOLETA)
+    s.px(11, 6, VIOLETA)
+    s.rect(4, 8, 11, 8, LIMA_ESCURO)
+    s.px(3, 8, LIMA_ESCURO)
+    s.px(4, 7, LIMA_ESCURO)
+    s.px(4, 9, LIMA_ESCURO)
+    return s
+
+
 # --- Exportação --------------------------------------------------------------
 
 molduras = {
@@ -352,8 +400,14 @@ else:
     for nome, fabrica in globais.items():
         fabrica().save_png(str(AQUI / "saida" / f"{nome}.png"), scale=LADO // 16)
 
+# As cartas da decisão 0093 não estão na fonte gerada: saem do desenho deste script.
+novas = {"carta-vocevaide": voce_vai_de, "carta-contraproposta": contraproposta}
+for nome, fabrica in novas.items():
+    fabrica().save_png(str(AQUI / "saida" / f"{nome}.png"), scale=LADO // 16)
+    fabrica().preview(str(AQUI / "preview" / f"{nome}-8x.png"), scale=16, bg="#f5f1e8", labels=False)
+
 folha = Sprite(LADO * 3, LADO * 3)
 for i, nome in enumerate(icones):
     folha.paste_png(AQUI / "saida" / f"{nome}.png", (i % 3) * LADO, (i // 3) * LADO)
 folha.save_png(AQUI / "preview" / "icones-4x.png", scale=4, bg="#f5f1e8")
-print(len(molduras), "molduras e", len(icones) + len(globais), "ícones")
+print(len(molduras), "molduras e", len(icones) + len(globais) + len(novas), "ícones")

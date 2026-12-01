@@ -48,7 +48,7 @@ internal static class ResponderJogada
                 "Esta carta já foi respondida ou expirou.");
         }
 
-        var mudanca = new MudancaJogada(null, null, null);
+        var mudanca = new MudancaJogada(null, null, null, null);
         if (request.CartaRespostaId is { } cartaRespostaId)
         {
             var estado = await EstadoJogo.LoadAsync(connection, transaction, usuarioId, cancellationToken);
@@ -59,7 +59,9 @@ internal static class ResponderJogada
             }
 
             if (CatalogoCartas.Find(comprada.Codigo)!.Tipo != TipoCarta.Resposta
-                || (request.Objetivo is not null && comprada.Codigo != CodigoCarta.MudancaDePlanos))
+                || (request.Objetivo is not null && comprada.Codigo != CodigoCarta.MudancaDePlanos)
+                || (request.TipoAtividade is not null
+                    && comprada.Codigo is not (CodigoCarta.Contraproposta or CodigoCarta.DesafioDuplo)))
             {
                 return ErrosJogo.CartaInvalida();
             }
@@ -67,12 +69,14 @@ internal static class ResponderJogada
             (MudancaJogada? Mudanca, IResult? Erro) efeito = comprada.Codigo switch
             {
                 CodigoCarta.DesafioDuplo =>
-                    await DevolverAsync(connection, transaction, jogada, usuarioId, remetenteId, cancellationToken),
+                    await DevolverAsync(
+                        connection, transaction, jogada, usuarioId, remetenteId, request.TipoAtividade, cancellationToken),
                 CodigoCarta.PrazoExtra => (mudanca with { ExpiraLocal = jogada.ExpiraLocal + PrazoJogada.Extra }, null),
                 // A MUDANÇA DE PLANOS não vale numa Fusão (decisão 0070).
                 CodigoCarta.MudancaDePlanos when jogada.CodigoFusao is not null => (null, ErrosJogo.CartaInvalida()),
                 CodigoCarta.MudancaDePlanos =>
                     await TrocarObjetivoAsync(connection, transaction, jogada, request.Objetivo, usuarioId, cancellationToken),
+                CodigoCarta.Contraproposta => TrocarTipo(jogada, request.TipoAtividade, mudanca),
                 // APOSTA: basta registrar a carta; a recompensa dobra na leitura.
                 _ => (mudanca, null),
             };
@@ -124,17 +128,20 @@ internal static class ResponderJogada
         return Results.NoContent();
     }
 
-    /// <summary>Recusar é sempre de graça: sem carta. O objetivo novo só vem com uma carta.</summary>
+    /// <summary>Recusar é sempre de graça: sem carta. O objetivo e o tipo novos só vêm com uma carta.</summary>
     private static bool IsValidRequest(ResponderJogadaRequest request) => request.Resposta switch
     {
-        SituacaoJogada.RespostaAceita => request.Objetivo is null || request.CartaRespostaId is not null,
-        SituacaoJogada.RespostaRecusada => request.CartaRespostaId is null && request.Objetivo is null,
+        SituacaoJogada.RespostaAceita =>
+            (request.Objetivo is null && request.TipoAtividade is null) || request.CartaRespostaId is not null,
+        SituacaoJogada.RespostaRecusada =>
+            request.CartaRespostaId is null && request.Objetivo is null && request.TipoAtividade is null,
         _ => false,
     };
 
     /// <summary>
     /// DESAFIO DUPLO: devolve o mesmo objetivo a quem enviou, numa Jogada nova com a Provocação original.
-    /// Não confere os limites de envio, porque é uma resposta (decisão 0036).
+    /// Não confere os limites de envio, porque é uma resposta (decisão 0036). Na VOCÊ VAI DE…, quem devolve escolhe
+    /// o tipo de quem enviou, como se jogasse a carta (decisão 0093).
     /// </summary>
     private static async Task<(MudancaJogada? Mudanca, IResult? Erro)> DevolverAsync(
         NpgsqlConnection connection,
@@ -142,8 +149,14 @@ internal static class ResponderJogada
         JogadaAberta jogada,
         Guid usuarioId,
         Guid remetenteId,
+        string? tipoAtividade,
         CancellationToken cancellationToken)
     {
+        if (!JogarCarta.IsTipoValido(CatalogoCartas.ExigeTipo(jogada.Codigo, jogada.CodigoFusao), tipoAtividade))
+        {
+            return (null, ErrosJogo.DadosInvalidos());
+        }
+
         if (jogada.OrigemId is not null)
         {
             return (null, ApiProblem.Create(
@@ -176,7 +189,8 @@ internal static class ResponderJogada
             temVariedade
                 ? await Jogadas.LoadTipoEvitarAsync(
                     connection, transaction, jogada.GrupoId, remetenteId, usuarioId, cancellationToken)
-                : null);
+                : null,
+            tipoAtividade);
 
         var agora = await Jogadas.LoadAgoraAsync(connection, transaction, jogada.GrupoId, cancellationToken);
         var (devolvidaId, _) = await Jogadas.InsertAsync(
@@ -195,7 +209,34 @@ internal static class ResponderJogada
             TipoNotificacaoJogada.CartaRecebida,
             cancellationToken);
 
-        return (new MudancaJogada(null, null, null), null);
+        return (new MudancaJogada(null, null, null, null), null);
+    }
+
+    /// <summary>
+    /// CONTRAPROPOSTA (decisão 0093): troca o tipo da VOCÊ VAI DE…, sozinha ou numa Fusão, por outro dos que se
+    /// podem escolher. O resto da Jogada fica como está.
+    /// </summary>
+    private static (MudancaJogada? Mudanca, IResult? Erro) TrocarTipo(
+        JogadaAberta jogada,
+        string? tipoAtividade,
+        MudancaJogada mudanca)
+    {
+        if (!CatalogoCartas.ExigeTipo(jogada.Codigo, jogada.CodigoFusao))
+        {
+            return (null, ErrosJogo.CartaInvalida());
+        }
+
+        if (tipoAtividade is null
+            || tipoAtividade == jogada.TipoAtividade
+            || !CatalogoCartas.TiposEscolhiveis.Contains(tipoAtividade))
+        {
+            return (null, ApiProblem.Create(
+                StatusCodes.Status400BadRequest,
+                "OBJETIVO_INVALIDO",
+                "Escolha outro tipo de treino."));
+        }
+
+        return (mudanca with { TipoAtividade = tipoAtividade }, null);
     }
 
     /// <summary>
@@ -228,7 +269,8 @@ internal static class ResponderJogada
         return (new MudancaJogada(
             PrazoJogada.ComMudanca(objetivo, jogada.EnviadaLocal, jogada.ExpiraLocal),
             objetivo,
-            parametros), null);
+            parametros,
+            null), null);
     }
 
     private static async Task<Guid?> LoadRemetenteAsync(
@@ -257,7 +299,7 @@ internal static class ResponderJogada
             SELECT j.grupo_id, j.resposta IS NULL AND j.expira_em > now(), j.origem_id, j.carta_id,
                 {Jogadas.ObjetivoSql}, j.duracao_alvo_segundos,
                 j.enviada_em AT TIME ZONE g.fuso_horario, j.expira_em AT TIME ZONE g.fuso_horario,
-                j.carta_fusao_id, cf.codigo
+                j.carta_fusao_id, cf.codigo, j.tipo_atividade
             FROM jogadas j
             JOIN cartas c ON c.id = j.carta_id
             LEFT JOIN cartas cf ON cf.id = j.carta_fusao_id
@@ -279,7 +321,8 @@ internal static class ResponderJogada
             reader.GetDateTime(6),
             reader.GetDateTime(7),
             reader.IsDBNull(8) ? null : reader.GetGuid(8),
-            reader.IsDBNull(9) ? null : reader.GetString(9));
+            reader.IsDBNull(9) ? null : reader.GetString(9),
+            reader.IsDBNull(10) ? null : reader.GetString(10));
     }
 
     private static async Task UpdateAsync(
@@ -301,7 +344,8 @@ internal static class ResponderJogada
                 expira_em = COALESCE($4 AT TIME ZONE g.fuso_horario, j.expira_em),
                 codigo_objetivo = COALESCE($5, j.codigo_objetivo),
                 duracao_alvo_segundos = CASE WHEN $5 IS NULL THEN j.duracao_alvo_segundos ELSE $6 END,
-                tipo_evitar = CASE WHEN $5 IS NULL THEN j.tipo_evitar ELSE $7 END
+                tipo_evitar = CASE WHEN $5 IS NULL THEN j.tipo_evitar ELSE $7 END,
+                tipo_atividade = COALESCE($8, j.tipo_atividade)
             FROM grupos g
             WHERE j.id = $1 AND g.id = j.grupo_id
             """, connection, transaction);
@@ -315,6 +359,7 @@ internal static class ResponderJogada
         update.Parameters.AddWithValue(
             NpgsqlDbType.Integer, (object?)mudanca.Parametros?.DuracaoAlvoSegundos ?? DBNull.Value);
         update.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)mudanca.Parametros?.TipoEvitar ?? DBNull.Value);
+        update.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)mudanca.TipoAtividade ?? DBNull.Value);
         await update.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -330,8 +375,14 @@ internal static class ResponderJogada
         DateTime EnviadaLocal,
         DateTime ExpiraLocal,
         Guid? CartaFusaoId,
-        string? CodigoFusao);
+        string? CodigoFusao,
+        string? TipoAtividade);
 
     /// <summary>O que a Resposta muda na Jogada. Nulo: fica como está.</summary>
-    private sealed record MudancaJogada(DateTime? ExpiraLocal, string? Objetivo, ParametrosObjetivo? Parametros);
+    /// <param name="TipoAtividade">O tipo novo da CONTRAPROPOSTA (decisão 0093).</param>
+    private sealed record MudancaJogada(
+        DateTime? ExpiraLocal,
+        string? Objetivo,
+        ParametrosObjetivo? Parametros,
+        string? TipoAtividade);
 }
