@@ -15,7 +15,7 @@ const conquistaDoTipo: Record<string, string> = {
   Calistenia: "PesoDoCorpo",
 };
 
-export type TreinoPostado = {
+type TreinoPostado = {
   tipo: string;
   inicio: Date;
   /** O treino já saiu verificado (por exemplo, sem revisores). */
@@ -28,7 +28,7 @@ export type TreinoPostado = {
  * conquistas só contam treino verificado, então o texto diz "quando o grupo verificar". É uma
  * orientação, com o fuso do aparelho; o Perfil mostra a contagem real.
  */
-export function getAvanco(
+function getAvanco(
   treino: TreinoPostado,
   bloqueados: EnfeiteBloqueado[],
   comEnfeite: boolean,

@@ -3,8 +3,8 @@ import type { Bbox, Trecho } from "./usePercurso";
 /** O tamanho do tile do OpenStreetMap, em px. */
 export const tamanhoTile = 256;
 /** Os mesmos limites da rota de tiles do servidor (`MapaPercurso.cs`). */
-export const zoomMinimo = 12;
-export const zoomMaximo = 17;
+const zoomMinimo = 12;
+const zoomMaximo = 17;
 const maxTiles = 36;
 
 /** O ponto no plano do Web Mercator, em px do zoom. */
@@ -46,7 +46,7 @@ export function juntarBbox(bbox: Bbox | null, trechos: Trecho[]): Bbox | null {
   return resultado;
 }
 
-export type Enquadramento = {
+type Enquadramento = {
   zoom: number;
   /** O canto de cima à esquerda da janela, em px do zoom. */
   origem: { x: number; y: number };

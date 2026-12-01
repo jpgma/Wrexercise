@@ -74,5 +74,16 @@ export default defineConfig({
     // O backend serve a SPA a partir do próprio wwwroot.
     outDir: "../wwwroot",
     emptyOutDir: true,
+    // O mediabunny (conversão de vídeo, ~720 kB) é o único chunk grande: carrega só ao converter um
+    // vídeo e fica fora do pré-cache. O limite fica logo acima dele, para outro chunk grande ainda avisar.
+    chunkSizeWarningLimit: 750,
+    rolldownOptions: {
+      output: {
+        chunkFileNames: (chunk) =>
+          chunk.facadeModuleId?.includes("/node_modules/mediabunny/")
+            ? "assets/mediabunny-[hash].js"
+            : "assets/[name]-[hash].js",
+      },
+    },
   },
 });

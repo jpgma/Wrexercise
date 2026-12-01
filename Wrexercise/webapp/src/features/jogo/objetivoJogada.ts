@@ -7,7 +7,7 @@ import { primeiroNome } from "./textosCartas";
 import type { CodigoCarta, Jogada } from "./useCartas";
 
 /** O treino que a pessoa está preenchendo no formulário. */
-export type TreinoPrevisto = {
+type TreinoPrevisto = {
   tipo: string | undefined;
   inicio: Date;
   duracaoSegundos: number;

@@ -51,7 +51,7 @@ internal static class PngFolha
             EscreverBloco(saida, "tEXt", new byte[bytesExtras]);
         }
 
-        EscreverBloco(saida, "IDAT", Comprimir(largura, altura, BytesPorLinha(largura, tipoCor, profundidade)));
+        EscreverBloco(saida, "IDAT", Comprimir(altura, BytesPorLinha(largura, tipoCor, profundidade)));
         if (comIend)
         {
             EscreverBloco(saida, "IEND", []);
@@ -67,7 +67,7 @@ internal static class PngFolha
         return ((largura * canais * profundidade) + 7) / 8;
     }
 
-    private static byte[] Comprimir(int largura, int altura, int bytesPorLinha)
+    private static byte[] Comprimir(int altura, int bytesPorLinha)
     {
         using var saida = new MemoryStream();
         using (var zlib = new ZLibStream(saida, CompressionLevel.SmallestSize, leaveOpen: true))

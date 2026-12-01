@@ -8,7 +8,7 @@
  * `Camera`: capturada pela câmera do próprio aplicativo, com a data do momento (ADR 0058).
  * `Print`: captura de tela com a data e a hora no nome do arquivo (ADR 0060).
  */
-export type OrigemDataCaptura = "Exif" | "Arquivo" | "Camera" | "Print";
+type OrigemDataCaptura = "Exif" | "Arquivo" | "Camera" | "Print";
 
 export type MetadadosFoto = {
   capturadaEm: Date | null;
@@ -184,7 +184,7 @@ const nomeDoPrint =
   /^(?:screenshot|screen ?shot|captura de tela)[ _-]*(\d{4})-?(\d{2})-?(\d{2})(?:[ _-]+|\s+(?:at|às)\s+)(\d{2})[.:_-]?(\d{2})[.:_-]?(\d{2})/i;
 
 /** A data e a hora do nome de uma captura de tela, no relógio do aparelho; `null` em qualquer outro nome. */
-export function dataNoNomeDoPrint(nome: string): Date | null {
+function dataNoNomeDoPrint(nome: string): Date | null {
   const partes = nome.match(nomeDoPrint);
   if (!partes) return null;
   const [ano = 0, mes = 1, dia = 1, hora = 0, minuto = 0, segundo = 0] = partes

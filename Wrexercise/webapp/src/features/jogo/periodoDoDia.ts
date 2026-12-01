@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 /** A luz da praça segue a hora do aparelho de quem vê a cena (docs/gamificacao.md §3.4). */
 export type PeriodoDoDia = "amanhecer" | "dia" | "entardecer" | "noite";
 
-export function getPeriodoDoDia(hora: number): PeriodoDoDia {
+function getPeriodoDoDia(hora: number): PeriodoDoDia {
   if (hora >= 5 && hora < 7) return "amanhecer";
   if (hora >= 7 && hora < 17) return "dia";
   if (hora >= 17 && hora < 19) return "entardecer";

@@ -6,7 +6,7 @@ type PedidoInstalacao = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-export type ModoInstalacao = "botao" | "ios" | null;
+type ModoInstalacao = "botao" | "ios" | null;
 
 let pedido: PedidoInstalacao | null = null;
 let instalado = false;

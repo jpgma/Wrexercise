@@ -1,6 +1,5 @@
 using Npgsql;
 using Wrexercise.Infrastructure.Authentication;
-using Wrexercise.Infrastructure.Files;
 using Wrexercise.Infrastructure.Json;
 
 namespace Wrexercise.Features.Jogo;

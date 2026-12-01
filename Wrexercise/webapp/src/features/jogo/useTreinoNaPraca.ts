@@ -36,7 +36,7 @@ const VelocidadeVolta: Record<"correr" | "andar" | "ciclismo", number> = {
 };
 const PontosPorVolta = 24;
 /** Cada turno na barra dura 20 segundos (ADR 0082). */
-export const TurnoBarraMs = 20_000;
+const TurnoBarraMs = 20_000;
 /** A bola dos passes, em px por ms: a de futebol rola, a de vôlei voa num arco. */
 const VelocidadeBolaChao = 0.22;
 const VelocidadeBolaAr = 0.16;
@@ -94,7 +94,7 @@ const EmbaixadinhasCiclos = 2;
 const CachorroAtras = 0.05;
 const CachorroPorFora = 12;
 
-export type TreinoNaPraca = {
+type TreinoNaPraca = {
   atuacoes: Map<string, Atuacao>;
   /** As chaves dos Enfeites que saem do chão enquanto alguém os usa (a bicicleta). */
   ocultos: Set<string>;
@@ -122,7 +122,7 @@ const EnfeiteDoTipo: Record<string, string> = {
 };
 
 /** O Enfeite do tipo do treino, se a pessoa o tem no chão agora (e não só no Foco). */
-export function getEnfeiteDoTreino(
+function getEnfeiteDoTreino(
   enfeites: EnfeiteColocado[],
   usuarioId: string,
   tipo: string,
@@ -137,7 +137,7 @@ export function getEnfeiteDoTreino(
  * Quem está na barra neste turno: os turnos seguem a ordem de quem começou primeiro. Sozinho, a pessoa
  * alterna: um turno na barra, um no chão.
  */
-export function getNaBarra(fila: string[], agora: number): string | null {
+function getNaBarra(fila: string[], agora: number): string | null {
   if (fila.length === 0) return null;
   const turno = Math.floor(agora / TurnoBarraMs);
   if (fila.length === 1) return turno % 2 === 0 ? fila[0]! : null;
@@ -145,7 +145,7 @@ export function getNaBarra(fila: string[], agora: number): string | null {
 }
 
 /** Um ponto da pista no ângulo dado (radianos; 0 à direita, crescendo no sentido horário na tela). */
-export function getPontoNaPista(pista: Pista, angulo: number): Ponto {
+function getPontoNaPista(pista: Pista, angulo: number): Ponto {
   return {
     x: pista.cx + pista.rx * Math.cos(angulo),
     y: pista.cy + pista.ry * Math.sin(angulo),

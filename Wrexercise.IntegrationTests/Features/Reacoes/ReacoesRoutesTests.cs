@@ -103,7 +103,7 @@ public sealed class ReacoesRoutesTests : IAsyncLifetime
     {
         var ana = await _host.CreateUsuarioAsync("Ana");
         var grupoId = await _host.CreateGrupoAsync(ana);
-        var bia = await _host.AddMembroAsync(grupoId, PapelMembro.Membro, "Bia");
+        await _host.AddMembroAsync(grupoId, PapelMembro.Membro, "Bia");
 
         var criada = await PostAtividadeAsync(ana, grupoId);
         var atividade = await criada.Content.ReadFromJsonAsync(AppJsonContext.Default.AtividadeResponse, Token);
@@ -217,7 +217,7 @@ public sealed class ReacoesRoutesTests : IAsyncLifetime
     {
         var ana = await _host.CreateUsuarioAsync("Ana");
         var grupoId = await _host.CreateGrupoAsync(ana);
-        var bia = await _host.AddMembroAsync(grupoId, PapelMembro.Membro, "Bia");
+        await _host.AddMembroAsync(grupoId, PapelMembro.Membro, "Bia");
 
         var criada = await PostAtividadeAsync(ana, grupoId);
         var atividade = await criada.Content.ReadFromJsonAsync(AppJsonContext.Default.AtividadeResponse, Token);
@@ -358,7 +358,7 @@ public sealed class ReacoesRoutesTests : IAsyncLifetime
     [Fact]
     public async Task Comentarios_ForaDoGrupo_NaoEncontrada()
     {
-        var (ana, atividadeId, revisores) = await CriarComRevisoresAsync(1);
+        var (_, atividadeId, revisores) = await CriarComRevisoresAsync(1);
         (await PutReacaoAsync(revisores[0], atividadeId, TipoReacao.Suspeito)).EnsureSuccessStatusCode();
         var estranha = await _host.CreateUsuarioAsync("Estranha");
 

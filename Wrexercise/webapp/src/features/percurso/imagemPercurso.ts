@@ -16,7 +16,7 @@ import type { Percurso } from "./usePercurso";
  * comemorando no fim). As cores e as fontes vêm dos tokens do tema.
  */
 
-export type OpcoesImagem = {
+type OpcoesImagem = {
   modo: "App" | "Jogo";
   /** A folha do Avatar, só no modo Jogo. */
   folhaAvatar: string | null;

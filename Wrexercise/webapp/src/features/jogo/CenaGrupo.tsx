@@ -676,13 +676,13 @@ function useFatorDeEncaixe() {
 }
 
 /** A Chegada de uma carta recebida (decisão 0076): a cena encena o arremesso e pede a resposta. */
-export type ChegadaNaCena = {
+type ChegadaNaCena = {
   jogadaId: string;
   onConcluir: (destino: DestinoChegada) => void;
 };
 
 /** Um participante na classificação do desafio em destaque: o que as medalhas da praça usam. */
-export type PosicaoNaCena = {
+type PosicaoNaCena = {
   posicao: number;
   usuarioId: string;
   sessoesVerificadas: number;

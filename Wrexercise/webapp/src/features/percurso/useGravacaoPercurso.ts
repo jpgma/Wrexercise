@@ -30,7 +30,7 @@ type Buffer = {
   ultimoEnviado: PontoPercurso | null;
 };
 
-export type EstadoGravacao =
+type EstadoGravacao =
   /** Este aparelho não grava (o treino começou em outro aparelho). */
   | "parado"
   /** O app conectado (Movr) grava o percurso deste treino (ADR 0085): nenhum navegador grava. */

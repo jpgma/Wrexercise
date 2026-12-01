@@ -3,7 +3,7 @@ import { shouldRetry } from "@/features/grupos";
 import { getJson, postJson, postJsonEmpty } from "@/services/api";
 
 /** Sempre do ponto de vista de quem escolheu o Rival. */
-export type SituacaoRival = "EmAndamento" | "Venceu" | "Perdeu" | "SemVencedor";
+type SituacaoRival = "EmAndamento" | "Venceu" | "Perdeu" | "SemVencedor";
 
 export type Rival = {
   id: string;
@@ -19,7 +19,7 @@ export type Rival = {
   nova: boolean;
 };
 
-export type Rivais = {
+type Rivais = {
   /** A segunda-feira da semana do desafio ativo, ou `null` sem ele. */
   semanaInicio: string | null;
   podeEscolher: boolean;

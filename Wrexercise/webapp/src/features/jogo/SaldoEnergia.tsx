@@ -64,7 +64,7 @@ export function FadigaExplicada() {
  * A FADIGA ativa: bateria fraca e quantos treinos ainda rendem metade (decisão 0059). Sem FADIGA, não aparece.
  * O aviso de mudança vem do toast; o selo não é uma região viva.
  */
-export function SeloFadiga({ restante }: { restante: number }) {
+function SeloFadiga({ restante }: { restante: number }) {
   if (restante <= 0) return null;
   const treinos = restante === 1 ? "1 treino" : `${restante} treinos`;
   return (

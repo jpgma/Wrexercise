@@ -19,8 +19,6 @@ export type PontoPercurso = {
 
 /** Acima disso, o ponto é ruído. */
 export const precisaoMaximaMetros = 30;
-/** Mais tempo que isso sem ponto vira lacuna. */
-export const lacunaMs = 30_000;
 /** No aparelho: um ponto novo só depois de andar isto (ou de passar o intervalo). */
 export const deslocamentoMinimoMetros = 5;
 /** No aparelho: um ponto a cada 3 s ou a cada 5 m, o que vier primeiro. */
@@ -34,10 +32,6 @@ export const tiposComPercurso: readonly TipoAtividade[] = [
 
 export const isTipoComPercurso = (tipo: TipoAtividade) =>
   tiposComPercurso.includes(tipo);
-
-/** A velocidade acima da qual um salto entre dois pontos é erro do GPS, em m/s. */
-export const velocidadeLimite = (tipo: TipoAtividade) =>
-  tipo === "Caminhada" ? 6 : tipo === "Corrida" ? 10 : 25;
 
 const raioTerra = 6_371_008.8;
 
@@ -148,10 +142,7 @@ const varianciaMedida = (p: PontoPercurso) => {
  * Kalman de velocidade constante, só em movimento, cordas mínimas sem o ruído da posição e lacunas de até
  * 2 min com velocidade plausível somadas em linha reta. Só a distância: o resto fica com o servidor.
  */
-export function distanciaV1(
-  pontos: PontoPercurso[],
-  tipo: TipoAtividade,
-): number {
+function distanciaV1(pontos: PontoPercurso[], tipo: TipoAtividade): number {
   const perfil = perfilDe(tipo);
   const x: Eixo = { pos: 0, vel: 0, p00: 0, p01: 0, p11: 0 };
   const y: Eixo = { pos: 0, vel: 0, p00: 0, p01: 0, p11: 0 };
@@ -286,7 +277,7 @@ export function formatarDistancia(metros: number): string {
 }
 
 /** O ritmo em min/km, a partir da velocidade em m/s: "5:42 /km". */
-export function formatarRitmo(velocidade: number | null): string {
+function formatarRitmo(velocidade: number | null): string {
   if (!velocidade || velocidade <= 0) return "—";
   const segundosPorKm = Math.round(1000 / velocidade);
   if (segundosPorKm >= 60 * 60) return "—";

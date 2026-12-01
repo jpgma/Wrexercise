@@ -21,7 +21,7 @@ export type CodigoResposta =
   | "Contraproposta";
 
 /** As cartas Globais valem para o grupo inteiro (decisão 0091). */
-export type CodigoGlobal = "TodoMundo" | "ImitaEu";
+type CodigoGlobal = "TodoMundo" | "ImitaEu";
 
 export type CodigoCarta = CodigoProvocacao | CodigoResposta | CodigoGlobal;
 

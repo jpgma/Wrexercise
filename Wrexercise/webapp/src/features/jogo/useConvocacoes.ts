@@ -4,8 +4,7 @@ import { shouldRetry } from "@/features/grupos";
 import { getJson, postFormData, postJson, putJson } from "@/services/api";
 
 /** A Convocação, como um todo (decisão 0091). */
-export type SituacaoConvocacao =
-  "Ativa" | "AguardandoVerificacao" | "Encerrada";
+type SituacaoConvocacao = "Ativa" | "AguardandoVerificacao" | "Encerrada";
 
 /** A participação de uma pessoa na Convocação. */
 export type SituacaoParticipante =
@@ -19,7 +18,7 @@ export type SituacaoParticipante =
   | "Expirada"
   | "ForaDoGrupo";
 
-export type ParticipanteConvocacao = {
+type ParticipanteConvocacao = {
   usuarioId: string;
   nomeExibicao: string;
   situacao: SituacaoParticipante;
@@ -29,7 +28,7 @@ export type ParticipanteConvocacao = {
 /** A avaliação "A pose vale?" de uma foto da pose (decisão 0094). */
 export type SituacaoPose = "Pendente" | "Aprovada" | "Recusada";
 
-export type PoseConvocacao = {
+type PoseConvocacao = {
   atividadeId: string;
   evidenciaId: string;
   usuarioId: string;
@@ -49,7 +48,7 @@ export type PoseConvocacao = {
 export type SituacaoTreinoPose =
   "SemPose" | "PoseFaltou" | "Pendente" | "Aprovada" | "Refazer" | "Recusada";
 
-export type TreinoPose = {
+type TreinoPose = {
   atividadeId: string;
   usuarioId: string;
   situacao: SituacaoTreinoPose;
@@ -68,7 +67,7 @@ export type FotoAlbum = {
   vencedora: boolean;
 };
 
-export type VotacaoMelhorPose = {
+type VotacaoMelhorPose = {
   abreEm: string;
   fechaEm: string;
   aberta: boolean;
@@ -117,7 +116,7 @@ export const urlEvidencia = (
 ) =>
   `/api/atividades/${atividadeId}/evidencias/${evidenciaId}${miniatura ? "/miniatura" : ""}`;
 
-export type Convocacoes = {
+type Convocacoes = {
   /** A ativa, ou a última encerrada há até 3 dias: o painel da praça. */
   destaque: Convocacao | null;
   recentes: Convocacao[];
@@ -134,7 +133,7 @@ export type PreviaConvocacao = {
   mensagem: string | null;
 };
 
-export type DecisaoConvocacao = "Aceita" | "Recusada" | "Desistiu";
+type DecisaoConvocacao = "Aceita" | "Recusada" | "Desistiu";
 
 const convocacoesKey = (grupoId: string) =>
   ["jogo", "convocacoes", grupoId] as const;

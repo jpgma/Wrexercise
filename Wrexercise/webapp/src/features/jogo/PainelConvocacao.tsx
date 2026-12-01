@@ -15,7 +15,7 @@ import {
 } from "./useConvocacoes";
 
 /** "5 dias restantes", "3 h restantes" ou "menos de 1 h". */
-export function getTempoRestante(expiraEm: string, agora = Date.now()): string {
+function getTempoRestante(expiraEm: string, agora = Date.now()): string {
   const ms = new Date(expiraEm).getTime() - agora;
   const horas = Math.floor(ms / 3_600_000);
   if (horas >= 24) {
@@ -108,7 +108,7 @@ export function IconeConvocacao({
 }
 
 /** Os rostos da galera, com um ✓ em quem concluiu. */
-export function RostosConvocacao({ convocacao }: { convocacao: Convocacao }) {
+function RostosConvocacao({ convocacao }: { convocacao: Convocacao }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {convocacao.participantes.map((p) => (

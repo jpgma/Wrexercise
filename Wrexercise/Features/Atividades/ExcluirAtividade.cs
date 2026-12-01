@@ -1,5 +1,4 @@
 using Npgsql;
-using Wrexercise.Features.Grupos.Contracts;
 using Wrexercise.Infrastructure.Authentication;
 using Wrexercise.Infrastructure.Files;
 

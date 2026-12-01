@@ -10,7 +10,7 @@ const margemDepoisMs = 12 * 60 * 60_000;
 /** A atividade pode ter começado até 48 horas antes do registro. */
 export const maximoNoPassadoMs = 48 * 60 * 60_000;
 
-export type AvisoDataFoto = "FotoForaDoPeriodo" | "FotoSemData" | null;
+type AvisoDataFoto = "FotoForaDoPeriodo" | "FotoSemData" | null;
 
 export function calcularAvisoDataFoto(
   inicio: Date,

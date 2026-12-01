@@ -12,7 +12,7 @@ const qualidadeMiniatura = 0.6;
  * (ADR 0052). No vídeo, `dhash` é o do quadro do meio, e `dhashInicio`/`dhashFim`, os dos quadros a 10% e
  * 90% (ADR 0058).
  */
-export type SinaisEvidencia = MetadadosFoto & {
+type SinaisEvidencia = MetadadosFoto & {
   sha256Original: string | null;
   /** Uma captura de tela (ADR 0060). Ausente nos vídeos e nos rascunhos antigos: vale `false`. */
   print?: boolean;
@@ -21,7 +21,7 @@ export type SinaisEvidencia = MetadadosFoto & {
   dhashFim?: string;
 };
 
-export type TipoEvidencia = "Foto" | "Video";
+type TipoEvidencia = "Foto" | "Video";
 
 export type EvidenciaPreparada = {
   /** Ausente nos rascunhos gravados antes dos vídeos: vale `Foto`. */
@@ -34,7 +34,7 @@ export type EvidenciaPreparada = {
 };
 
 /** Qualquer coisa que o canvas desenha e que diz o próprio tamanho: bitmap de foto ou quadro de vídeo. */
-export type FonteImagem = ImageBitmap | HTMLCanvasElement | OffscreenCanvas;
+type FonteImagem = ImageBitmap | HTMLCanvasElement | OffscreenCanvas;
 
 export class FotoNaoProcessadaError extends Error {
   constructor() {

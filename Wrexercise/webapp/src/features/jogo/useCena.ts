@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { shouldRetry } from "@/features/grupos";
 import { getJson } from "@/services/api";
 
-export type PoseCena = "parado" | "treinando" | "comemorando" | "dormindo";
+type PoseCena = "parado" | "treinando" | "comemorando" | "dormindo";
 
 export type MembroCena = {
   usuarioId: string;
@@ -22,7 +22,7 @@ export type MembroCena = {
   fadiga: FadigaMembro | null;
 };
 
-export type MotivoFadiga = "Recusa" | "Falha" | "Expiracao";
+type MotivoFadiga = "Recusa" | "Falha" | "Expiracao";
 
 export type FadigaMembro = {
   /** Quantos treinos verificados faltam para recarregar (1 a 5). */
@@ -34,7 +34,7 @@ export type FadigaMembro = {
   remetenteNome: string | null;
 };
 
-export type TreinoAoVivo = {
+type TreinoAoVivo = {
   atividadeId: string;
   tipo: string;
   startedAt: string;

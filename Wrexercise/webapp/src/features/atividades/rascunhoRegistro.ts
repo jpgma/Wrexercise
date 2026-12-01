@@ -11,7 +11,7 @@ import { maximoNoPassadoMs } from "./janelaEvidencia";
  * sem EXIF), e a chave de idempotência junto: se o envio caiu no meio, repetir devolve a mesma atividade e o
  * servidor reconhece as fotos que já chegaram (ADR 0053).
  */
-export type RascunhoRegistro<Valores> = {
+type RascunhoRegistro<Valores> = {
   salvoEm: number;
   valores: Valores;
   evidencias: EvidenciaPreparada[];

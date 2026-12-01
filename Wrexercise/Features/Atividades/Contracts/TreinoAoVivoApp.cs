@@ -1,6 +1,5 @@
 using Npgsql;
 using NpgsqlTypes;
-using Wrexercise.Features.Atividades;
 using Wrexercise.Infrastructure.Files;
 
 namespace Wrexercise.Features.Atividades.Contracts;

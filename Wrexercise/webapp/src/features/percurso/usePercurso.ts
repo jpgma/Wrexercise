@@ -14,7 +14,7 @@ export type Bbox = {
   lonMax: number;
 };
 
-export type Parcial = { metros: number; segundos: number };
+type Parcial = { metros: number; segundos: number };
 
 /** O Percurso de uma atividade (ADR 0084). Velocidades em m/s. */
 export type Percurso = {
@@ -44,7 +44,7 @@ export type Percurso = {
   torcidas: number;
 };
 
-export const percursoKey = (atividadeId: string) =>
+const percursoKey = (atividadeId: string) =>
   ["atividades", atividadeId, "percurso"] as const;
 
 /** O percurso; ao vivo, refeito a cada 30 s, no mesmo ritmo dos lotes do aparelho. */
@@ -64,7 +64,7 @@ export function usePercurso(
   });
 }
 
-export type RespostaPontos = {
+type RespostaPontos = {
   ultimoSeq: number;
   distanciaMetros: number;
   totalPontos: number;

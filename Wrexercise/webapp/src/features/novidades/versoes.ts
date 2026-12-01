@@ -13,7 +13,7 @@ export const versoes: readonly Versao[] = dados;
 export const versaoAtual = versoes[0]?.versao ?? "0.0.0";
 
 /** Compara duas versões `X.Y.Z`: negativo se `a` é mais antiga, positivo se é mais nova. */
-export function compararVersoes(a: string, b: string): number {
+function compararVersoes(a: string, b: string): number {
   const partesA = a.split(".").map(Number);
   const partesB = b.split(".").map(Number);
   for (let i = 0; i < 3; i++) {

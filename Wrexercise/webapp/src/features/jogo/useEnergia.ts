@@ -21,7 +21,7 @@ export type DetalhamentoEnergia = {
   convocacoes: number;
 };
 
-export type Energia = {
+type Energia = {
   saldo: number;
   detalhamento: DetalhamentoEnergia;
   /** Quantos dos próximos treinos verificados ainda rendem metade da base (0 a 3). */

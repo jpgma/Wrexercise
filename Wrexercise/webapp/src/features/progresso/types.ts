@@ -59,7 +59,7 @@ export type ResumoGrupo = {
   proximo: ProximoClassificacao | null;
 };
 
-export type ClassificacaoResumoItem = ClassificacaoParticipante;
+type ClassificacaoResumoItem = ClassificacaoParticipante;
 
 export type ProximoClassificacao = {
   tipo: "Lider" | "EmpateLider" | "Treinos" | "Meta" | "Semanas";

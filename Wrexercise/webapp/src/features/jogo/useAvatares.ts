@@ -8,7 +8,7 @@ import {
   putFormData,
 } from "@/services/api";
 
-export const meuAvatarKey = ["jogo", "meu-avatar"] as const;
+const meuAvatarKey = ["jogo", "meu-avatar"] as const;
 
 type FolhaEnviada = { folha: string };
 

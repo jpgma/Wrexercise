@@ -50,7 +50,7 @@ const atlas = {
   },
 } as const satisfies Record<string, DesenhoEnfeite>;
 
-export type DesenhoEnfeite = {
+type DesenhoEnfeite = {
   linha: number;
   esquerda: number;
   largura: number;
@@ -174,7 +174,7 @@ const obstaculos: Caixa[] = [
 ];
 
 /** Quantos Enfeites cada pessoa mostra: com mais gente na praça, menos objetos por pessoa. */
-export function getEnfeitesPorPessoa(membros: number): number {
+function getEnfeitesPorPessoa(membros: number): number {
   if (membros <= 3) return 3;
   if (membros <= 5) return 2;
   return 1;

@@ -15,17 +15,17 @@ import type { CodigoCarta } from "./useCartas";
 import type { Atuacao, Ponto } from "./useEncenacoes";
 
 /** Para onde a câmera leva a praça: deslocamento e ampliação, em px da praça (360×400). */
-export type Camera = { x: number; y: number; zoom: number; ms: number };
+type Camera = { x: number; y: number; zoom: number; ms: number };
 
 /**
  * `chegando`: a carta recebida voa até quem vê; `recebendo`: a câmera fica em quem vê, que responde
  * (a Chegada, decisão 0076).
  */
-export type FaseFoco =
+type FaseFoco =
   "aberto" | "arremessando" | "rivalizando" | "chegando" | "recebendo";
 
 /** A carta do Foco: voa de quem joga até o alvo, cai quando o envio falha, ou é aceita. */
-export type CartaNoFoco = {
+type CartaNoFoco = {
   codigo: CodigoCarta;
   /** A segunda carta de uma Fusão: as duas voam juntas. */
   codigoFusao?: CodigoCarta;
@@ -35,7 +35,7 @@ export type CartaNoFoco = {
 };
 
 /** A carta que chega para quem vê a cena: quem jogou e o que estoura no impacto. */
-export type CartaChegando = {
+type CartaChegando = {
   remetenteId: string;
   codigo: CodigoCarta;
   codigoFusao?: CodigoCarta;

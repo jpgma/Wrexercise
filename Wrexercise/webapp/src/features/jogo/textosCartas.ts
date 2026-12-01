@@ -23,7 +23,7 @@ export const objetivoCurto: Record<CodigoProvocacao, string> = {
 };
 
 /** O nome do tipo de treino, como a interface o mostra ("Natação"). */
-export function getNomeTipo(tipo: string): string {
+function getNomeTipo(tipo: string): string {
   return tipoAtividadeLabels[tipo as TipoAtividade] ?? tipo;
 }
 
@@ -50,7 +50,7 @@ export function exigeTipo(codigos: CodigoCarta[]): boolean {
 }
 
 /** O que quem cumpre uma Fusão ganha: a soma das duas cartas mais o bônus. O servidor confirma. */
-export function getPremioFusao(a: Carta, b: Carta): number {
+function getPremioFusao(a: Carta, b: Carta): number {
   const soma = a.preco + b.preco;
   return soma + Math.floor((soma * BonusFusaoPorCento) / 100);
 }
@@ -183,7 +183,7 @@ export function getCodigos(jogada: Jogada): CodigoCarta[] {
 }
 
 /** Quem enviou recebe metade do preço de volta se a carta não for cumprida (decisão 0087). */
-export function getDevolucao(precos: number[]): number {
+function getDevolucao(precos: number[]): number {
   return Math.floor(precos.reduce((soma, preco) => soma + preco, 0) / 2);
 }
 

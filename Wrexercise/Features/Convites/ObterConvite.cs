@@ -1,5 +1,4 @@
 using Npgsql;
-using Wrexercise.Infrastructure.Authentication;
 
 namespace Wrexercise.Features.Convites;
 
