@@ -3,6 +3,7 @@ using Wrexercise.Features.Grupos.Contracts;
 using Wrexercise.Features.Notificacoes.Contracts;
 using Wrexercise.Infrastructure.Authentication;
 using Wrexercise.Infrastructure.Errors;
+using Wrexercise.Infrastructure.FeatureFlags;
 using Wrexercise.Infrastructure.Json;
 
 namespace Wrexercise.Features.Jogo;
@@ -34,6 +35,41 @@ internal static class Convocar
         }
 
         var anfitriaoId = context.GetSessaoAtual().UsuarioId;
+        var (resposta, erro) = await CriarAsync(
+            dataSource,
+            FeatureFlagsOptions.From(context),
+            grupoId,
+            anfitriaoId,
+            cartaId,
+            CodigoCarta.TodoMundo,
+            tipo,
+            null,
+            cancellationToken);
+        return erro ?? Results.Json(
+            resposta!,
+            AppJsonContext.Default.ConvocacaoResponse,
+            statusCode: StatusCodes.Status201Created);
+    }
+
+    /// <summary>A foto de referência do IMITA EU!, já salva no armazenamento (decisão 0094).</summary>
+    internal sealed record ReferenciaPose(string Caminho, string? CaminhoMiniatura, DateTimeOffset? CapturadaEm);
+
+    /// <summary>
+    /// Cria a Convocação de uma carta Global: confere quem convoca e a carta, grava a Convocação e o retrato dos
+    /// convidados e notifica. O TODO MUNDO leva o tipo; o IMITA EU!, a referência.
+    /// </summary>
+    /// <param name="codigo">A carta que a rota espera: a outra carta Global é recusada (<c>CARTA_INVALIDA</c>).</param>
+    public static async Task<(ConvocacaoResponse? Resposta, IResult? Erro)> CriarAsync(
+        NpgsqlDataSource dataSource,
+        FeatureFlagsOptions flags,
+        Guid grupoId,
+        Guid anfitriaoId,
+        Guid cartaId,
+        string codigo,
+        string? tipo,
+        ReferenciaPose? referencia,
+        CancellationToken cancellationToken)
+    {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
@@ -42,28 +78,34 @@ internal static class Convocar
         await GrupoAcesso.LockGrupoAsync(connection, transaction, grupoId, cancellationToken);
         await EstadoJogo.LockUsuariosAsync(connection, transaction, [anfitriaoId], cancellationToken);
 
-        var (_, erro, bloqueio) = await ValidarAsync(connection, transaction, grupoId, anfitriaoId, cartaId, cancellationToken);
+        var (_, erro, bloqueio) = await ValidarAsync(
+            connection, transaction, grupoId, anfitriaoId, cartaId, flags, cancellationToken, codigo);
         if (erro is not null)
         {
-            return erro;
+            return (null, erro);
         }
 
         if (bloqueio is not null)
         {
-            return bloqueio.ToResult();
+            return (null, bloqueio.ToResult());
         }
 
         Guid convocacaoId;
         await using (var insert = new NpgsqlCommand("""
-            INSERT INTO convocacoes (grupo_id, anfitriao_id, carta_id, tipo_atividade, created_at, expira_em)
-            VALUES ($1, $2, $3, $4, now(), now() + $5)
+            INSERT INTO convocacoes (
+                grupo_id, anfitriao_id, carta_id, tipo_atividade, caminho_referencia, caminho_miniatura_referencia,
+                referencia_capturada_em, created_at, expira_em)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, now(), now() + $8)
             RETURNING id
             """, connection, transaction))
         {
             insert.Parameters.AddWithValue(grupoId);
             insert.Parameters.AddWithValue(anfitriaoId);
             insert.Parameters.AddWithValue(cartaId);
-            insert.Parameters.AddWithValue(tipo);
+            insert.Parameters.AddWithValue((object?)tipo ?? DBNull.Value);
+            insert.Parameters.AddWithValue((object?)referencia?.Caminho ?? DBNull.Value);
+            insert.Parameters.AddWithValue((object?)referencia?.CaminhoMiniatura ?? DBNull.Value);
+            insert.Parameters.AddWithValue((object?)referencia?.CapturadaEm ?? DBNull.Value);
             insert.Parameters.AddWithValue(SituacaoConvocacao.Duracao);
             convocacaoId = (Guid)(await insert.ExecuteScalarAsync(cancellationToken))!;
         }
@@ -89,10 +131,7 @@ internal static class Convocar
 
         var convocacao = (await Convocacoes.LoadAsync(connection, transaction, grupoId, convocacaoId, cancellationToken))!;
         await transaction.CommitAsync(cancellationToken);
-        return Results.Json(
-            Convocacoes.ToResponse(convocacao, anfitriaoId),
-            AppJsonContext.Default.ConvocacaoResponse,
-            statusCode: StatusCodes.Status201Created);
+        return (Convocacoes.ToResponse(convocacao, anfitriaoId), null);
     }
 
     /// <summary>
@@ -106,7 +145,9 @@ internal static class Convocar
         Guid grupoId,
         Guid anfitriaoId,
         Guid cartaId,
-        CancellationToken cancellationToken)
+        FeatureFlagsOptions flags,
+        CancellationToken cancellationToken,
+        string? codigo = null)
     {
         if (await GrupoAcesso.GetPapelAsync(connection, transaction, grupoId, anfitriaoId, cancellationToken) is null)
         {
@@ -120,7 +161,10 @@ internal static class Convocar
             return (0, ErrosJogo.CartaNaoEncontrada(), null);
         }
 
-        if (CatalogoCartas.Find(comprada.Codigo)?.Tipo != TipoCarta.Global)
+        // Cada carta Global tem a sua rota (o IMITA EU! leva a foto), e o TODO MUNDO depende da flag (decisão 0092).
+        if (CatalogoCartas.Find(comprada.Codigo) is not { Tipo: TipoCarta.Global } carta
+            || (codigo is not null && carta.Codigo != codigo)
+            || !CatalogoCartas.IsLiberada(carta, flags))
         {
             return (0, ErrosJogo.CartaInvalida(), null);
         }

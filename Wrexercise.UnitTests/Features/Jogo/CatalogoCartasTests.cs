@@ -1,4 +1,5 @@
 using Wrexercise.Features.Jogo;
+using Wrexercise.Infrastructure.FeatureFlags;
 
 namespace Wrexercise.UnitTests.Features.Jogo;
 
@@ -59,5 +60,24 @@ public class CatalogoCartasTests
         var global = CatalogoCartas.Find(CodigoCarta.TodoMundo)!;
         Assert.False(CatalogoCartas.PodeFundir(global, CatalogoCartas.Find(CodigoCarta.Variedade)!));
         Assert.False(CatalogoCartas.PodeFundir(CatalogoCartas.Find(CodigoCarta.Variedade)!, global));
+    }
+
+    [Fact]
+    public void ImitaEu_EGlobalECustaCentoEVinte()
+    {
+        var carta = CatalogoCartas.Find(CodigoCarta.ImitaEu)!;
+        Assert.Equal(TipoCarta.Global, carta.Tipo);
+        Assert.Equal(120, carta.Preco);
+        Assert.False(CatalogoCartas.PodeFundir(carta, CatalogoCartas.Find(CodigoCarta.TodoMundo)!));
+    }
+
+    [Fact]
+    public void FlagTodoMundo_SoEscondeOTodoMundo()
+    {
+        var desligada = new FeatureFlagsOptions();
+        Assert.False(CatalogoCartas.IsLiberada(CatalogoCartas.Find(CodigoCarta.TodoMundo)!, desligada));
+        Assert.True(CatalogoCartas.IsLiberada(CatalogoCartas.Find(CodigoCarta.ImitaEu)!, desligada));
+        Assert.True(CatalogoCartas.IsLiberada(
+            CatalogoCartas.Find(CodigoCarta.TodoMundo)!, new FeatureFlagsOptions { TodoMundo = true }));
     }
 }

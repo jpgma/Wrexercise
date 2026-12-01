@@ -20,6 +20,7 @@ import {
 import { PercursoAtividade } from "@/features/percurso";
 import { useProgresso } from "@/features/desafios";
 import { useResumoGrupo } from "@/features/progresso";
+import { PoseAtividade, usePoseEsperaMeuVoto } from "@/features/jogo";
 import { ReacoesAtividade } from "@/features/reacoes";
 import { getErrorMessage } from "@/services/api";
 
@@ -224,7 +225,9 @@ export function RevisarPage() {
   const avancar = reagidaAqui === atividadeId;
 
   const naFila = fila.data ?? [];
-  const avaliada = !naFila.some(({ id }) => id === atividadeId);
+  // No IMITA EU!, depois do treino vem "A pose vale?" (decisão 0094): a fila espera o voto.
+  const poseEspera = usePoseEsperaMeuVoto(grupoId, atividadeId);
+  const avaliada = !naFila.some(({ id }) => id === atividadeId) && !poseEspera;
   const proxima = naFila.find(({ id }) => id !== atividadeId);
   // A fila pode crescer no meio do caminho: o total nunca fica menor que o que ainda falta.
   const total = Math.max(totalInicial, naFila.length + (avaliada ? 1 : 0));
@@ -341,6 +344,7 @@ export function RevisarPage() {
           nomeAutor={nomeExibicao}
           onReagida={() => setReagidaAqui(atividadeId)}
         />
+        <PoseAtividade grupoId={grupoId} atividadeId={atividadeId} />
       </div>
 
       {fila.isSuccess &&

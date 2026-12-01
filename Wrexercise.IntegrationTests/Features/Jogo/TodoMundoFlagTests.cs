@@ -6,7 +6,10 @@ using Wrexercise.Infrastructure.Json;
 
 namespace Wrexercise.IntegrationTests.Features.Jogo;
 
-/// <summary>Com a flag TodoMundo desligada, como em produção, a carta Global e a Convocação somem (decisão 0092).</summary>
+/// <summary>
+/// Com a flag TodoMundo desligada, como em produção, o TODO MUNDO some (decisão 0092). As Convocações continuam, para
+/// o IMITA EU! (decisão 0094).
+/// </summary>
 public sealed class TodoMundoFlagTests : IAsyncLifetime
 {
     private ApiTestHost _host = null!;
@@ -19,14 +22,15 @@ public sealed class TodoMundoFlagTests : IAsyncLifetime
     public ValueTask DisposeAsync() => _host.DisposeAsync();
 
     [Fact]
-    public async Task Loja_Desligada_NaoMostraCartasGlobais()
+    public async Task Loja_Desligada_SoEscondeOTodoMundo()
     {
         var ana = await _host.CreateUsuarioAsync();
 
         var loja = await JogoTestes.GetLojaAsync(ana);
 
-        Assert.Equal(11, loja.Catalogo.Count);
-        Assert.DoesNotContain(loja.Catalogo, c => c.Tipo == TipoCarta.Global);
+        Assert.Equal(12, loja.Catalogo.Count);
+        Assert.DoesNotContain(loja.Catalogo, c => c.Codigo == CodigoCarta.TodoMundo);
+        Assert.Contains(loja.Catalogo, c => c.Codigo == CodigoCarta.ImitaEu);
     }
 
     [Fact]
@@ -41,14 +45,30 @@ public sealed class TodoMundoFlagTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Convocacoes_Desligada_Retorna404()
+    public async Task Convocar_Desligada_RecusaOTodoMundoJaComprado()
     {
         var ana = await _host.CreateUsuarioAsync();
         var grupoId = await _host.CreateGrupoAsync(ana);
+        var bia = await _host.AddMembroAsync(grupoId);
+        await JogoTestes.AtivarJogoAsync(_host, ana);
+        await JogoTestes.AtivarJogoAsync(_host, bia);
 
-        var response = await ana.Client.GetAsync($"/api/grupos/{grupoId}/convocacoes", Token);
+        // Uma carta comprada quando a flag estava ligada.
+        var cartaId = Guid.NewGuid();
+        await _host.ExecuteAsync(
+            $"INSERT INTO cartas (id, usuario_id, codigo, preco) VALUES ('{cartaId}', '{ana.Id}', '{CodigoCarta.TodoMundo}', 150)");
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(
+            HttpStatusCode.OK,
+            (await ana.Client.GetAsync($"/api/grupos/{grupoId}/convocacoes", Token)).StatusCode);
+        await ApiTestHost.AssertProblemAsync(
+            await ana.Client.PostAsJsonAsync(
+                $"/api/grupos/{grupoId}/convocacoes",
+                new ConvocarRequest(cartaId, "Ciclismo"),
+                AppJsonContext.Default.ConvocarRequest,
+                Token),
+            HttpStatusCode.BadRequest,
+            "CARTA_INVALIDA");
     }
 
     [Fact]

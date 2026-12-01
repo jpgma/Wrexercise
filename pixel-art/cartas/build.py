@@ -7,7 +7,7 @@
 - Moldura da Global, 24×32: a mesma forma, com faixa amarela e as linhas de movimento da Provocação
   (decisão 0091). O desenho veio de uma geração no ChatGPT, reduzida à grade de 24×32: ficou igual à
   moldura da Provocação, em amarelo, e por isso é desenhada aqui.
-- Ícones 32×32 das cinco Provocações e das quatro Respostas, e o do TODO MUNDO (Global).
+- Ícones 32×32 das cinco Provocações e das quatro Respostas, e os das Globais (TODO MUNDO e IMITA EU!).
 - Ícones da VOCÊ VAI DE… e da CONTRAPROPOSTA (decisão 0093), fora da grade da fonte: saem sempre do
   desenho de 16×16 deste script, ampliado 2×.
 
@@ -31,6 +31,7 @@ from pixelstudio import Sprite  # noqa: E402
 
 FONTE = AQUI / "fonte" / "icones.png"
 FONTE_GLOBAIS = AQUI / "fonte" / "todo-mundo.png"
+FONTE_IMITA_EU = AQUI / "fonte" / "imita-eu.png"  # decisão 0094; ver prompts-gemini.md
 LADO = 32  # tamanho final de cada ícone
 
 TINTA = "#14161f"  # contorno
@@ -309,6 +310,23 @@ def todo_mundo():
     return s
 
 
+def imita_eu():
+    """Dois atletas fazendo o mesmo muque, com um flash entre eles: um imita a pose do outro (decisão 0094)."""
+    s = icone()
+    for x0, cor in [(1, CORAL), (9, VIOLETA)]:
+        s.rect(x0 + 1, 5, x0 + 2, 6, GIZ)  # cabeça
+        s.rect(x0, 7, x0 + 3, 10, cor)  # corpo
+        s.rect(x0, 11, x0, 13, CINZA)  # pernas
+        s.rect(x0 + 3, 11, x0 + 3, 13, CINZA)
+        s.rect(x0 + 4, 5, x0 + 4, 7, cor)  # braço dobrado para cima: o muque
+        s.px(x0 + 4, 4, GIZ)  # punho
+    # Flash da foto entre as cabeças.
+    s.rect(7, 1, 7, 3, AMARELO)
+    s.rect(6, 2, 8, 2, AMARELO)
+    s.outline(TINTA, where="outside")
+    return s
+
+
 def voce_vai_de():
     """Alvo com um dardo cravado no centro: quem joga escolhe o treino do colega."""
     import math
@@ -399,6 +417,17 @@ if FONTE_GLOBAIS.exists():
 else:
     for nome, fabrica in globais.items():
         fabrica().save_png(str(AQUI / "saida" / f"{nome}.png"), scale=LADO // 16)
+
+# O IMITA EU! (decisão 0094): da fonte gerada no ChatGPT, se existir; senão, do desenho deste script.
+if FONTE_IMITA_EU.exists():
+    cores = cores_do_script(globals(), Sprite(1, 1, palette="wrexercise").palette)
+    for imagem in recortar_grade(FONTE_IMITA_EU, 1, 1, 1, LADO, cores, na_base=False):
+        imagem.save(AQUI / "saida" / "carta-imitaeu.png")
+    print("fonte:", FONTE_IMITA_EU.name)
+else:
+    imita_eu().save_png(str(AQUI / "saida" / "carta-imitaeu.png"), scale=LADO // 16)
+    imita_eu().preview(str(AQUI / "preview" / "carta-imitaeu-8x.png"), scale=16, bg="#f5f1e8", labels=False)
+globais["carta-imitaeu"] = imita_eu
 
 # As cartas da decisão 0093 não estão na fonte gerada: saem do desenho deste script.
 novas = {"carta-vocevaide": voce_vai_de, "carta-contraproposta": contraproposta}

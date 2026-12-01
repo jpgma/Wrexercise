@@ -2,8 +2,10 @@ import { Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
+import { Dialog } from "@/components/Dialog";
 import { TipoAtividadeIcone, tipoAtividadeLabels } from "@/features/atividades";
 import { getErrorMessage } from "@/services/api";
+import { AlbumPoses } from "./AlbumPoses";
 import { primeiroNome } from "./textosCartas";
 import {
   type Convocacao,
@@ -30,9 +32,74 @@ export function getResumoConvocacao(c: Convocacao): string {
   return "Encerrada";
 }
 
-/** A frase da carta: "Essa semana todo mundo vai de Ciclismo!". */
+/** A frase da carta: "Essa semana todo mundo vai de Ciclismo!" ou "Imita a pose da Ana depois de um treino!". */
 export const fraseConvocacao = (c: Convocacao) =>
-  `Essa semana todo mundo vai de ${tipoAtividadeLabels[c.tipoAtividade]}!`;
+  c.tipoAtividade
+    ? `Essa semana todo mundo vai de ${tipoAtividadeLabels[c.tipoAtividade]}!`
+    : `Imita a pose de ${primeiroNome(c.anfitriaoNome)} depois de um treino!`;
+
+/** O que a carta pede, em poucas palavras: "um treino de Ciclismo" ou "a foto da pose". */
+const objetivoConvocacao = (c: Convocacao) =>
+  c.tipoAtividade
+    ? `um treino de ${tipoAtividadeLabels[c.tipoAtividade]}`
+    : "a foto da pose depois de um treino";
+
+/**
+ * O símbolo da Convocação: o tipo de treino do TODO MUNDO, ou a pose do IMITA EU!, que abre grande ao tocar.
+ */
+export function IconeConvocacao({
+  convocacao: c,
+  tamanho = "md",
+}: {
+  convocacao: Convocacao;
+  tamanho?: "sm" | "md";
+}) {
+  const [aberta, setAberta] = useState(false);
+  const caixa = tamanho === "sm" ? "size-8" : "size-12";
+  if (!c.referenciaUrl)
+    return (
+      <span
+        className={`grid ${caixa} shrink-0 place-items-center rounded-lg border-2 border-outline bg-reward text-on-reward`}
+      >
+        {c.tipoAtividade && (
+          <TipoAtividadeIcone
+            tipo={c.tipoAtividade}
+            className={tamanho === "sm" ? "size-5" : "size-7"}
+          />
+        )}
+      </span>
+    );
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAberta(true)}
+        aria-label={`Ver a pose de ${primeiroNome(c.anfitriaoNome)}`}
+        className={`${tamanho === "sm" ? "w-8" : "w-12"} shrink-0 overflow-hidden rounded-lg border-2 border-outline bg-reward tap`}
+      >
+        <img
+          src={`${c.referenciaUrl}/miniatura`}
+          alt=""
+          className="aspect-[3/4] w-full object-cover"
+        />
+      </button>
+      <Dialog
+        open={aberta}
+        title={`A pose de ${primeiroNome(c.anfitriaoNome)}`}
+        onClose={() => setAberta(false)}
+      >
+        {aberta && (
+          <img
+            src={c.referenciaUrl}
+            alt={`A pose de ${primeiroNome(c.anfitriaoNome)}`}
+            className="w-full rounded-xl border-2 border-outline"
+          />
+        )}
+      </Dialog>
+    </>
+  );
+}
 
 /** Os rostos da galera, com um ✓ em quem concluiu. */
 export function RostosConvocacao({ convocacao }: { convocacao: Convocacao }) {
@@ -83,9 +150,7 @@ function Painel({
       className="card mt-2 border-2 border-outline p-3"
     >
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg border-2 border-outline bg-reward text-on-reward">
-          <TipoAtividadeIcone tipo={c.tipoAtividade} className="size-6" />
-        </span>
+        <IconeConvocacao convocacao={c} />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2">
             <span className="chip bg-reward px-1 text-2xs text-on-reward uppercase">
@@ -115,6 +180,9 @@ function Painel({
           Detalhes
         </Link>
       </div>
+      {c.album && c.situacao === "Encerrada" && (
+        <AlbumPoses grupoId={grupoId} convocacao={c} compacto />
+      )}
       <MinhaParte grupoId={grupoId} convocacao={c} />
     </section>
   );
@@ -131,7 +199,8 @@ export function MinhaParte({
   const responder = useResponderConvocacao(grupoId, c.id);
   const [confirmarSaida, setConfirmarSaida] = useState(false);
   const anfitriao = c.devolucao !== null;
-  const tipo = tipoAtividadeLabels[c.tipoAtividade];
+  const objetivo = objetivoConvocacao(c);
+  const pose = c.codigo === "ImitaEu";
 
   let conteudo: ReactNode = null;
   switch (c.minhaSituacao) {
@@ -139,8 +208,10 @@ export function MinhaParte({
       conteudo = (
         <>
           <p className="text-xs text-muted">
-            Um treino verificado de {tipo} até o prazo rende +30 EN. Sem
-            resposta até lá, FADIGA.
+            {pose
+              ? "Depois de um treino, tire a foto imitando a pose: aprovada pela galera, rende +30 EN."
+              : `Um treino verificado de ${tipoAtividadeLabels[c.tipoAtividade ?? "Outro"]} até o prazo rende +30 EN.`}{" "}
+            Sem resposta até lá, FADIGA.
           </p>
           <div className="mt-2 flex gap-2">
             <button
@@ -188,8 +259,11 @@ export function MinhaParte({
       ) : (
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs">
-            {anfitriao ? "Você convocou: vale pra você também. " : ""}Faça um
-            treino de {tipo}. Recompensa: <strong>+30 EN</strong>
+            {anfitriao ? "Você convocou: vale pra você também. " : ""}
+            {pose
+              ? "Termine um treino e tire a foto da pose em até 30 min."
+              : `Faça ${objetivo}.`}{" "}
+            Recompensa: <strong>+30 EN</strong>
           </p>
           {c.podeSair && (
             <button
@@ -205,7 +279,11 @@ export function MinhaParte({
       break;
     case "AguardandoVerificacao":
       conteudo = (
-        <p className="text-xs">Treino registrado! Aguardando verificação.</p>
+        <p className="text-xs">
+          {pose
+            ? "Pose enviada! A galera avalia o treino e a pose."
+            : "Treino registrado! Aguardando verificação."}
+        </p>
       );
       break;
     case "Concluida":

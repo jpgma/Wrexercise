@@ -5,9 +5,15 @@ namespace Wrexercise.Features.Notificacoes.Contracts;
 internal static class TipoNotificacaoConvocacao
 {
     public const string Convocacao = "Convocacao";
+
+    /// <summary>A situação do aviso do IMITA EU!, que não tem tipo de treino (decisão 0094).</summary>
+    public const string SituacaoPose = "ImitaEu";
 }
 
-/// <summary>Aviso da Convocação (decisão 0091), gravado na transação de quem chamou.</summary>
+/// <summary>
+/// Aviso da Convocação (decisão 0091), gravado na transação de quem chamou. A situação leva o tipo de treino do
+/// TODO MUNDO, ou <c>ImitaEu</c> no IMITA EU! (decisão 0094).
+/// </summary>
 internal static class NotificacoesConvocacao
 {
     /// <summary>Avisa cada convidado, menos o anfitrião, que é o ator. Um aviso só: não há lembretes.</summary>
@@ -20,7 +26,7 @@ internal static class NotificacoesConvocacao
         await using var command = new NpgsqlCommand($"""
             INSERT INTO notificacoes (usuario_id, grupo_id, convocacao_id, tipo, ator_id, situacao)
             SELECT p.usuario_id, c.grupo_id, c.id, '{TipoNotificacaoConvocacao.Convocacao}', c.anfitriao_id,
-                c.tipo_atividade
+                coalesce(c.tipo_atividade, '{TipoNotificacaoConvocacao.SituacaoPose}')
             FROM convocacoes c
             JOIN participantes_convocacao p ON p.convocacao_id = c.id
             WHERE c.id = $1 AND p.usuario_id <> c.anfitriao_id

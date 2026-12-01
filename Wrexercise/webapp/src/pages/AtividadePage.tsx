@@ -17,6 +17,7 @@ import {
   TipoAtividadeIcone,
   useAtividade,
 } from "@/features/atividades";
+import { PoseAtividade } from "@/features/jogo";
 import { PercursoAtividade } from "@/features/percurso";
 import { ReacoesAtividade } from "@/features/reacoes";
 import { ApiError, getErrorMessage } from "@/services/api";
@@ -177,6 +178,7 @@ export function AtividadePage() {
           voce={voce}
           nomeAutor={nomeExibicao}
         />
+        <PoseAtividade grupoId={grupoId} atividadeId={id} />
       </div>
     </div>
   );

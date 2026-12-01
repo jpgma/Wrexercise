@@ -70,7 +70,7 @@ internal static class Convocacoes
                 {(limite is { } l ? $"LIMIT {l}" : "")})
             """;
 
-        var convocacoes = new List<(Guid Id, Guid GrupoId, Guid AnfitriaoId, Guid CartaId, string Codigo, int Preco, string Tipo,
+        var convocacoes = new List<(Guid Id, Guid GrupoId, Guid AnfitriaoId, Guid CartaId, string Codigo, int Preco, string? Tipo,
             DateTimeOffset CriadaEm, DateTimeOffset ExpiraEm)>();
         DateTimeOffset agora;
         await using (var command = new NpgsqlCommand($"""
@@ -94,7 +94,7 @@ internal static class Convocacoes
                     reader.GetGuid(3),
                     reader.GetString(4),
                     reader.GetInt32(5),
-                    reader.GetString(6),
+                    reader.IsDBNull(6) ? null : reader.GetString(6),
                     TimestampLeitura.FromReader(reader, 7),
                     TimestampLeitura.FromReader(reader, 8)));
             }
@@ -161,6 +161,13 @@ internal static class Convocacoes
             }
         }
 
+        var poses = new List<(Guid ConvocacaoId, FotoPose Foto)>();
+        var votosMelhorPose = new List<(Guid ConvocacaoId, VotoMelhorPose Voto)>();
+        if (convocacoes.Any(c => c.Codigo == CodigoCarta.ImitaEu))
+        {
+            (poses, votosMelhorPose) = await LoadPosesAsync(connection, transaction, alvo, parametros, cancellationToken);
+        }
+
         return convocacoes
             .Select(c => SituacaoConvocacao.Avaliar(
                 new ConvocacaoFatos(
@@ -174,9 +181,100 @@ internal static class Convocacoes
                     c.CriadaEm,
                     c.ExpiraEm,
                     participantes.Where(p => p.ConvocacaoId == c.Id).Select(p => p.Participante).ToList(),
-                    atividades.Where(a => a.ConvocacaoId == c.Id).Select(a => a.Atividade).ToList()),
+                    atividades.Where(a => a.ConvocacaoId == c.Id).Select(a => a.Atividade).ToList(),
+                    c.Codigo == CodigoCarta.ImitaEu
+                        ? poses.Where(p => p.ConvocacaoId == c.Id).Select(p => p.Foto).ToList()
+                        : null,
+                    c.Codigo == CodigoCarta.ImitaEu
+                        ? votosMelhorPose.Where(v => v.ConvocacaoId == c.Id).Select(v => v.Voto).ToList()
+                        : null),
                 agora))
             .ToList();
+    }
+
+    /// <summary>
+    /// As fotos da pose do IMITA EU! (decisão 0094), com o treino, os revisores e os votos, e os votos da melhor
+    /// pose. Revisores, reações e o histórico são lidos por SQL explícito, sem os detalhes da fatia de Reações.
+    /// </summary>
+    private static async Task<(List<(Guid, FotoPose)> Poses, List<(Guid, VotoMelhorPose)> VotosMelhorPose)> LoadPosesAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction? transaction,
+        string alvo,
+        Guid[] parametros,
+        CancellationToken cancellationToken)
+    {
+        var votos = new List<(Guid EvidenciaId, VotoPose Voto)>();
+        await using (var command = new NpgsqlCommand($"""
+            {alvo}
+            SELECT v.evidencia_id, v.usuario_id, v.vale, v.created_at
+            FROM votos_pose v
+            JOIN fotos_pose f ON f.evidencia_id = v.evidencia_id
+            WHERE f.convocacao_id IN (SELECT id FROM alvo)
+            ORDER BY v.created_at
+            """, connection, transaction))
+        {
+            AddParametros(command, parametros);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                votos.Add((reader.GetGuid(0), new VotoPose(
+                    reader.GetGuid(1), reader.GetBoolean(2), TimestampLeitura.FromReader(reader, 3))));
+            }
+        }
+
+        var poses = new List<(Guid, FotoPose)>();
+        await using (var command = new NpgsqlCommand($"""
+            {alvo}
+            SELECT f.convocacao_id, f.atividade_id, f.evidencia_id, a.usuario_id, a.situacao_verificacao, a.verified_at,
+                (SELECT max(h.created_at) FROM historico_revisao h
+                 WHERE h.atividade_id = a.id AND h.decisao = 'Rejeitada'),
+                f.created_at, a.submitted_at,
+                (SELECT count(*)::int FROM revisores_atividade r WHERE r.atividade_id = a.id),
+                (SELECT count(*)::int FROM reacoes_atividade x WHERE x.atividade_id = a.id AND x.tipo = 'Rejeitar')
+            FROM fotos_pose f
+            JOIN atividades a ON a.id = f.atividade_id
+            WHERE f.convocacao_id IN (SELECT id FROM alvo)
+            ORDER BY f.created_at, f.evidencia_id
+            """, connection, transaction))
+        {
+            AddParametros(command, parametros);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var evidenciaId = reader.GetGuid(2);
+                poses.Add((reader.GetGuid(0), new FotoPose(
+                    reader.GetGuid(1),
+                    evidenciaId,
+                    new AtividadeConvocacao(
+                        reader.GetGuid(3),
+                        reader.GetString(4),
+                        reader.IsDBNull(5) ? null : TimestampLeitura.FromReader(reader, 5),
+                        reader.IsDBNull(6) ? null : TimestampLeitura.FromReader(reader, 6)),
+                    TimestampLeitura.FromReader(reader, 7),
+                    TimestampLeitura.FromReader(reader, 8),
+                    reader.GetInt32(9),
+                    reader.GetInt32(10),
+                    votos.Where(v => v.EvidenciaId == evidenciaId).Select(v => v.Voto).ToList())));
+            }
+        }
+
+        var votosMelhorPose = new List<(Guid, VotoMelhorPose)>();
+        await using (var command = new NpgsqlCommand($"""
+            {alvo}
+            SELECT convocacao_id, usuario_id, evidencia_id
+            FROM votos_melhor_pose
+            WHERE convocacao_id IN (SELECT id FROM alvo)
+            """, connection, transaction))
+        {
+            AddParametros(command, parametros);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                votosMelhorPose.Add((reader.GetGuid(0), new VotoMelhorPose(reader.GetGuid(1), reader.GetGuid(2))));
+            }
+        }
+
+        return (poses, votosMelhorPose);
     }
 
     /// <summary>A Convocação do ponto de vista de quem consulta: a devolução só aparece para o anfitrião.</summary>
@@ -206,7 +304,35 @@ internal static class Convocacoes
             convocacao.Resultados
                 .Select(r => new ParticipanteConvocacaoResponse(
                     r.UsuarioId, r.Participante.NomeExibicao, r.Situacao, r.UsuarioId == fatos.AnfitriaoId))
-                .ToList());
+                .ToList(),
+            fatos.IsPose ? $"/api/grupos/{fatos.GrupoId}/convocacoes/{fatos.Id}/referencia" : null,
+            convocacao.Poses?
+                .Select(p => new PoseResponse(
+                    p.Foto.AtividadeId,
+                    p.EvidenciaId,
+                    p.UsuarioId,
+                    p.Resultado.Situacao,
+                    p.Resultado.Vale,
+                    p.Resultado.NaoVale,
+                    p.Resultado.Necessarios,
+                    p.Foto.Votos.FirstOrDefault(v => v.UsuarioId == usuarioId)?.Vale))
+                .ToList(),
+            convocacao.Album?
+                .Select(p => new FotoAlbumResponse(
+                    p.UsuarioId,
+                    convocacao.Get(p.UsuarioId)?.Participante.NomeExibicao ?? "",
+                    p.Foto.AtividadeId,
+                    p.EvidenciaId,
+                    // A votação só existe com a Convocação encerrada: fora do ar, ela já fechou.
+                    convocacao.Votacao is { Aberta: false } v && v.Votos.TryGetValue(p.EvidenciaId, out var votos)
+                        ? votos
+                        : null,
+                    convocacao.Votacao?.IsVencedor(p.UsuarioId) == true))
+                .ToList(),
+            convocacao.Votacao is { } votacao
+                ? new VotacaoMelhorPoseResponse(
+                    votacao.AbreEm, votacao.FechaEm, votacao.Aberta, MelhorPose.Bonus, votacao.GetVoto(usuarioId))
+                : null);
     }
 
     private static void AddParametros(NpgsqlCommand command, Guid[] parametros)

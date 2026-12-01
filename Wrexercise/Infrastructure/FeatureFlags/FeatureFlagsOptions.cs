@@ -11,7 +11,7 @@ internal sealed class FeatureFlagsOptions
 {
     public const string Section = "FeatureFlags";
 
-    /// <summary>A carta Global TODO MUNDO e a Convocação (ADR 0091).</summary>
+    /// <summary>A carta Global TODO MUNDO (ADR 0091). A Convocação vale também para o IMITA EU! (ADR 0094).</summary>
     public bool TodoMundo { get; set; }
 
     /// <summary>Os nomes das flags ligadas, para o frontend esconder o que está desligado.</summary>

@@ -227,3 +227,26 @@ As peças da carta Global (decisão 0091) foram geradas no ChatGPT, numa convers
   block, no anti-aliasing, no gradients, no text. Put the icon centered on a solid flat magenta
   #FF00FF background filling the whole image.
   ```
+
+## IMITA EU! (ChatGPT)
+
+O ícone do IMITA EU! (decisão 0094) ainda sai do desenho de 16 × 16 do `build.py`: dois atletas fazendo o mesmo muque, com um flash entre eles. Para trocar pela arte gerada, salve a imagem em `fonte/imita-eu.png` e rode `python build.py`: ele a reduz como o TODO MUNDO e grava `saida/carta-imitaeu.png`. Copie esse arquivo para `Wrexercise/webapp/public/`.
+
+Na mesma conversa, anexe como referência `carta-global.png` e `carta-todomundo.png` (de `Wrexercise/webapp/public/`), ampliados 16× com vizinho mais próximo sobre branco, e `preview/carta-imitaeu-8x.png` (o desenho atual). Depois do prompt, acrescente o bloco de estilo de §2.
+
+- **Ícone** (`fonte/imita-eu.png` → `carta-imitaeu.png`), sobre magenta:
+
+  ```text
+  ONE pixel-art icon in exactly the same style as these two attached reference icons (32x32 icons
+  drawn on a 16x16 grid, shown enlarged). Subject: "IMITA EU!" (copy my pose) - two small chunky
+  athletes side by side doing the SAME fun pose (one arm flexed up, the other hand on the hip, one
+  knee lifted), the left one in coral #ff684a, the right one in violet #7957e8 as a mirror copy;
+  between their heads a tiny camera flash starburst in yellow #ffd34e. Skin/highlights in chalk
+  #f5f1e8. Bold 1px dark outline #14161f, flat 2-tone shading, light from the top left, every pixel
+  a perfect square block, no anti-aliasing, no gradients, no text, no camera body, no trophy, no
+  medal. Put the icon centered on a solid flat magenta #FF00FF background filling the whole image.
+  ```
+
+  Se não ler bem em 32 px, peça a alternativa: "a chunky instant photo (polaroid) showing one athlete silhouette mid-pose, with a coral dashed outline copy of the same pose beside it".
+
+- **Conferência:** lê em 32 px sobre o giz `#f5f1e8`; a silhueta é diferente da do TODO MUNDO (duas figuras na mesma pose, não três correndo); sem troféu nem medalha (são Enfeites de conquista); sem texto.

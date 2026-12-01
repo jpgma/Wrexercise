@@ -80,6 +80,8 @@ import {
 } from "@/features/percurso";
 import {
   AvisoCartaNoTreino,
+  HoraDaPose,
+  isNoPrazoDaPose,
   useAvancoEnfeite,
   useCartasQueFalham,
 } from "@/features/jogo";
@@ -203,6 +205,8 @@ type Registrada = EnvioEvidencias & {
   mostrarLocalizacao: boolean;
   /** O avanço rumo a uma conquista (e ao Enfeite dela, no modo Jogo), se houver. */
   avanco: string | null;
+  /** O treino acabou há menos de 30 min: ainda dá para tirar a foto da pose do IMITA EU! (decisão 0094). */
+  poseNoPrazo: boolean;
 };
 
 function TreinoRegistrado({
@@ -217,6 +221,7 @@ function TreinoRegistrado({
   const [reenviando, setReenviando] = useState<string | null>(null);
   const faltaram = registrada.anexadas - envio.enviadas;
   const reenviou = envio.enviadas > registrada.enviadas;
+  const [horaDaPose, setHoraDaPose] = useState(registrada.poseNoPrazo);
 
   const reenviar = async () => {
     const resultado = await enviarEvidencias(
@@ -235,6 +240,13 @@ function TreinoRegistrado({
 
   return (
     <div className="mx-auto flex max-w-md animate-fade-in flex-col items-center pt-16 text-center">
+      {horaDaPose && (
+        <HoraDaPose
+          grupoId={grupoId}
+          atividadeId={registrada.id}
+          onFechar={() => setHoraDaPose(false)}
+        />
+      )}
       <div className="relative grid size-24 place-items-center">
         <div
           aria-hidden="true"
@@ -630,6 +642,12 @@ export function RegistrarAtividadePage() {
       enviadas: envioEvidencias.enviadas + doApp,
       anexadas: anexos.length + doApp,
       mostrarLocalizacao: data.mostrarLocalizacao,
+      poseNoPrazo: isNoPrazoDaPose(
+        new Date(
+          new Date(atividade.startedAt).getTime() +
+            atividade.duracaoSegundos * 1000,
+        ),
+      ),
       avanco: getAvanco({
         tipo: data.tipo,
         inicio: new Date(data.startedAt),

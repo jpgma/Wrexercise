@@ -218,12 +218,17 @@ internal sealed record ParticipanteConvocacaoResponse(Guid UsuarioId, string Nom
 /// <param name="Devolucao">Só para o anfitrião: a Energia que já voltou da carta.</param>
 /// <param name="DevolucaoPorPessoa">Só para o anfitrião: a parte do preço que cada convidado devolve.</param>
 /// <param name="PodeSair">Se quem consulta pode desistir agora.</param>
+/// <param name="TipoAtividade">O tipo do TODO MUNDO; <c>null</c> no IMITA EU!, que aceita qualquer treino.</param>
+/// <param name="ReferenciaUrl">No IMITA EU!, a foto da pose do anfitrião (decisão 0094).</param>
+/// <param name="Poses">No IMITA EU!, as fotos da pose enviadas, com a avaliação.</param>
+/// <param name="Album">No IMITA EU!, a foto de cada pessoa que cumpriu.</param>
+/// <param name="Votacao">No IMITA EU! encerrado, a votação da melhor pose, se houver.</param>
 internal sealed record ConvocacaoResponse(
     Guid Id,
     Guid GrupoId,
     string Codigo,
     string Nome,
-    string TipoAtividade,
+    string? TipoAtividade,
     Guid AnfitriaoId,
     string AnfitriaoNome,
     DateTimeOffset CriadaEm,
@@ -235,14 +240,51 @@ internal sealed record ConvocacaoResponse(
     int? Devolucao,
     int? DevolucaoPorPessoa,
     bool PodeSair,
-    IReadOnlyList<ParticipanteConvocacaoResponse> Participantes);
+    IReadOnlyList<ParticipanteConvocacaoResponse> Participantes,
+    string? ReferenciaUrl = null,
+    IReadOnlyList<PoseResponse>? Poses = null,
+    IReadOnlyList<FotoAlbumResponse>? Album = null,
+    VotacaoMelhorPoseResponse? Votacao = null);
+
+/// <summary>Uma foto da pose do IMITA EU! e a avaliação "A pose vale?".</summary>
+/// <param name="Situacao"><c>Pendente</c>, <c>Aprovada</c> ou <c>Recusada</c>.</param>
+/// <param name="Necessarios">Quantos "Não vale" recusam a pose.</param>
+/// <param name="MeuVoto">O voto de quem consulta, ou <c>null</c> se não votou.</param>
+internal sealed record PoseResponse(
+    Guid AtividadeId,
+    Guid EvidenciaId,
+    Guid UsuarioId,
+    string Situacao,
+    int Vale,
+    int NaoVale,
+    int Necessarios,
+    bool? MeuVoto);
+
+/// <summary>Uma foto do álbum do IMITA EU!.</summary>
+/// <param name="Votos">Os votos na melhor pose, só depois que a votação fecha.</param>
+internal sealed record FotoAlbumResponse(
+    Guid UsuarioId,
+    string NomeExibicao,
+    Guid AtividadeId,
+    Guid EvidenciaId,
+    int? Votos,
+    bool Vencedora);
+
+/// <summary>A votação da melhor pose: abre quando o IMITA EU! encerra e dura 48 horas.</summary>
+/// <param name="MeuVoto">A foto (evidência) em que quem consulta votou.</param>
+internal sealed record VotacaoMelhorPoseResponse(
+    DateTimeOffset AbreEm,
+    DateTimeOffset FechaEm,
+    bool Aberta,
+    int Bonus,
+    Guid? MeuVoto);
 
 /// <param name="Destaque">A Convocação ativa, ou a última encerrada há até 3 dias, para o painel da praça.</param>
 /// <param name="Recentes">As Convocações mais recentes do grupo, com a do destaque.</param>
 internal sealed record ConvocacoesResponse(ConvocacaoResponse? Destaque, IReadOnlyList<ConvocacaoResponse> Recentes);
 
-/// <summary>O que o TODO MUNDO vai pedir, antes de convocar.</summary>
-/// <param name="Tipos">Os tipos de treino que o anfitrião pode escolher.</param>
+/// <summary>O que a carta Global vai pedir, antes de convocar.</summary>
+/// <param name="Tipos">Os tipos de treino que o anfitrião pode escolher: vazio no IMITA EU!.</param>
 /// <param name="Convidados">Quantos colegas no modo Jogo serão convidados, sem o anfitrião.</param>
 /// <param name="Bloqueio">O código do erro que impede convocar agora, ou <c>null</c>.</param>
 /// <param name="Mensagem">O texto do bloqueio, para a interface.</param>
@@ -259,3 +301,10 @@ internal sealed record ConvocarRequest(Guid? CartaId, string? Tipo);
 
 /// <param name="Decisao"><c>Aceita</c>, <c>Recusada</c> ou <c>Desistiu</c>.</param>
 internal sealed record ResponderConvocacaoRequest(string? Decisao);
+
+/// <param name="EvidenciaId">A foto, já anexada ao treino, que vira a foto da pose.</param>
+internal sealed record RegistrarFotoPoseRequest(Guid? EvidenciaId);
+
+internal sealed record VotarPoseRequest(bool? Vale);
+
+internal sealed record VotarMelhorPoseRequest(Guid? EvidenciaId);

@@ -1,11 +1,12 @@
 using Npgsql;
 using Wrexercise.Infrastructure.Authentication;
+using Wrexercise.Infrastructure.FeatureFlags;
 using Wrexercise.Infrastructure.Json;
 
 namespace Wrexercise.Features.Jogo;
 
 /// <summary>
-/// A prévia do TODO MUNDO (decisão 0091): os tipos, quantos colegas serão convidados, as recompensas e o motivo,
+/// A prévia de uma carta Global (decisões 0091 e 0094): os tipos (só no TODO MUNDO), quantos colegas serão convidados, as recompensas e o motivo,
 /// se houver, que impede convocar agora. Usa a mesma conferência de <see cref="Convocar"/> e não grava nada.
 /// </summary>
 internal static class PreverConvocacao
@@ -27,16 +28,18 @@ internal static class PreverConvocacao
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         var (convidados, erro, bloqueio) =
-            await Convocar.ValidarAsync(connection, transaction, grupoId, usuarioId, carta, cancellationToken);
+            await Convocar.ValidarAsync(
+                connection, transaction, grupoId, usuarioId, carta, FeatureFlagsOptions.From(context), cancellationToken);
         if (erro is not null)
         {
             return erro;
         }
 
-        var preco = CatalogoCartas.Find(CodigoCarta.TodoMundo)!.Preco;
+        var codigo = await GetCodigoAsync(connection, transaction, carta, cancellationToken);
+        var preco = CatalogoCartas.Find(codigo)!.Preco;
         return Results.Json(
             new PreviaConvocacaoResponse(
-                SituacaoConvocacao.Tipos,
+                codigo == CodigoCarta.TodoMundo ? SituacaoConvocacao.Tipos : [],
                 convidados,
                 SituacaoConvocacao.RecompensaParticipante,
                 convidados == 0 ? 0 : preco / convidados,
@@ -44,5 +47,17 @@ internal static class PreverConvocacao
                 bloqueio?.Codigo,
                 bloqueio?.Mensagem),
             AppJsonContext.Default.PreviaConvocacaoResponse);
+    }
+
+    /// <summary>O código da carta: a validação já conferiu que ela é de quem convoca e é Global.</summary>
+    private static async Task<string> GetCodigoAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        Guid cartaId,
+        CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand("SELECT codigo FROM cartas WHERE id = $1", connection, transaction);
+        command.Parameters.AddWithValue(cartaId);
+        return (string)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 }

@@ -30,6 +30,9 @@ internal static class CodigoCarta
     /// <summary>Aceita a VOCÊ VAI DE… trocando o tipo escolhido por outro (decisão 0093).</summary>
     public const string Contraproposta = "Contraproposta";
     public const string TodoMundo = "TodoMundo";
+
+    /// <summary>O anfitrião tira uma foto fazendo uma pose, e a galera imita depois de um treino (decisão 0094).</summary>
+    public const string ImitaEu = "ImitaEu";
 }
 
 internal sealed record Carta(string Codigo, string Nome, string Tipo, int Preco, string Efeito);
@@ -66,13 +69,15 @@ internal static class CatalogoCartas
             "Contra a VOCÊ VAI DE…: você aceita, mas escolhe outro tipo de treino."),
         new(CodigoCarta.TodoMundo, "TODO MUNDO", TipoCarta.Global, 150,
             "Essa semana todo mundo vai de um treino que você escolhe. Quem cumprir ganha +30 EN."),
+        new(CodigoCarta.ImitaEu, "IMITA EU!", TipoCarta.Global, 120,
+            "Você faz uma pose na foto, e a galera imita depois de um treino. Quem acertar ganha +30 EN."),
     ];
 
     public static Carta? Find(string? codigo) => Todas.FirstOrDefault(c => c.Codigo == codigo);
 
-    /// <summary>Uma carta Global só aparece e só se compra com a flag TodoMundo ligada (decisão 0092).</summary>
+    /// <summary>O TODO MUNDO só aparece, só se compra e só se joga com a flag TodoMundo ligada (decisão 0092).</summary>
     public static bool IsLiberada(Carta carta, FeatureFlagsOptions flags) =>
-        carta.Tipo != TipoCarta.Global || flags.TodoMundo;
+        carta.Codigo != CodigoCarta.TodoMundo || flags.TodoMundo;
 
     public static bool IsDuracao(string codigo) => codigo is CodigoCarta.Mais10Min or CodigoCarta.Mais20Min;
 

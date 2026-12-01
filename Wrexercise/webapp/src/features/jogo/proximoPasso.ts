@@ -29,8 +29,11 @@ export function getProximoPasso(jogadas: Jogada[], loja: Loja): string | null {
   if (podeJogar) return "Toque num colega pra jogar uma carta.";
 
   // A carta Global se joga tocando nela, não num colega (decisão 0091).
-  if (loja.mao.some((c) => c.tipo === "Global"))
-    return "Toque no TODO MUNDO pra convocar a galera.";
+  const global = loja.mao.find((c) => c.tipo === "Global");
+  if (global)
+    return global.codigo === "ImitaEu"
+      ? "Toque no IMITA EU! pra fazer a pose."
+      : "Toque no TODO MUNDO pra convocar a galera.";
 
   if (loja.mao.length >= loja.limiteMao) return null;
   const vazia = loja.mao.length === 0 ? "Sua Mão está vazia. " : "";

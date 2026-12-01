@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TipoAtividade } from "@/features/atividades";
+import type { EvidenciaPreparada, TipoAtividade } from "@/features/atividades";
 import { shouldRetry } from "@/features/grupos";
-import { getJson, postJson, putJson } from "@/services/api";
+import { getJson, postFormData, postJson, putJson } from "@/services/api";
 
 /** A Convocação, como um todo (decisão 0091). */
 export type SituacaoConvocacao =
@@ -26,12 +26,48 @@ export type ParticipanteConvocacao = {
   anfitriao: boolean;
 };
 
+/** A avaliação "A pose vale?" de uma foto da pose (decisão 0094). */
+export type SituacaoPose = "Pendente" | "Aprovada" | "Recusada";
+
+export type PoseConvocacao = {
+  atividadeId: string;
+  evidenciaId: string;
+  usuarioId: string;
+  situacao: SituacaoPose;
+  vale: number;
+  naoVale: number;
+  /** Quantos "Não vale" recusam a pose. */
+  necessarios: number;
+  /** O voto de quem vê, ou `null` se não votou. */
+  meuVoto: boolean | null;
+};
+
+export type FotoAlbum = {
+  usuarioId: string;
+  nomeExibicao: string;
+  atividadeId: string;
+  evidenciaId: string;
+  /** Os votos na melhor pose, só depois que a votação fecha. */
+  votos: number | null;
+  vencedora: boolean;
+};
+
+export type VotacaoMelhorPose = {
+  abreEm: string;
+  fechaEm: string;
+  aberta: boolean;
+  bonus: number;
+  /** A foto (evidência) em que quem vê votou. */
+  meuVoto: string | null;
+};
+
 export type Convocacao = {
   id: string;
   grupoId: string;
-  codigo: "TodoMundo";
+  codigo: "TodoMundo" | "ImitaEu";
   nome: string;
-  tipoAtividade: TipoAtividade;
+  /** O tipo do TODO MUNDO; `null` no IMITA EU!, que aceita qualquer treino. */
+  tipoAtividade: TipoAtividade | null;
   anfitriaoId: string;
   anfitriaoNome: string;
   criadaEm: string;
@@ -47,7 +83,20 @@ export type Convocacao = {
   devolucaoPorPessoa: number | null;
   podeSair: boolean;
   participantes: ParticipanteConvocacao[];
+  /** IMITA EU!: a foto da pose de quem convocou. */
+  referenciaUrl: string | null;
+  poses: PoseConvocacao[] | null;
+  album: FotoAlbum[] | null;
+  votacao: VotacaoMelhorPose | null;
 };
+
+/** A foto de uma evidência, em miniatura ou inteira. */
+export const urlEvidencia = (
+  atividadeId: string,
+  evidenciaId: string,
+  miniatura = true,
+) =>
+  `/api/atividades/${atividadeId}/evidencias/${evidenciaId}${miniatura ? "/miniatura" : ""}`;
 
 export type Convocacoes = {
   /** A ativa, ou a última encerrada há até 3 dias: o painel da praça. */
@@ -126,6 +175,106 @@ export function useConvocar(grupoId: string) {
       postJson<Convocacao>(`/api/grupos/${grupoId}/convocacoes`, dados),
     onSuccess: () => invalidar(grupoId),
   });
+}
+
+/** O IMITA EU! vai com a foto da pose de quem convoca, tirada com a câmera do app (decisão 0094). */
+export function useConvocarImitaEu(grupoId: string) {
+  const invalidar = useInvalidarJogo();
+  return useMutation({
+    mutationFn: ({
+      cartaId,
+      foto,
+    }: {
+      cartaId: string;
+      foto: EvidenciaPreparada;
+    }) => {
+      const form = new FormData();
+      form.append("cartaId", cartaId);
+      form.append("arquivo", foto.arquivo);
+      if (foto.miniatura)
+        form.append("miniatura", foto.miniatura, "miniatura.jpg");
+      form.append("origemDataCaptura", "Camera");
+      if (foto.sinais.capturadaEm)
+        form.append("capturadaEm", foto.sinais.capturadaEm.toISOString());
+      return postFormData<Convocacao>(
+        `/api/grupos/${grupoId}/convocacoes/imita-eu`,
+        form,
+      );
+    },
+    onSuccess: () => invalidar(grupoId),
+  });
+}
+
+/** Marca uma foto já anexada ao treino como a foto da pose. */
+export function useRegistrarFotoPose(grupoId: string) {
+  const invalidar = useInvalidarJogo();
+  return useMutation({
+    mutationFn: ({
+      convocacaoId,
+      evidenciaId,
+    }: {
+      convocacaoId: string;
+      evidenciaId: string;
+    }) =>
+      postJson<Convocacao>(
+        `/api/grupos/${grupoId}/convocacoes/${convocacaoId}/pose`,
+        { evidenciaId },
+      ),
+    onSuccess: () => invalidar(grupoId),
+  });
+}
+
+/** "A pose vale?": o voto de quem revisa o treino, depois de reagir. */
+export function useVotarPose(grupoId: string, atividadeId: string) {
+  const invalidar = useInvalidarJogo();
+  return useMutation({
+    mutationFn: (vale: boolean) =>
+      putJson<Convocacao>(`/api/atividades/${atividadeId}/pose/voto`, {
+        vale,
+      }),
+    onSuccess: () => invalidar(grupoId),
+  });
+}
+
+export function useVotarMelhorPose(grupoId: string, convocacaoId: string) {
+  const invalidar = useInvalidarJogo();
+  return useMutation({
+    mutationFn: (evidenciaId: string) =>
+      putJson<Convocacao>(
+        `/api/grupos/${grupoId}/convocacoes/${convocacaoId}/melhor-pose`,
+        { evidenciaId },
+      ),
+    onSuccess: () => invalidar(grupoId),
+  });
+}
+
+/**
+ * A pose de um treino, se ele tem uma: procura nas Convocações recentes do grupo (as mesmas do painel), sem
+ * uma busca a mais por atividade.
+ */
+export function usePoseDaAtividade(grupoId: string, atividadeId: string) {
+  const convocacoes = useConvocacoes(grupoId);
+  for (const c of convocacoes.data?.recentes ?? []) {
+    const pose = c.poses?.find((p) => p.atividadeId === atividadeId);
+    if (pose) return { convocacao: c, pose };
+  }
+  return null;
+}
+
+/**
+ * O IMITA EU! em que quem vê ainda pode mandar a foto da pose: ativo e sem foto valendo (sem resposta ou
+ * participando). Tirar a foto conta como "Tô dentro!". `undefined` enquanto carrega.
+ */
+export function useImitaEuAberto(grupoId: string) {
+  const convocacoes = useConvocacoes(grupoId);
+  if (convocacoes.isPending) return undefined;
+  const destaque = convocacoes.data?.destaque;
+  return destaque?.codigo === "ImitaEu" &&
+    destaque.situacao === "Ativa" &&
+    (destaque.minhaSituacao === "Pendente" ||
+      destaque.minhaSituacao === "Participando")
+    ? destaque
+    : null;
 }
 
 export function useResponderConvocacao(grupoId: string, convocacaoId: string) {

@@ -2,9 +2,11 @@ import { Check } from "lucide-react";
 import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { SectionTitle } from "@/components/PageHeader";
-import { TipoAtividadeIcone, tipoAtividadeLabels } from "@/features/atividades";
+import { tipoAtividadeLabels } from "@/features/atividades";
 import { getErrorMessage } from "@/services/api";
+import { AlbumPoses } from "./AlbumPoses";
 import {
+  IconeConvocacao,
   MinhaParte,
   fraseConvocacao,
   getResumoConvocacao,
@@ -33,7 +35,16 @@ const textoParticipante: Record<SituacaoParticipante, string> = {
   ForaDoGrupo: "Saiu do grupo",
 };
 
-/** A Convocação inteira (decisão 0091): a galera, o resultado e as Convocações anteriores do grupo. */
+/** No IMITA EU!, o que espera é a pose (decisão 0094). */
+const textoDe = (c: Convocacao, situacao: SituacaoParticipante) =>
+  c.codigo === "ImitaEu" && situacao === "AguardandoVerificacao"
+    ? "Pose em avaliação"
+    : textoParticipante[situacao];
+
+/**
+ * A Convocação inteira (decisões 0091 e 0094): a galera, o resultado, o álbum do IMITA EU! e as Convocações
+ * anteriores do grupo.
+ */
 export function DetalheConvocacao({
   grupoId,
   convocacaoId,
@@ -64,10 +75,9 @@ export function DetalheConvocacao({
     <>
       <section className="card p-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-lg border-2 border-outline bg-reward text-on-reward">
-            <TipoAtividadeIcone tipo={c.tipoAtividade} className="size-7" />
-          </span>
+          <IconeConvocacao convocacao={c} />
           <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase">{c.nome}</p>
             <p className="eyebrow">{getResumoConvocacao(c)}</p>
             <p className="text-lg font-semibold">{fraseConvocacao(c)}</p>
             <p className="text-sm text-muted">
@@ -91,6 +101,10 @@ export function DetalheConvocacao({
         <MinhaParte grupoId={grupoId} convocacao={c} />
       </section>
 
+      {c.codigo === "ImitaEu" && (
+        <AlbumPoses grupoId={grupoId} convocacao={c} />
+      )}
+
       <section className="mt-6">
         <SectionTitle>A galera</SectionTitle>
         <ul className="card divide-y divide-border">
@@ -109,7 +123,7 @@ export function DetalheConvocacao({
                 {p.situacao === "Concluida" && (
                   <Check aria-hidden="true" className="size-4" />
                 )}
-                {textoParticipante[p.situacao]}
+                {textoDe(c, p.situacao)}
               </span>
             </li>
           ))}
@@ -143,10 +157,10 @@ function ItemAnterior({
         to={`/grupos/${grupoId}/convocacoes/${c.id}`}
         className="card flex items-center gap-3 p-3 tap"
       >
-        <TipoAtividadeIcone tipo={c.tipoAtividade} className="size-6" />
+        <IconeConvocacao convocacao={c} tamanho="sm" />
         <span className="min-w-0 flex-1 text-sm">
-          {tipoAtividadeLabels[c.tipoAtividade]} · por{" "}
-          {primeiroNome(c.anfitriaoNome)}
+          {c.tipoAtividade ? tipoAtividadeLabels[c.tipoAtividade] : c.nome} ·
+          por {primeiroNome(c.anfitriaoNome)}
         </span>
         <span className="text-xs text-muted">
           {c.concluidas} de {c.participantes.length}

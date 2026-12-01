@@ -63,6 +63,48 @@ internal static class ErrosJogo
         "CONVOCACAO_NAO_ENCONTRADA",
         "Convocação não encontrada.");
 
+    /// <summary>A pose do IMITA EU! é sempre da câmera do aplicativo (decisão 0094).</summary>
+    public static IResult PoseSemCamera() => ApiProblem.Create(
+        StatusCodes.Status400BadRequest,
+        "POSE_SEM_CAMERA",
+        "A foto da pose precisa ser tirada com a câmera do app.");
+
+    public static IResult PoseForaDoPrazo() => ApiProblem.Create(
+        StatusCodes.Status409Conflict,
+        "POSE_FORA_DO_PRAZO",
+        "A foto da pose vale até 30 minutos depois do fim de um treino desta Convocação.");
+
+    public static IResult PoseJaEnviada() => ApiProblem.Create(
+        StatusCodes.Status409Conflict,
+        "POSE_JA_ENVIADA",
+        "Este treino já tem uma foto da pose.");
+
+    public static IResult PoseNaoEncontrada() => ApiProblem.Create(
+        StatusCodes.Status404NotFound,
+        "POSE_NAO_ENCONTRADA",
+        "Este treino não tem foto da pose.");
+
+    public static IResult PoseJaAvaliada() => ApiProblem.Create(
+        StatusCodes.Status409Conflict,
+        "POSE_JA_AVALIADA",
+        "Você já avaliou esta pose.");
+
+    public static IResult PoseEncerrada() => ApiProblem.Create(
+        StatusCodes.Status409Conflict,
+        "POSE_ENCERRADA",
+        "A avaliação desta pose já terminou.");
+
+    /// <summary>"A pose vale?" vem depois de avaliar o treino com 💪 ou 🤨.</summary>
+    public static IResult AvalieOTreinoPrimeiro() => ApiProblem.Create(
+        StatusCodes.Status409Conflict,
+        "AVALIE_O_TREINO_PRIMEIRO",
+        "Avalie o treino primeiro, depois a pose.");
+
+    public static IResult VotacaoFechada() => ApiProblem.Create(
+        StatusCodes.Status409Conflict,
+        "VOTACAO_FECHADA",
+        "A votação da melhor pose não está aberta.");
+
     public static IResult Limite(string codigo) => ApiProblem.Create(
         StatusCodes.Status409Conflict,
         codigo,

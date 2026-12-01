@@ -55,6 +55,8 @@ internal static class TextosPush
             "Torcida" => $"{nome} está torcendo por você 📣",
             "TreinoLongo" => "Ainda treinando? Termine ou ajuste o seu treino",
             "TreinoAppConcluido" => "Seu treino do Movr acabou. Põe as fotos e termine aqui 📸",
+            "Convocacao" when aviso.Situacao == "ImitaEu" =>
+                $"{nome} jogou o IMITA EU!: imita a pose depois de um treino 📸 Tô dentro?",
             "Convocacao" => $"{nome} jogou o TODO MUNDO: a galera foi convocada! Tô dentro?",
             _ => "Você tem uma nova notificação",
         };

@@ -33,11 +33,17 @@ internal sealed record ConvocacaoFatos(
     Guid CartaId,
     string Codigo,
     int Preco,
-    string TipoAtividade,
+    string? TipoAtividade,
     DateTimeOffset CriadaEm,
     DateTimeOffset ExpiraEm,
     IReadOnlyList<ParticipanteConvocacao> Participantes,
-    IReadOnlyList<AtividadeConvocacao> Atividades);
+    IReadOnlyList<AtividadeConvocacao> Atividades,
+    IReadOnlyList<FotoPose>? Poses = null,
+    IReadOnlyList<VotoMelhorPose>? VotosMelhorPose = null)
+{
+    /// <summary>O IMITA EU! (decisão 0094): o objetivo é a pose, e os treinos vêm das fotos da pose.</summary>
+    public bool IsPose => Poses is not null;
+}
 
 /// <summary>A situação de uma pessoa na Convocação.</summary>
 /// <param name="Em">Quando o resultado final aconteceu; <c>null</c> enquanto não é final.</param>
@@ -49,10 +55,16 @@ internal sealed record ResultadoParticipante(ParticipanteConvocacao Participante
 }
 
 /// <summary>Uma Convocação lida do banco, com as situações já calculadas.</summary>
+/// <param name="Poses">No IMITA EU!, cada foto da pose com o resultado da avaliação.</param>
+/// <param name="Album">No IMITA EU!, a foto que cumpriu o objetivo de cada pessoa.</param>
+/// <param name="Votacao">No IMITA EU! encerrado com 2 fotos ou mais, a votação da melhor pose.</param>
 internal sealed record ConvocacaoCarregada(
     ConvocacaoFatos Fatos,
     string Situacao,
-    IReadOnlyList<ResultadoParticipante> Resultados)
+    IReadOnlyList<ResultadoParticipante> Resultados,
+    IReadOnlyList<PoseAvaliada>? Poses = null,
+    IReadOnlyList<PoseAvaliada>? Album = null,
+    VotacaoMelhorPose? Votacao = null)
 {
     public Guid Id => Fatos.Id;
 
@@ -81,9 +93,14 @@ internal sealed record ConvocacaoCarregada(
         }
     }
 
-    /// <summary>A Energia desta Convocação para a pessoa: a recompensa e, para o anfitrião, a devolução.</summary>
+    /// <summary>
+    /// A Energia desta Convocação para a pessoa: a recompensa, o bônus da melhor pose e, para o anfitrião, a
+    /// devolução.
+    /// </summary>
     public int GetEnergia(Guid usuarioId) =>
-        GetRecompensa(usuarioId) + (usuarioId == Fatos.AnfitriaoId ? Devolucao : 0);
+        GetRecompensa(usuarioId)
+        + (Votacao?.IsVencedor(usuarioId) == true ? MelhorPose.Bonus : 0)
+        + (usuarioId == Fatos.AnfitriaoId ? Devolucao : 0);
 
     /// <summary>
     /// Quando o convidado ficou com FADIGA, como numa Provocação recebida: recusa, expiração, ou falha (inclusive
@@ -155,11 +172,31 @@ internal static class SituacaoConvocacao
 
     public static ConvocacaoCarregada Avaliar(ConvocacaoFatos fatos, DateTimeOffset agora)
     {
+        // No IMITA EU!, o treino só conta com a pose aprovada (decisão 0094): as fotos viram as atividades.
+        List<PoseAvaliada>? poses = null;
+        if (fatos.Poses is { } fotos)
+        {
+            poses = fotos.Select(f => new PoseAvaliada(f, AvaliacaoPose.Avaliar(f, agora))).ToList();
+            fatos = fatos with
+            {
+                Atividades = poses.Select(p => AvaliacaoPose.ToAtividadeConvocacao(p.Foto, p.Resultado)).ToList(),
+            };
+        }
+
         var resultados = fatos.Participantes.Select(p => Avaliar(fatos, p, agora)).ToList();
         var situacao = agora < fatos.ExpiraEm
             ? Ativa
             : resultados.Any(r => r.Situacao == AguardandoVerificacao) ? AguardandoVerificacao : Encerrada;
-        return new ConvocacaoCarregada(fatos, situacao, resultados);
+        if (poses is null)
+        {
+            return new ConvocacaoCarregada(fatos, situacao, resultados);
+        }
+
+        var album = MelhorPose.GetAlbum(fatos, poses, resultados);
+        var votacao = situacao == Encerrada
+            ? MelhorPose.GetVotacao(fatos, album, resultados, agora)
+            : null;
+        return new ConvocacaoCarregada(fatos, situacao, resultados, poses, album, votacao);
     }
 
     public static ResultadoParticipante Avaliar(ConvocacaoFatos fatos, ParticipanteConvocacao participante, DateTimeOffset agora)

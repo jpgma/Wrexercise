@@ -46,6 +46,7 @@ import {
 import {
   AvatarTreino,
   AvisoCartaNoTreino,
+  HoraDaPose,
   useCartaEsperando,
   useCartasQueFalham,
 } from "@/features/jogo";
@@ -872,8 +873,17 @@ function TreinoTerminado({
   grupoId: string;
 }) {
   const sessao = useSessao().data;
+  // No IMITA EU!, logo depois do treino vem a foto da pose (decisão 0094).
+  const [horaDaPose, setHoraDaPose] = useState(true);
   return (
     <div className="mx-auto flex max-w-md animate-fade-in flex-col items-center pt-12 text-center">
+      {horaDaPose && (
+        <HoraDaPose
+          grupoId={grupoId}
+          atividadeId={atividade.id}
+          onFechar={() => setHoraDaPose(false)}
+        />
+      )}
       <div className="relative grid h-40 place-items-end">
         <div
           aria-hidden="true"

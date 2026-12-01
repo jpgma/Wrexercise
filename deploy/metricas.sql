@@ -231,10 +231,11 @@ select 'Rivais escolhidos', count(*), count(distinct escolhedor_id) || ' pessoas
 from rivais
 where created_at >= now() - make_interval(days => :dias);
 
--- ADR 0091: a Convocação do TODO MUNDO. O preço de 150 EN e a devolução pela metade pedem revisão com dados
+-- ADR 0091 e 0094: a Convocação do TODO MUNDO e do IMITA EU!. O preço de 150 EN e a devolução pela metade pedem revisão com dados
 -- reais: o anfitrião ainda sai sempre no lucro? A galera topa, ou o convite vira FADIGA para todo mundo? O
 -- resultado de cada convidado é aproximado (o exato é calculado no app, SituacaoConvocacao): quem saiu do grupo
--- conta pela decisão, e "falhou" inclui o treino que ainda espera verificação depois do prazo.
+-- conta pela decisão, e "falhou" inclui o treino que ainda espera verificação depois do prazo. No IMITA EU!, a
+-- pose não entra: conta o treino verificado com foto da pose, mesmo que a pose ainda esteja em avaliação.
 select '== Convocações (ADR 0091) ==';
 
 -- Uma linha por Convocação. Devolução: a parte (preço / outros) inteira de quem concluiu ou recusou, metade de
@@ -249,6 +250,11 @@ with r as (
                    where a.usuario_id = p.usuario_id and a.grupo_id = c.grupo_id and a.tipo = c.tipo_atividade
                      and a.started_at >= c.created_at and a.started_at < c.expira_em
                      and a.situacao_verificacao = 'Verificada') then 'concluiu'
+               when p.decisao = 'Aceita' and p.decidida_em < c.expira_em and c.tipo_atividade is null and exists (
+                   select 1 from fotos_pose f
+                   join atividades a on a.id = f.atividade_id
+                   where f.convocacao_id = c.id and f.usuario_id = p.usuario_id
+                     and a.situacao_verificacao = 'Verificada') then 'concluiu'
                when p.decisao = 'Recusada' then 'recusou'
                when p.decisao = 'Desistiu' then 'desistiu'
                when c.expira_em > now() then 'aberta'
@@ -261,7 +267,7 @@ with r as (
     where c.created_at >= now() - make_interval(days => :dias)
 )
 select 'Convocação ' || to_char(x.created_at at time zone g.fuso_horario, 'YYYY-MM-DD HH24:MI'),
-       split_part(u.nome_exibicao, ' ', 1) || ' convocou ' || x.tipo_atividade,
+       split_part(u.nome_exibicao, ' ', 1) || ' convocou ' || coalesce(x.tipo_atividade, 'IMITA EU!'),
        'concluíram ' || x.concluiram || ' de ' || (x.outros + 1)
            || case when x.anfitriao_concluiu then ' (anfitrião sim)' else ' (anfitrião não)' end,
        'recusaram ' || x.recusaram || ', desistiram ' || x.desistiram || ', expiraram ' || x.expiraram
@@ -309,6 +315,11 @@ with r as (
                    where a.usuario_id = p.usuario_id and a.grupo_id = c.grupo_id and a.tipo = c.tipo_atividade
                      and a.started_at >= c.created_at and a.started_at < c.expira_em
                      and a.situacao_verificacao = 'Verificada') then 'concluiu'
+               when p.decisao = 'Aceita' and p.decidida_em < c.expira_em and c.tipo_atividade is null and exists (
+                   select 1 from fotos_pose f
+                   join atividades a on a.id = f.atividade_id
+                   where f.convocacao_id = c.id and f.usuario_id = p.usuario_id
+                     and a.situacao_verificacao = 'Verificada') then 'concluiu'
                when p.decisao = 'Recusada' then 'recusou'
                when p.decisao = 'Desistiu' then 'desistiu'
                when c.expira_em > now() then 'aberta'
@@ -329,9 +340,9 @@ select 'Convocações', count(distinct id) || ' criadas',
        count(*) filter (where not anfitriao and resultado in ('recusou', 'expirou', 'falhou', 'desistiu'))
            || ' com FADIGA',
        'tipos: ' || coalesce((
-           select string_agg(tipo_atividade || ' ' || n || ' (' || concluiram || ' concluíram)', ', ' order by n desc)
+           select string_agg(coalesce(tipo_atividade, 'IMITA EU!') || ' ' || n || ' (' || concluiram || ' concluíram)', ', ' order by n desc)
            from (
-               select tipo_atividade, count(distinct id) as n, count(*) filter (where resultado = 'concluiu') as concluiram
+               select coalesce(tipo_atividade, 'IMITA EU!') as tipo_atividade, count(distinct id) as n, count(*) filter (where resultado = 'concluiu') as concluiram
                from r
                group by tipo_atividade
            ) t), '-')

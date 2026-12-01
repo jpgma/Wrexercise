@@ -1,5 +1,5 @@
 import { RefreshCw, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { duracaoMaximaS, duracaoMinimaS } from "./prepararVideo";
 
 type Modo = "Foto" | "Video";
@@ -20,6 +20,12 @@ type CameraEvidenciaProps = {
     iniciadoEm: Date,
     local: LocalCaptura | null,
   ) => void;
+  /** Só foto, sem o botão de vídeo (a foto da pose do IMITA EU!, decisão 0094). */
+  somenteFoto?: boolean;
+  /** Abre na câmera frontal: a pose é uma selfie. */
+  frontalInicial?: boolean;
+  /** Algo por cima da imagem da câmera, como a pose a imitar. Não entra na foto. */
+  sobreposicao?: ReactNode;
 };
 
 /**
@@ -174,6 +180,9 @@ function Camera({
   onFechar,
   onFoto,
   onVideo,
+  somenteFoto = false,
+  frontalInicial = false,
+  sobreposicao,
 }: Omit<CameraEvidenciaProps, "aberta">) {
   const { local, aguardar: aguardarLocal } = useLocalAtual(pedirLocalizacao);
   const [buscandoLocal, setBuscandoLocal] = useState(false);
@@ -182,7 +191,7 @@ function Camera({
   const streamRef = useRef<MediaStream | null>(null);
   const gravacao = useRef<Gravacao | null>(null);
   const [modo, setModo] = useState<Modo>("Foto");
-  const [frontal, setFrontal] = useState(false);
+  const [frontal, setFrontal] = useState(frontalInicial);
   const [pronta, setPronta] = useState(false);
   const [erro, setErro] = useState<string | null>(() =>
     temCamera() ? null : mensagemDeErro(null),
@@ -341,6 +350,7 @@ function Camera({
         onLoadedData={() => setPronta(true)}
         className={`h-full w-full object-contain ${frontal ? "-scale-x-100" : ""}`}
       />
+      {sobreposicao}
 
       {erro && (
         <div
@@ -387,7 +397,7 @@ function Camera({
       </div>
 
       <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-lightbox/80 to-transparent pt-10 pb-[max(env(safe-area-inset-bottom),1.5rem)]">
-        {podeGravar() && (
+        {podeGravar() && !somenteFoto && (
           <div
             role="radiogroup"
             aria-label="Modo da câmera"

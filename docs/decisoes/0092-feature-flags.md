@@ -26,10 +26,9 @@ Até aqui, o único interruptor por ambiente era `IsDevelopment()` no cookie da 
 
 ### `TodoMundo`
 
-- `Features/Jogo/Routes.cs`: as rotas de `/convocacoes` só existem com a flag ligada.
-- `CatalogoCartas.IsLiberada`: a Loja não lista cartas `Global` e `POST /api/jogo/cartas` responde 400 `CARTA_INVALIDA`.
-- Frontend: a praça não monta o painel da Convocação, a seção "Globais" da Loja some (fica vazia) e `/grupos/{id}/convocacoes/{convocacaoId}` volta para o grupo.
-- A migração `047-create-convocacoes.sql` roda mesmo assim. As tabelas ficam vazias, e `deploy/metricas.sql` só lê zeros.
+- `CatalogoCartas.IsLiberada`: a Loja não lista o TODO MUNDO e `POST /api/jogo/cartas` responde 400 `CARTA_INVALIDA`. `Convocar` também recusa um TODO MUNDO já comprado (`CARTA_INVALIDA`).
+- Desde o IMITA EU! (`0094-imita-eu.md`), a flag esconde só a carta: as rotas de `/convocacoes`, o painel da praça e a página da Convocação valem para as duas cartas Globais e ficam sempre ligados. Antes, as rotas não eram mapeadas (404) e o frontend escondia o painel e a página.
+- A migração `047-create-convocacoes.sql` roda mesmo assim.
 
 Tópicos guardados para a versão que ligar o TODO MUNDO (eram a entrada `1.11.0`):
 
@@ -43,6 +42,6 @@ Tópicos guardados para a versão que ligar o TODO MUNDO (eram a entrada `1.11.0
 
 - Novo `Infrastructure/FeatureFlags/FeatureFlagsOptions.cs`, registrado em `Program.cs`.
 - `SessaoResponse` ganha `featureFlags` em todas as respostas que trazem a sessão.
-- Testes: `TodoMundoFlagTests` cobre a flag desligada; os demais testes rodam com ela ligada.
+- Testes: `TodoMundoFlagTests` cobre a flag desligada (a Loja sem o TODO MUNDO e a carta comprada recusada); os demais testes rodam com ela ligada.
 - O `versoes.json` perde a entrada `1.11.0`; a versão volta a ser `1.10.0`.
 - Para liberar o TODO MUNDO: apagar a flag (ou, para um teste em produção, exportar `FeatureFlags__TodoMundo=true` em `deploy/remote-termux.sh`) e devolver os tópicos acima ao `versoes.json`.

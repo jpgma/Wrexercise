@@ -1,7 +1,6 @@
 using System.Threading.RateLimiting;
-using Microsoft.Extensions.Options;
 using Wrexercise.Infrastructure.Authentication;
-using Wrexercise.Infrastructure.FeatureFlags;
+using Wrexercise.Infrastructure.Files;
 
 namespace Wrexercise.Features.Jogo;
 
@@ -31,17 +30,26 @@ internal static class JogoRoutes
         grupos.MapPost("/{grupoId:guid}/rivais", EscolherRival.HandleAsync);
         grupos.MapPost("/{grupoId:guid}/rivais/vistos", MarcarRivaisVistos.HandleAsync);
         grupos.MapPost("/{grupoId:guid}/cutucadas", Cutucar.HandleAsync);
-        // A Convocação só existe com a flag TodoMundo ligada (decisão 0092); desligada, as rotas respondem 404.
-        if (routes.ServiceProvider.GetRequiredService<IOptions<FeatureFlagsOptions>>().Value.TodoMundo)
-        {
-            grupos.MapGet("/{grupoId:guid}/convocacoes", ListarConvocacoes.HandleAsync);
-            grupos.MapPost("/{grupoId:guid}/convocacoes", Convocar.HandleAsync);
-            grupos.MapGet("/{grupoId:guid}/convocacoes/previa", PreverConvocacao.HandleAsync);
-            grupos.MapGet("/{grupoId:guid}/convocacoes/{convocacaoId:guid}", ObterConvocacao.HandleAsync);
-            grupos.MapPut(
-                "/{grupoId:guid}/convocacoes/{convocacaoId:guid}/participacao",
-                ResponderConvocacao.HandleAsync);
-        }
+        // As Convocações valem para todas as cartas Globais; a flag TodoMundo só esconde a carta (decisão 0094).
+        grupos.MapGet("/{grupoId:guid}/convocacoes", ListarConvocacoes.HandleAsync);
+        grupos.MapPost("/{grupoId:guid}/convocacoes", Convocar.HandleAsync);
+        // A foto da pose do anfitrião (decisão 0094): o corpo maior só nesta rota.
+        grupos.MapPost("/{grupoId:guid}/convocacoes/imita-eu", ConvocarImitaEu.HandleAsync)
+            .RequireRateLimiting(AvatarPolicy)
+            .AddEndpointFilter<LimiteUploadFilter>();
+        grupos.MapGet("/{grupoId:guid}/convocacoes/previa", PreverConvocacao.HandleAsync);
+        grupos.MapGet("/{grupoId:guid}/convocacoes/{convocacaoId:guid}", ObterConvocacao.HandleAsync);
+        grupos.MapPut(
+            "/{grupoId:guid}/convocacoes/{convocacaoId:guid}/participacao",
+            ResponderConvocacao.HandleAsync);
+        grupos.MapGet(
+            "/{grupoId:guid}/convocacoes/{convocacaoId:guid}/referencia",
+            ObterReferenciaPose.ArquivoAsync);
+        grupos.MapGet(
+            "/{grupoId:guid}/convocacoes/{convocacaoId:guid}/referencia/miniatura",
+            ObterReferenciaPose.MiniaturaAsync);
+        grupos.MapPost("/{grupoId:guid}/convocacoes/{convocacaoId:guid}/pose", RegistrarFotoPose.HandleAsync);
+        grupos.MapPut("/{grupoId:guid}/convocacoes/{convocacaoId:guid}/melhor-pose", VotarMelhorPose.HandleAsync);
 
         grupos.MapDelete("/{grupoId:guid}/membros/{usuarioId:guid}/avatar", RedefinirAvatarMembro.HandleAsync);
 
@@ -59,6 +67,10 @@ internal static class JogoRoutes
         routes.MapGroup("/api/avatares")
             .RequireSessao()
             .MapGet("/{arquivo}", ObterFolhaAvatar.HandleAsync);
+
+        routes.MapGroup("/api/atividades")
+            .RequireSessao()
+            .MapPut("/{id:guid}/pose/voto", VotarPose.HandleAsync);
 
         var jogadas = routes.MapGroup("/api/jogadas").RequireSessao();
         jogadas.MapGet("/pendentes", ListarJogadasPendentes.HandleAsync);

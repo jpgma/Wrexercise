@@ -111,7 +111,10 @@ const origens: { chave: keyof DetalhamentoEnergia; rotulo: string }[] = [
   { chave: "desafios", rotulo: "Desafios concluídos" },
   { chave: "jogadas", rotulo: "Cartas cumpridas" },
   { chave: "rivais", rotulo: "Rivais vencidos" },
-  { chave: "convocacoes", rotulo: "TODO MUNDO (missões e devoluções)" },
+  {
+    chave: "convocacoes",
+    rotulo: "Cartas Globais (missões, melhor pose e devoluções)",
+  },
   { chave: "despertador", rotulo: "Colegas acordados com a Cutucada" },
   {
     chave: "devolucoes",
