@@ -135,7 +135,7 @@ function RespostasDaMao({
       <div
         role="radiogroup"
         aria-labelledby={`respostas-${jogada.id}`}
-        className="grid grid-cols-3 gap-2 sm:grid-cols-5"
+        className="grid grid-cols-3 items-start gap-x-3 gap-y-4 pt-3"
       >
         {respostas.map(({ carta, bloqueio, serve }) => {
           const marcada = carta.id === escolhida?.id;
@@ -147,7 +147,7 @@ function RespostasDaMao({
               aria-checked={marcada}
               aria-disabled={bloqueio !== null}
               aria-describedby={`motivo-${carta.id}`}
-              className={`relative flex flex-col items-center gap-1 rounded-md p-1 text-center tap ${marcada ? "ring-3 ring-game" : ""} ${bloqueio ? "cursor-not-allowed" : ""}`}
+              className={`relative flex flex-col items-center gap-1 rounded-md px-1 pt-3 pb-1 text-center tap ${marcada ? "ring-3 ring-game" : ""} ${bloqueio ? "cursor-not-allowed" : ""}`}
               onClick={() => {
                 if (bloqueio) return;
                 onEscolher(marcada ? undefined : carta.id);
@@ -156,11 +156,13 @@ function RespostasDaMao({
               }}
             >
               {serve && (
-                <span className="chip chip-game absolute -top-2 left-1/2 z-10 -translate-x-1/2 px-1 text-[10px] whitespace-nowrap uppercase motion-safe:animate-pop">
+                <span className="chip chip-game absolute -top-3 left-1/2 z-10 -translate-x-1/2 px-1 text-[10px] whitespace-nowrap uppercase motion-safe:animate-pop">
                   Serve aqui!
                 </span>
               )}
-              <CartaJogo carta={carta} compacta apagada={bloqueio !== null} />
+              <div className="w-16">
+                <CartaJogo carta={carta} compacta apagada={bloqueio !== null} />
+              </div>
               <span className="font-display text-[11px] leading-tight uppercase">
                 {carta.nome}
               </span>
