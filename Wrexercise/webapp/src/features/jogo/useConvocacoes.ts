@@ -42,6 +42,22 @@ export type PoseConvocacao = {
   meuVoto: boolean | null;
 };
 
+/**
+ * A pose de cada treino de quem participa do IMITA EU!: `SemPose` (falta mandar, até `prazoEm`), `PoseFaltou`,
+ * `Pendente`, `Aprovada`, `Refazer` (recusada, dá para refazer até `prazoEm`) ou `Recusada`.
+ */
+export type SituacaoTreinoPose =
+  "SemPose" | "PoseFaltou" | "Pendente" | "Aprovada" | "Refazer" | "Recusada";
+
+export type TreinoPose = {
+  atividadeId: string;
+  usuarioId: string;
+  situacao: SituacaoTreinoPose;
+  /** A última foto da pose do treino. */
+  evidenciaId: string | null;
+  prazoEm: string | null;
+};
+
 export type FotoAlbum = {
   usuarioId: string;
   nomeExibicao: string;
@@ -88,6 +104,9 @@ export type Convocacao = {
   poses: PoseConvocacao[] | null;
   album: FotoAlbum[] | null;
   votacao: VotacaoMelhorPose | null;
+  treinos: TreinoPose[] | null;
+  /** IMITA EU!: a foto de quem vê que vai para o álbum. */
+  minhaFotoAlbum: string | null;
 };
 
 /** A foto de uma evidência, em miniatura ou inteira. */
@@ -249,28 +268,53 @@ export function useVotarMelhorPose(grupoId: string, convocacaoId: string) {
 }
 
 /**
- * A pose de um treino, se ele tem uma: procura nas Convocações recentes do grupo (as mesmas do painel), sem
- * uma busca a mais por atividade.
+ * A pose de um treino no IMITA EU!: procura nas Convocações recentes do grupo (as mesmas do painel), sem uma
+ * busca a mais por atividade. `treino` é a situação da pose do treino (só de quem participa); `pose`, a última
+ * foto da pose, se houver: a refeita substitui a recusada.
  */
 export function usePoseDaAtividade(grupoId: string, atividadeId: string) {
   const convocacoes = useConvocacoes(grupoId);
   for (const c of convocacoes.data?.recentes ?? []) {
-    const pose = c.poses?.find((p) => p.atividadeId === atividadeId);
-    if (pose) return { convocacao: c, pose };
+    const treino = c.treinos?.find((t) => t.atividadeId === atividadeId);
+    const fotos = c.poses?.filter((p) => p.atividadeId === atividadeId) ?? [];
+    const pose =
+      fotos.find((p) => p.evidenciaId === treino?.evidenciaId) ??
+      fotos.at(-1) ??
+      null;
+    if (treino || pose) return { convocacao: c, treino: treino ?? null, pose };
   }
   return null;
 }
 
+export function useEscolherFotoAlbum(grupoId: string, convocacaoId: string) {
+  const invalidar = useInvalidarJogo();
+  return useMutation({
+    mutationFn: (evidenciaId: string) =>
+      putJson<Convocacao>(
+        `/api/grupos/${grupoId}/convocacoes/${convocacaoId}/album`,
+        { evidenciaId },
+      ),
+    onSuccess: () => invalidar(grupoId),
+  });
+}
+
 /**
- * O IMITA EU! em que quem vê ainda pode mandar a foto da pose: ativo e sem foto valendo (sem resposta ou
- * participando). Tirar a foto conta como "Tô dentro!". `undefined` enquanto carrega.
+ * O IMITA EU! em que quem vê manda a foto da pose de um treino novo: ativo, sem resposta ou participando.
+ * Tirar a foto conta como "Tô dentro!". Com `inicio`, só se o treino começou no prazo da Convocação.
+ * `undefined` enquanto carrega.
  */
-export function useImitaEuAberto(grupoId: string) {
+export function useImitaEuAberto(grupoId: string, inicio?: Date) {
   const convocacoes = useConvocacoes(grupoId);
   if (convocacoes.isPending) return undefined;
   const destaque = convocacoes.data?.destaque;
+  const noPrazo =
+    !inicio ||
+    Number.isNaN(inicio.getTime()) ||
+    (inicio >= new Date(destaque?.criadaEm ?? 0) &&
+      inicio < new Date(destaque?.expiraEm ?? 0));
   return destaque?.codigo === "ImitaEu" &&
     destaque.situacao === "Ativa" &&
+    noPrazo &&
     (destaque.minhaSituacao === "Pendente" ||
       destaque.minhaSituacao === "Participando")
     ? destaque

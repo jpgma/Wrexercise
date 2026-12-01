@@ -31,8 +31,10 @@ export function CapturaPose({
       pedirLocalizacao={false}
       somenteFoto
       frontalInicial
-      sobreposicao={
-        referenciaUrl ? <ReferenciaFantasma url={referenciaUrl} /> : null
+      sobreposicao={(frontal) =>
+        referenciaUrl ? (
+          <ReferenciaFantasma url={referenciaUrl} espelhada={frontal} />
+        ) : null
       }
       onFechar={onFechar}
       onVideo={onFechar}
@@ -56,8 +58,17 @@ export function CapturaPose({
   );
 }
 
-/** A pose a imitar, no canto da câmera: tocar aumenta ou diminui. Não entra na foto. */
-function ReferenciaFantasma({ url }: { url: string }) {
+/**
+ * A pose a imitar, no canto da câmera: tocar aumenta ou diminui. Não entra na foto. Na câmera frontal, a imagem
+ * da câmera aparece espelhada, e a pose também: assim o braço levantado fica do mesmo lado.
+ */
+function ReferenciaFantasma({
+  url,
+  espelhada,
+}: {
+  url: string;
+  espelhada: boolean;
+}) {
   const [grande, setGrande] = useState(false);
   return (
     <button
@@ -70,7 +81,7 @@ function ReferenciaFantasma({ url }: { url: string }) {
       <img
         src={`${url}/miniatura`}
         alt=""
-        className="aspect-[3/4] w-full object-cover opacity-85"
+        className={`aspect-[3/4] w-full object-cover opacity-85 ${espelhada ? "-scale-x-100" : ""}`}
       />
       <span className="absolute inset-x-0 bottom-0 bg-lightbox/70 py-0.5 text-center text-2xs font-semibold uppercase">
         A pose

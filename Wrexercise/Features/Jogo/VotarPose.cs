@@ -1,4 +1,5 @@
 using Npgsql;
+using Wrexercise.Features.Notificacoes.Contracts;
 using Wrexercise.Infrastructure.Authentication;
 using Wrexercise.Infrastructure.Json;
 
@@ -6,7 +7,8 @@ namespace Wrexercise.Features.Jogo;
 
 /// <summary>
 /// "A pose vale?" (decisão 0094): o voto de quem revisa o treino na foto da pose do IMITA EU!. Vem depois de avaliar
-/// o treino com 💪 ou 🤨; quem rejeitou o treino não avalia a pose. O voto não muda.
+/// o treino com 💪 ou 🤨; quem rejeitou o treino não avalia a pose. O voto não muda. Vale para a última foto da
+/// pose do treino: a refeita, depois de uma recusa. O voto que recusa a pose avisa a pessoa.
 /// </summary>
 internal static class VotarPose
 {
@@ -41,6 +43,8 @@ internal static class VotarPose
             JOIN convocacoes c ON c.id = f.convocacao_id
             JOIN membros_grupo m ON m.grupo_id = c.grupo_id AND m.usuario_id = $2 AND m.removed_at IS NULL
             WHERE f.atividade_id = $1
+            ORDER BY f.created_at DESC
+            LIMIT 1
             FOR UPDATE OF f
             """, connection, transaction))
         {
@@ -91,6 +95,12 @@ internal static class VotarPose
         }
 
         var resultado = (await Convocacoes.LoadAsync(connection, transaction, grupoId, convocacaoId, cancellationToken))!;
+        if (resultado.Poses!.First(p => p.EvidenciaId == evidenciaId).Resultado.Situacao == AvaliacaoPose.Recusada)
+        {
+            await NotificacoesConvocacao.NotificarPoseRecusadaAsync(
+                connection, transaction, pose.Foto.AtividadeId, cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
         return Results.Json(Convocacoes.ToResponse(resultado, usuarioId), AppJsonContext.Default.ConvocacaoResponse);
     }

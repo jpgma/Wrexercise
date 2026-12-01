@@ -460,7 +460,7 @@ Duas Provocações diferentes jogadas juntas, numa Jogada só (`decisoes/0070-fu
 Uma carta `Global` vale para o grupo inteiro (`decisoes/0091-cartas-globais-todo-mundo.md`). São duas:
 
 - **TODO MUNDO** (150 EN): "Essa semana todo mundo vai de [treino]!". Ainda não liberada: fica atrás da feature flag `TodoMundo`, desligada em produção (`decisoes/0092-feature-flags.md`).
-- **IMITA EU!** (120 EN, `decisoes/0094-imita-eu.md`): o anfitrião tira uma foto fazendo uma pose, e a galera imita a pose numa foto logo depois de um treino, de qualquer tipo. Detalhes abaixo, em "IMITA EU!".
+- **IMITA EU!** (120 EN, `decisoes/0094-imita-eu.md`): o anfitrião tira uma foto fazendo uma pose, e a galera imita a pose numa foto logo depois de todo treino, de qualquer tipo. Detalhes abaixo, em "IMITA EU!".
 
 - **Na Loja e na Mão:** como as outras cartas, ocupa uma vaga da Mão. Não entra em Fusão nem aceita Resposta. Fora do Foco, tocar nela abre "Convocar a galera": o tipo de treino (todos, menos `Outro` e `Esporte`), quantos colegas serão convidados, as recompensas e o botão "Convocar a galera". A carta é gasta ao criar a Convocação.
 - **Convocar:** só no modo Jogo e sem FADIGA. Uma Convocação dentro do prazo por grupo. Os convidados são o anfitrião e os membros no modo Jogo naquele instante. O prazo é de 7 dias, contados da criação. Cada convidado recebe a notificação `Convocacao`.
@@ -473,9 +473,9 @@ Uma carta `Global` vale para o grupo inteiro (`decisoes/0091-cartas-globais-todo
 **IMITA EU!** As regras acima valem, com estas diferenças:
 
 - **Convocar:** em vez do tipo de treino, "Faz a pose!": a câmera do app, só foto, na câmera frontal. A foto de referência fica no painel da praça e só o grupo a vê.
-- **Cumprir:** depois de qualquer treino que começou dentro dos 7 dias, a foto imitando a pose, com a câmera do app, até 30 minutos depois do fim ("Hora da pose! 📸", depois de "Terminar treino" ou de "Já treinei"). A câmera mostra a pose num canto. A foto também é evidência do treino. Mandar a foto conta como "Tô dentro!".
-- **"A pose vale?":** quem revisa o treino vota depois de reagir com 💪 ou 🤨; quem rejeitou o treino não vota. A pose é recusada com tantos "Não vale" quanto a rejeição do treino pede; é aprovada quando todos votam ou quando as 48 horas fecham (o silêncio aprova). O treino só conta verificado e com a pose aprovada. Com a pose recusada, dá para tentar de novo com outro treino antes do prazo.
-- **Álbum e melhor pose:** encerrada a Convocação, o "Álbum do IMITA EU!" junta a original e a foto de quem cumpriu. Com 2 fotos ou mais, o grupo todo vota na melhor pose por 48 horas (não vale votar em si). Quem tem mais votos ganha +10 EN; no empate, todos os primeiros ganham.
+- **Cumprir:** todo treino que começou dentro dos 7 dias precisa da foto imitando a pose, com a câmera do app, até 30 minutos depois do fim ou do registro. A foto vai junto, em "Terminar treino" ou em "Já treinei"; sem ela, "Hora da pose! 📸" aparece logo depois. A câmera mostra a pose num canto. A foto também é evidência do treino. Mandar a foto conta como "Tô dentro!". Um treino sem a pose faz o IMITA EU! falhar. Cumpre, no fim do prazo, quem tem pelo menos 1 treino e todos verificados e com a pose aprovada; até lá, dá para sair com FADIGA.
+- **"A pose vale?":** quem revisa o treino vota depois de reagir com 💪 ou 🤨; quem rejeitou o treino não vota. A pose é recusada com tantos "Não vale" quanto a rejeição do treino pede; é aprovada quando todos votam ou quando as 48 horas fecham (o silêncio aprova). A pose recusada pode ser refeita uma vez, no mesmo treino, em até 24 horas ("Refazer a pose"); a segunda recusa faz o IMITA EU! falhar.
+- **Álbum e melhor pose:** encerrada a Convocação, o "Álbum do IMITA EU!" junta a original e uma foto de quem cumpriu: a que a pessoa escolheu ("⭐ Essa vai pro álbum") ou a aprovada mais recente. Com 2 fotos ou mais, o grupo todo vota na melhor pose por 48 horas (não vale votar em si). Quem tem mais votos ganha +10 EN; no empate, todos os primeiros ganham.
 
 ## 7. Missões semanais
 

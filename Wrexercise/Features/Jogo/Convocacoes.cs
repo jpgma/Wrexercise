@@ -113,7 +113,8 @@ internal static class Convocacoes
         var participantes = new List<(Guid ConvocacaoId, ParticipanteConvocacao Participante)>();
         await using (var command = new NpgsqlCommand($"""
             {alvo}
-            SELECT p.convocacao_id, p.usuario_id, u.nome_exibicao, p.decisao, p.decidida_em, m.removed_at
+            SELECT p.convocacao_id, p.usuario_id, u.nome_exibicao, p.decisao, p.decidida_em, m.removed_at,
+                p.evidencia_album_id
             FROM participantes_convocacao p
             JOIN convocacoes c ON c.id = p.convocacao_id
             JOIN usuarios u ON u.id = p.usuario_id
@@ -131,20 +132,24 @@ internal static class Convocacoes
                     reader.GetString(2),
                     reader.IsDBNull(3) ? null : reader.GetString(3),
                     reader.IsDBNull(4) ? null : TimestampLeitura.FromReader(reader, 4),
-                    reader.IsDBNull(5) ? null : TimestampLeitura.FromReader(reader, 5))));
+                    reader.IsDBNull(5) ? null : TimestampLeitura.FromReader(reader, 5),
+                    reader.IsDBNull(6) ? null : reader.GetGuid(6))));
             }
         }
 
+        // O TODO MUNDO lê os treinos do tipo escolhido; o IMITA EU!, todos (decisão 0094).
         var atividades = new List<(Guid ConvocacaoId, AtividadeConvocacao Atividade)>();
         await using (var command = new NpgsqlCommand($"""
             {alvo}
             SELECT p.convocacao_id, a.usuario_id, a.situacao_verificacao, a.verified_at,
                 (SELECT max(h.created_at) FROM historico_revisao h
-                 WHERE h.atividade_id = a.id AND h.decisao = 'Rejeitada')
+                 WHERE h.atividade_id = a.id AND h.decisao = 'Rejeitada'),
+                a.id, a.submitted_at, a.started_at + make_interval(secs => a.duracao_segundos)
             FROM participantes_convocacao p
             JOIN convocacoes c ON c.id = p.convocacao_id
             JOIN atividades a ON a.usuario_id = p.usuario_id AND a.grupo_id = c.grupo_id
-                AND a.tipo = c.tipo_atividade AND a.started_at >= c.created_at AND a.started_at < c.expira_em
+                AND (c.tipo_atividade IS NULL OR a.tipo = c.tipo_atividade)
+                AND a.started_at >= c.created_at AND a.started_at < c.expira_em
             WHERE p.convocacao_id IN (SELECT id FROM alvo)
             ORDER BY a.created_at, a.id
             """, connection, transaction))
@@ -157,7 +162,10 @@ internal static class Convocacoes
                     reader.GetGuid(1),
                     reader.GetString(2),
                     reader.IsDBNull(3) ? null : TimestampLeitura.FromReader(reader, 3),
-                    reader.IsDBNull(4) ? null : TimestampLeitura.FromReader(reader, 4))));
+                    reader.IsDBNull(4) ? null : TimestampLeitura.FromReader(reader, 4),
+                    reader.GetGuid(5),
+                    TimestampLeitura.FromReader(reader, 6),
+                    TimestampLeitura.FromReader(reader, 7))));
             }
         }
 
@@ -249,7 +257,8 @@ internal static class Convocacoes
                         reader.GetGuid(3),
                         reader.GetString(4),
                         reader.IsDBNull(5) ? null : TimestampLeitura.FromReader(reader, 5),
-                        reader.IsDBNull(6) ? null : TimestampLeitura.FromReader(reader, 6)),
+                        reader.IsDBNull(6) ? null : TimestampLeitura.FromReader(reader, 6),
+                        reader.GetGuid(1)),
                     TimestampLeitura.FromReader(reader, 7),
                     TimestampLeitura.FromReader(reader, 8),
                     reader.GetInt32(9),
@@ -332,6 +341,13 @@ internal static class Convocacoes
             convocacao.Votacao is { } votacao
                 ? new VotacaoMelhorPoseResponse(
                     votacao.AbreEm, votacao.FechaEm, votacao.Aberta, MelhorPose.Bonus, votacao.GetVoto(usuarioId))
+                : null,
+            convocacao.Treinos?
+                .Select(t => new TreinoPoseResponse(
+                    t.AtividadeId, t.UsuarioId, t.Situacao, t.Pose?.EvidenciaId, t.PrazoEm))
+                .ToList(),
+            convocacao.Treinos is { } treinos && minha is not null
+                ? MelhorPose.GetFotoAlbum(treinos, minha.Participante)?.EvidenciaId
                 : null);
     }
 

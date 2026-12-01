@@ -70,7 +70,7 @@ internal static class CatalogoCartas
         new(CodigoCarta.TodoMundo, "TODO MUNDO", TipoCarta.Global, 150,
             "Essa semana todo mundo vai de um treino que você escolhe. Quem cumprir ganha +30 EN."),
         new(CodigoCarta.ImitaEu, "IMITA EU!", TipoCarta.Global, 120,
-            "Você faz uma pose na foto, e a galera imita depois de um treino. Quem acertar ganha +30 EN."),
+            "Você faz uma pose na foto, e a galera imita em todo treino. Quem acertar todas ganha +30 EN."),
     ];
 
     public static Carta? Find(string? codigo) => Todas.FirstOrDefault(c => c.Codigo == codigo);

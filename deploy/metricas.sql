@@ -235,7 +235,8 @@ where created_at >= now() - make_interval(days => :dias);
 -- reais: o anfitrião ainda sai sempre no lucro? A galera topa, ou o convite vira FADIGA para todo mundo? O
 -- resultado de cada convidado é aproximado (o exato é calculado no app, SituacaoConvocacao): quem saiu do grupo
 -- conta pela decisão, e "falhou" inclui o treino que ainda espera verificação depois do prazo. No IMITA EU!, a
--- pose não entra: conta o treino verificado com foto da pose, mesmo que a pose ainda esteja em avaliação.
+-- avaliação da pose não entra: conclui, depois do prazo, quem tem um treino verificado com foto da pose e nenhum
+-- treino do aceite ao prazo sem foto da pose.
 select '== Convocações (ADR 0091) ==';
 
 -- Uma linha por Convocação. Devolução: a parte (preço / outros) inteira de quem concluiu ou recusou, metade de
@@ -250,11 +251,18 @@ with r as (
                    where a.usuario_id = p.usuario_id and a.grupo_id = c.grupo_id and a.tipo = c.tipo_atividade
                      and a.started_at >= c.created_at and a.started_at < c.expira_em
                      and a.situacao_verificacao = 'Verificada') then 'concluiu'
-               when p.decisao = 'Aceita' and p.decidida_em < c.expira_em and c.tipo_atividade is null and exists (
+               when p.decisao = 'Aceita' and p.decidida_em < c.expira_em and c.tipo_atividade is null
+                   and c.expira_em <= now() and exists (
                    select 1 from fotos_pose f
                    join atividades a on a.id = f.atividade_id
                    where f.convocacao_id = c.id and f.usuario_id = p.usuario_id
-                     and a.situacao_verificacao = 'Verificada') then 'concluiu'
+                     and a.situacao_verificacao = 'Verificada') and not exists (
+                   select 1 from atividades a
+                   where a.usuario_id = p.usuario_id and a.grupo_id = c.grupo_id
+                     and a.started_at >= c.created_at and a.started_at < c.expira_em
+                     and a.submitted_at >= p.decidida_em and a.submitted_at < c.expira_em
+                     and a.situacao_verificacao not in ('EmAndamento', 'Rejeitada', 'Anulada')
+                     and not exists (select 1 from fotos_pose f where f.atividade_id = a.id)) then 'concluiu'
                when p.decisao = 'Recusada' then 'recusou'
                when p.decisao = 'Desistiu' then 'desistiu'
                when c.expira_em > now() then 'aberta'
@@ -315,11 +323,18 @@ with r as (
                    where a.usuario_id = p.usuario_id and a.grupo_id = c.grupo_id and a.tipo = c.tipo_atividade
                      and a.started_at >= c.created_at and a.started_at < c.expira_em
                      and a.situacao_verificacao = 'Verificada') then 'concluiu'
-               when p.decisao = 'Aceita' and p.decidida_em < c.expira_em and c.tipo_atividade is null and exists (
+               when p.decisao = 'Aceita' and p.decidida_em < c.expira_em and c.tipo_atividade is null
+                   and c.expira_em <= now() and exists (
                    select 1 from fotos_pose f
                    join atividades a on a.id = f.atividade_id
                    where f.convocacao_id = c.id and f.usuario_id = p.usuario_id
-                     and a.situacao_verificacao = 'Verificada') then 'concluiu'
+                     and a.situacao_verificacao = 'Verificada') and not exists (
+                   select 1 from atividades a
+                   where a.usuario_id = p.usuario_id and a.grupo_id = c.grupo_id
+                     and a.started_at >= c.created_at and a.started_at < c.expira_em
+                     and a.submitted_at >= p.decidida_em and a.submitted_at < c.expira_em
+                     and a.situacao_verificacao not in ('EmAndamento', 'Rejeitada', 'Anulada')
+                     and not exists (select 1 from fotos_pose f where f.atividade_id = a.id)) then 'concluiu'
                when p.decisao = 'Recusada' then 'recusou'
                when p.decisao = 'Desistiu' then 'desistiu'
                when c.expira_em > now() then 'aberta'

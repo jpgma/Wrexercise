@@ -46,9 +46,12 @@ import {
 import {
   AvatarTreino,
   AvisoCartaNoTreino,
+  type FotoPoseRegistro,
   HoraDaPose,
+  PoseNoRegistro,
   useCartaEsperando,
   useCartasQueFalham,
+  useEnviarPose,
 } from "@/features/jogo";
 import {
   GerarImagemPercurso,
@@ -142,10 +145,19 @@ function useTorcidasNovas(torcidas: Torcida[] | undefined) {
 export function TreinoPage() {
   const { id: grupoId = "" } = useParams();
   const treino = useTreinoAtual(true);
-  const [terminada, setTerminada] = useState<Atividade | null>(null);
+  const [terminada, setTerminada] = useState<{
+    atividade: Atividade;
+    poseEnviada: boolean;
+  } | null>(null);
 
   if (terminada) {
-    return <TreinoTerminado atividade={terminada} grupoId={grupoId} />;
+    return (
+      <TreinoTerminado
+        atividade={terminada.atividade}
+        poseEnviada={terminada.poseEnviada}
+        grupoId={grupoId}
+      />
+    );
   }
   if (treino.isPending) return <SplashScreen />;
   if (treino.isError) {
@@ -162,7 +174,14 @@ export function TreinoPage() {
   if (treino.data.grupoId !== grupoId) {
     return <Navigate to={getRotaTreino(treino.data)} replace />;
   }
-  return <Cronometro treino={treino.data} onTerminado={setTerminada} />;
+  return (
+    <Cronometro
+      treino={treino.data}
+      onTerminado={(atividade, poseEnviada) =>
+        setTerminada({ atividade, poseEnviada })
+      }
+    />
+  );
 }
 
 function SemTreino({ grupoId }: { grupoId: string }) {
@@ -190,7 +209,7 @@ function Cronometro({
   onTerminado,
 }: {
   treino: TreinoAtual;
-  onTerminado: (atividade: Atividade) => void;
+  onTerminado: (atividade: Atividade, poseEnviada: boolean) => void;
 }) {
   const { grupoId } = treino;
   const navigate = useNavigate();
@@ -657,10 +676,18 @@ function TerminarTreino({
   segundos: number;
   gravacao: GravacaoPercurso;
   onCancelar: () => void;
-  onTerminado: (atividade: Atividade) => void;
+  onTerminado: (atividade: Atividade, poseEnviada: boolean) => void;
 }) {
   const sessao = useSessao().data;
   const terminar = useTerminarTreino(treino.atividadeId);
+  // No IMITA EU!, a foto da pose vai junto com o treino (decisão 0094).
+  const [pose, setPose] = useState<FotoPoseRegistro | null>(null);
+  const enviarPose = useEnviarPose(treino.grupoId);
+  // A foto da pose que já subiu: tentar de novo não a manda outra vez.
+  const poseAnexada = useRef<{ foto: FotoPoseRegistro; id: string } | null>(
+    null,
+  );
+  const [erroPose, setErroPose] = useState<string | null>(null);
   // O tempo fica parado enquanto a pessoa confere: o que ela vê é o que vai.
   const [maximoMin] = useState(() =>
     Math.min(24 * 60, Math.max(1, Math.floor(segundos / 60))),
@@ -713,20 +740,52 @@ function TerminarTreino({
         setDescarregando(false);
       }
     }
-    terminar.mutate(
-      {
+    // A foto da pose sobe antes de terminar, com o treino ainda ao vivo: assim ela entra como evidência no
+    // prazo, e não "Adicionada depois".
+    setErroPose(null);
+    if (pose && poseAnexada.current?.foto !== pose) {
+      setDescarregando(true);
+      try {
+        poseAnexada.current = {
+          foto: pose,
+          id: await enviarPose.anexar(treino.atividadeId, pose),
+        };
+      } catch (error) {
+        setErroPose(
+          `Não deu para enviar a pose: ${getErrorMessage(error)} Tente de novo.`,
+        );
+        return;
+      } finally {
+        setDescarregando(false);
+      }
+    }
+    const evidenciaPose = pose ? poseAnexada.current?.id : undefined;
+
+    let atividade: Atividade;
+    try {
+      atividade = await terminar.mutateAsync({
         duracaoSegundos: minutos * 60,
         descricao,
         tipoComprovacao:
-          treino.totalEvidencias > 0 ? "Fotografia" : "RegistroManual",
-      },
-      {
-        onSuccess: (atividade) => {
-          gravacao.descartar();
-          onTerminado(atividade);
-        },
-      },
-    );
+          treino.totalEvidencias > 0 || evidenciaPose
+            ? "Fotografia"
+            : "RegistroManual",
+      });
+    } catch {
+      // O erro aparece embaixo, em terminar.error.
+      return;
+    }
+    gravacao.descartar();
+    let poseEnviada = false;
+    if (evidenciaPose) {
+      try {
+        await enviarPose.marcar(evidenciaPose);
+        poseEnviada = true;
+      } catch {
+        // A "Hora da pose!" abre depois, para tentar de novo.
+      }
+    }
+    onTerminado(atividade, poseEnviada);
   };
 
   const alterar = (delta: number) =>
@@ -792,6 +851,18 @@ function TerminarTreino({
         <AvisoCartaNoTreino grupoId={treino.grupoId} {...treinoPrevisto} />
       )}
 
+      <PoseNoRegistro
+        grupoId={treino.grupoId}
+        inicio={new Date(treino.startedAt)}
+        foto={pose}
+        onFoto={setPose}
+      />
+      {erroPose && (
+        <p role="alert" className="form-error mt-2">
+          {erroPose}
+        </p>
+      )}
+
       <label className="mt-4 block">
         <span className="mb-2 block text-sm font-semibold">
           Observações <span className="font-normal text-muted">(opcional)</span>
@@ -836,7 +907,9 @@ function TerminarTreino({
         }
       >
         {descarregando
-          ? "Enviando o percurso…"
+          ? pose
+            ? "Enviando a pose…"
+            : "Enviando o percurso…"
           : terminar.isPending
             ? "Enviando…"
             : "Enviar treino"}
@@ -867,14 +940,16 @@ function TerminarTreino({
 /** Depois de terminar: o Avatar comemora e a pessoa segue para a atividade ou para o início. */
 function TreinoTerminado({
   atividade,
+  poseEnviada,
   grupoId,
 }: {
   atividade: Atividade;
+  poseEnviada: boolean;
   grupoId: string;
 }) {
   const sessao = useSessao().data;
-  // No IMITA EU!, logo depois do treino vem a foto da pose (decisão 0094).
-  const [horaDaPose, setHoraDaPose] = useState(true);
+  // No IMITA EU!, sem a pose no "Terminar treino", ela vem logo depois (decisão 0094).
+  const [horaDaPose, setHoraDaPose] = useState(!poseEnviada);
   return (
     <div className="mx-auto flex max-w-md animate-fade-in flex-col items-center pt-12 text-center">
       {horaDaPose && (

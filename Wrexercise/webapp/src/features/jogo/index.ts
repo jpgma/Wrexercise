@@ -11,8 +11,13 @@ export {
 } from "./ChegadaCarta";
 export { ConviteJogo } from "./ConviteJogo";
 export { DetalheConvocacao } from "./DetalheConvocacao";
-export { HoraDaPose, isNoPrazoDaPose } from "./HoraDaPose";
+export { HoraDaPose } from "./HoraDaPose";
 export { PoseAtividade, usePoseEsperaMeuVoto } from "./PoseAtividade";
+export {
+  type FotoPoseRegistro,
+  PoseNoRegistro,
+  useEnviarPose,
+} from "./PoseNoRegistro";
 export { useImitaEuAberto } from "./useConvocacoes";
 export { EnergiaPerfil } from "./SaldoEnergia";
 export { LojaCartas } from "./LojaCartas";

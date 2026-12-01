@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { SectionTitle } from "@/components/PageHeader";
 import { tipoAtividadeLabels } from "@/features/atividades";
+import { useSessao } from "@/features/autenticacao";
 import { getErrorMessage } from "@/services/api";
 import { AlbumPoses } from "./AlbumPoses";
 import {
@@ -53,6 +54,7 @@ export function DetalheConvocacao({
   convocacaoId: string;
 }) {
   const convocacao = useConvocacao(grupoId, convocacaoId);
+  const usuarioId = useSessao().data?.id;
   const lista = useConvocacoes(grupoId);
 
   if (convocacao.isPending)
@@ -79,7 +81,9 @@ export function DetalheConvocacao({
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase">{c.nome}</p>
             <p className="eyebrow">{getResumoConvocacao(c)}</p>
-            <p className="text-lg font-semibold">{fraseConvocacao(c)}</p>
+            <p className="text-lg font-semibold">
+              {fraseConvocacao(c, usuarioId)}
+            </p>
             <p className="text-sm text-muted">
               Lançado por {primeiroNome(c.anfitriaoNome)} em{" "}
               {new Date(c.criadaEm).toLocaleDateString("pt-BR")}. Prazo:{" "}

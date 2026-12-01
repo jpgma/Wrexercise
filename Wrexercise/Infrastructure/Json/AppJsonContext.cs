@@ -117,6 +117,7 @@ namespace Wrexercise.Infrastructure.Json;
 [JsonSerializable(typeof(VotacaoMelhorPoseResponse))]
 [JsonSerializable(typeof(RegistrarFotoPoseRequest))]
 [JsonSerializable(typeof(VotarPoseRequest))]
+[JsonSerializable(typeof(EscolherFotoAlbumRequest))]
 [JsonSerializable(typeof(VotarMelhorPoseRequest))]
 [JsonSerializable(typeof(CutucadaResponse))]
 [JsonSerializable(typeof(ProgressoResumoResponse))]

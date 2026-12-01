@@ -6,37 +6,42 @@ import {
   type EvidenciaPreparada,
   anexarEvidencia,
 } from "@/features/atividades";
+import { useSessao } from "@/features/autenticacao";
 import { getErrorMessage } from "@/services/api";
 import { CapturaPose } from "./CapturaPose";
-import { primeiroNome } from "./textosCartas";
+import { formatarPrazoCurto, primeiroNome } from "./textosCartas";
 import {
   type Convocacao,
   useImitaEuAberto,
   useRegistrarFotoPose,
 } from "./useConvocacoes";
 
-/** A foto da pose vale até 30 minutos depois do fim do treino (decisão 0094). */
-export const prazoFotoPoseMs = 30 * 60_000;
-
-/** Se um treino que terminou em `fim` ainda aceita a foto da pose. */
-export const isNoPrazoDaPose = (fim: Date, agora = Date.now()) =>
-  agora - fim.getTime() < prazoFotoPoseMs;
-
 /**
- * "Hora da pose!" (decisão 0094): logo depois de um treino, quem está no IMITA EU! tira a foto imitando a pose.
- * A foto vira evidência do treino e a foto da pose; tirar a foto conta como "Tô dentro!". Sem IMITA EU! aberto,
- * não mostra nada e chama `onFechar`.
+ * "Hora da pose!" (decisão 0094): no IMITA EU!, todo treino precisa da foto da pose. Quando ela não foi junto
+ * com o treino, esse diálogo a pede logo depois do registro; na página do treino, manda a pose que falta ou
+ * refaz a recusada. A foto vira evidência do treino e a foto da pose; tirar a foto conta como "Tô dentro!".
+ * Sem IMITA EU! aberto, não mostra nada e chama `onFechar`.
  */
 export function HoraDaPose({
   grupoId,
   atividadeId,
+  convocacao: daAtividade,
+  refazer = false,
+  prazoEm,
   onFechar,
 }: {
   grupoId: string;
   atividadeId: string;
+  /** O IMITA EU! do treino, na página dele; sem ele, o aberto agora. */
+  convocacao?: Convocacao;
+  /** A pose foi recusada e esta é a única nova chance. */
+  refazer?: boolean;
+  /** Até quando dá para mandar a pose. */
+  prazoEm?: string | null;
   onFechar: () => void;
 }) {
-  const convocacao = useImitaEuAberto(grupoId);
+  const imitaEuAberto = useImitaEuAberto(grupoId);
+  const convocacao = daAtividade ?? imitaEuAberto;
   const [aberta, setAberta] = useState(true);
   const fechar = useRef(onFechar);
   useEffect(() => {
@@ -63,6 +68,8 @@ export function HoraDaPose({
         grupoId={grupoId}
         atividadeId={atividadeId}
         convocacao={convocacao}
+        refazer={refazer}
+        prazoEm={prazoEm}
         onFechar={() => {
           setAberta(false);
           onFechar();
@@ -76,14 +83,19 @@ function Conteudo({
   grupoId,
   atividadeId,
   convocacao: c,
+  refazer,
+  prazoEm,
   onFechar,
 }: {
   grupoId: string;
   atividadeId: string;
   convocacao: Convocacao;
+  refazer: boolean;
+  prazoEm?: string | null;
   onFechar: () => void;
 }) {
   const registrar = useRegistrarFotoPose(grupoId);
+  const souAnfitriao = useSessao().data?.id === c.anfitriaoId;
   const { showToast } = useToast();
   const [camera, setCamera] = useState(false);
   const [foto, setFoto] = useState<{
@@ -126,9 +138,21 @@ function Conteudo({
   return (
     <div className="space-y-4">
       <p className="text-sm">
-        Imita a pose de <strong>{primeiroNome(c.anfitriaoNome)}</strong> e tira
-        a foto agora. Vale até 30 min depois do treino, e quem acertar ganha{" "}
-        <strong>+30 EN</strong>.
+        {refazer ? (
+          "Sua pose foi recusada: dá pra refazer uma vez. "
+        ) : souAnfitriao ? (
+          "Faz a sua pose de novo e tira a foto agora. "
+        ) : (
+          <>
+            Imita a pose de <strong>{primeiroNome(c.anfitriaoNome)}</strong> e
+            tira a foto agora.{" "}
+          </>
+        )}
+        {prazoEm
+          ? `Vale até ${formatarPrazoCurto(prazoEm)}.`
+          : "Vale até 30 min depois do registro."}{" "}
+        Todo treino precisa da pose aprovada para ganhar <strong>+30 EN</strong>
+        .
       </p>
 
       <div className="grid grid-cols-2 gap-2">

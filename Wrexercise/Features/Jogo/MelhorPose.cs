@@ -29,6 +29,7 @@ internal sealed record VotacaoMelhorPose(
 
 /// <summary>
 /// O fim do IMITA EU! (decisão 0094): o álbum com a foto de cada pessoa que cumpriu, e a votação da melhor pose.
+/// Cada pessoa escolhe uma das suas poses aprovadas para o álbum.
 /// A votação abre quando a Convocação encerra, dura 48 horas e precisa de 2 fotos ou mais. Cada membro do grupo
 /// vota numa foto que não é a dele; quem empata em primeiro ganha +10 EN.
 /// </summary>
@@ -38,22 +39,30 @@ internal static class MelhorPose
     public const int MinimoFotos = 2;
     public static readonly TimeSpan Duracao = TimeSpan.FromHours(48);
 
-    /// <summary>A foto de cada pessoa que cumpriu: a primeira pose aprovada num treino verificado.</summary>
+    /// <summary>A foto de cada pessoa que cumpriu: a que ela escolheu para o álbum, ou a mais recente.</summary>
     public static IReadOnlyList<PoseAvaliada> GetAlbum(
-        ConvocacaoFatos fatos,
-        IReadOnlyList<PoseAvaliada> poses,
+        IReadOnlyList<TreinoPose> treinos,
         IReadOnlyList<ResultadoParticipante> resultados) =>
         resultados
             .Where(r => r.Situacao == SituacaoConvocacao.Concluida)
-            .Select(r => poses
-                .Where(p => p.UsuarioId == r.UsuarioId)
-                .Select(p => (Pose: p, Atividade: AvaliacaoPose.ToAtividadeConvocacao(p.Foto, p.Resultado)))
-                .Where(x => x.Atividade is { Situacao: "Verificada", VerificadaEm: not null })
-                .OrderBy(x => x.Atividade.VerificadaEm)
-                .Select(x => x.Pose)
-                .FirstOrDefault())
+            .Select(r => GetFotoAlbum(treinos, r.Participante))
             .OfType<PoseAvaliada>()
             .ToList();
+
+    /// <summary>
+    /// A foto da pessoa no álbum: entre as poses aprovadas em treinos verificados, a escolhida com "⭐ Essa vai
+    /// pro álbum", ou a mais recente.
+    /// </summary>
+    public static PoseAvaliada? GetFotoAlbum(IReadOnlyList<TreinoPose> treinos, ParticipanteConvocacao participante)
+    {
+        var aprovadas = treinos
+            .Where(t => t.UsuarioId == participante.UsuarioId && t.CumpridoEm is not null && t.Pose is not null)
+            .Select(t => t.Pose!)
+            .OrderByDescending(p => p.Foto.EnviadaEm)
+            .ToList();
+        return aprovadas.FirstOrDefault(p => p.EvidenciaId == participante.EvidenciaAlbumId)
+            ?? aprovadas.FirstOrDefault();
+    }
 
     /// <summary>Quando a Convocação encerrou: no prazo, ou no último resultado final que veio depois.</summary>
     public static DateTimeOffset GetEncerradaEm(ConvocacaoFatos fatos, IReadOnlyList<ResultadoParticipante> resultados) =>

@@ -10,8 +10,9 @@ namespace Wrexercise.Features.Jogo;
 
 /// <summary>
 /// Marca uma foto do treino como a foto da pose do IMITA EU! (decisão 0094). A foto já foi anexada ao treino como
-/// evidência, com a câmera do aplicativo, até 30 minutos depois do fim. Quem ainda não respondeu o convite entra:
-/// tirar a foto da pose é o "Tô dentro!".
+/// evidência, com a câmera do aplicativo, até 30 minutos depois do fim ou do registro do treino. A pose recusada
+/// pode ser refeita uma vez, no mesmo treino, em até 24 horas. Quem ainda não respondeu o convite entra: tirar a
+/// foto da pose é o "Tô dentro!".
 /// </summary>
 internal static class RegistrarFotoPose
 {
@@ -67,12 +68,10 @@ internal static class RegistrarFotoPose
             expiraEm = TimestampLeitura.FromReader(reader, 3);
         }
 
-        if (!ativa)
+        // Depois do prazo, só quem já participa manda a pose de um treino registrado antes dele.
+        if (!ativa && decisao is null)
         {
-            return ApiProblem.Create(
-                StatusCodes.Status409Conflict,
-                "CONVOCACAO_ENCERRADA",
-                "O prazo desta Convocação já acabou.");
+            return ConvocacaoEncerrada();
         }
 
         if (decisao is SituacaoConvocacao.DecisaoRecusada or SituacaoConvocacao.DecisaoDesistiu)
@@ -84,7 +83,8 @@ internal static class RegistrarFotoPose
         }
 
         // A foto: do treino de quem envia, neste grupo, com início no prazo, ainda na disputa, da câmera do app e
-        // enviada logo depois do fim. O fim é o início mais a duração (no treino ao vivo, o "Terminar treino").
+        // enviada logo depois do fim ou do registro. O fim é o início mais a duração (no treino ao vivo, o
+        // "Terminar treino").
         Guid atividadeId;
         DateTimeOffset startedAt;
         DateTimeOffset fim;
@@ -92,9 +92,11 @@ internal static class RegistrarFotoPose
         string situacao;
         string tipoMime;
         string? origem;
+        DateTimeOffset registradaEm;
+        DateTimeOffset agora;
         await using (var command = new NpgsqlCommand("""
             SELECT a.id, a.started_at, a.started_at + make_interval(secs => a.duracao_segundos), e.created_at,
-                a.situacao_verificacao, e.tipo_mime, e.origem_data_captura
+                a.situacao_verificacao, e.tipo_mime, e.origem_data_captura, a.submitted_at, now()
             FROM evidencias_atividade e
             JOIN atividades a ON a.id = e.atividade_id
             WHERE e.id = $1 AND a.usuario_id = $2 AND a.grupo_id = $3
@@ -120,6 +122,8 @@ internal static class RegistrarFotoPose
             situacao = reader.GetString(4);
             tipoMime = reader.GetString(5);
             origem = reader.IsDBNull(6) ? null : reader.GetString(6);
+            registradaEm = TimestampLeitura.FromReader(reader, 7);
+            agora = TimestampLeitura.FromReader(reader, 8);
         }
 
         if (!tipoMime.StartsWith("image/", StringComparison.Ordinal) || origem != "Camera")
@@ -127,12 +131,44 @@ internal static class RegistrarFotoPose
             return ErrosJogo.PoseSemCamera();
         }
 
-        if (situacao is "EmAndamento" or "Rejeitada" or "Anulada"
-            || startedAt < criadaEm
-            || startedAt >= expiraEm
-            || !AvaliacaoPose.IsNoPrazo(fim, enviadaEm))
+        if (situacao is "EmAndamento" or "Rejeitada" or "Anulada" || startedAt < criadaEm || startedAt >= expiraEm)
         {
             return ErrosJogo.PoseForaDoPrazo();
+        }
+
+        // Um treino registrado depois do prazo não entra no IMITA EU!.
+        if (registradaEm >= expiraEm)
+        {
+            return ConvocacaoEncerrada();
+        }
+
+        // A primeira foto vale até 30 minutos depois do fim ou do registro; a refeita, até 24 horas depois da
+        // recusa. Só a pose recusada pode ser refeita, uma vez.
+        var convocacao = (await Convocacoes.LoadAsync(connection, transaction, grupoId, convocacaoId, cancellationToken))!;
+        var anteriores = convocacao.Poses!
+            .Where(p => p.Foto.AtividadeId == atividadeId)
+            .OrderBy(p => p.Foto.EnviadaEm)
+            .ToList();
+        if (anteriores.Count == 0)
+        {
+            var prazo = AvaliacaoPose.GetPrazoFoto(fim, registradaEm);
+            if (!AvaliacaoPose.IsNoPrazo(fim, registradaEm, enviadaEm) || agora > prazo + AvaliacaoPose.FolgaEnvio)
+            {
+                return ErrosJogo.PoseForaDoPrazo();
+            }
+        }
+        else if (anteriores.Count < AvaliacaoPose.MaximoFotosPorTreino
+            && anteriores[^1].Resultado is { Situacao: AvaliacaoPose.Recusada, Em: { } recusadaEm })
+        {
+            if (!AvaliacaoPose.IsNoPrazoRefazer(recusadaEm, enviadaEm)
+                || agora > recusadaEm + AvaliacaoPose.PrazoRefazer + AvaliacaoPose.FolgaEnvio)
+            {
+                return ErrosJogo.PoseForaDoPrazo();
+            }
+        }
+        else
+        {
+            return ErrosJogo.PoseJaEnviada();
         }
 
         await using (var insert = new NpgsqlCommand("""
@@ -173,4 +209,9 @@ internal static class RegistrarFotoPose
             AppJsonContext.Default.ConvocacaoResponse,
             statusCode: StatusCodes.Status201Created);
     }
+
+    private static IResult ConvocacaoEncerrada() => ApiProblem.Create(
+        StatusCodes.Status409Conflict,
+        "CONVOCACAO_ENCERRADA",
+        "O prazo desta Convocação já acabou.");
 }

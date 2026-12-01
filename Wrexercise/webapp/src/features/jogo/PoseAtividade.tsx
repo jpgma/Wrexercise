@@ -1,16 +1,28 @@
+import { useState } from "react";
 import { useSessao } from "@/features/autenticacao";
 import { useReacoes } from "@/features/reacoes";
 import { getErrorMessage } from "@/services/api";
-import { FotoRotulada } from "./HoraDaPose";
-import { primeiroNome } from "./textosCartas";
+import { FotoRotulada, HoraDaPose } from "./HoraDaPose";
+import { formatarPrazoCurto, primeiroNome } from "./textosCartas";
 import {
   type SituacaoPose,
+  type SituacaoTreinoPose,
   urlEvidencia,
+  useEscolherFotoAlbum,
   usePoseDaAtividade,
   useVotarPose,
 } from "./useConvocacoes";
 
-const seloPose: Record<SituacaoPose, { texto: string; classe: string }> = {
+const seloPose: Record<
+  SituacaoPose | SituacaoTreinoPose,
+  { texto: string; classe: string }
+> = {
+  SemPose: {
+    texto: "Falta a pose",
+    classe: "bg-warning-soft text-on-warning-soft",
+  },
+  PoseFaltou: { texto: "A pose não veio", classe: "bg-danger text-surface" },
+  Refazer: { texto: "Pose recusada", classe: "bg-danger text-surface" },
   Pendente: {
     texto: "Pose em avaliação",
     classe: "bg-surface-muted text-foreground",
@@ -37,30 +49,63 @@ export function usePoseEsperaMeuVoto(grupoId: string, atividadeId: string) {
 }
 
 /**
- * A foto da pose do IMITA EU! num treino (decisão 0094): a original e a imitação lado a lado e, para quem
- * revisa, "A pose vale?" — liberado só depois de avaliar o treino com 💪 ou 🤨. Quem rejeitou o treino não
- * avalia a pose. Sem foto da pose, não mostra nada.
+ * A pose do IMITA EU! num treino (decisão 0094): a original e a imitação lado a lado e, para quem revisa,
+ * "A pose vale?" — liberado só depois de avaliar o treino com 💪 ou 🤨. Quem rejeitou o treino não avalia a
+ * pose. Todo treino de quem participa precisa da pose: sem ela, o autor vê "Falta a pose" e o prazo; com a
+ * pose recusada, "Refazer a pose" uma vez. Com a pose aprovada num treino verificado, o autor escolhe a foto do
+ * álbum (⭐). Fora do IMITA EU!, não mostra nada.
  */
 export function PoseAtividade({
   grupoId,
   atividadeId,
+  verificada = false,
 }: {
   grupoId: string;
   atividadeId: string;
+  /** O treino já está verificado: a pose aprovada pode ir para o álbum. */
+  verificada?: boolean;
 }) {
   const encontrada = usePoseDaAtividade(grupoId, atividadeId);
   const reacoes = useReacoes(atividadeId);
   const usuarioId = useSessao().data?.id;
   const votar = useVotarPose(grupoId, atividadeId);
+  const escolher = useEscolherFotoAlbum(
+    grupoId,
+    encontrada?.convocacao.id ?? "",
+  );
+  const [tirando, setTirando] = useState(false);
   if (!encontrada) return null;
 
-  const { convocacao: c, pose } = encontrada;
-  const autor = c.participantes.find((p) => p.usuarioId === pose.usuarioId);
-  const souAutor = pose.usuarioId === usuarioId;
+  const { convocacao: c, treino, pose } = encontrada;
+  const autorId = treino?.usuarioId ?? pose?.usuarioId;
+  const autor = c.participantes.find((p) => p.usuarioId === autorId);
+  const souAutor = autorId === usuarioId;
   const suaReacao = reacoes.data?.suaReacao ?? null;
-  const selo = seloPose[pose.situacao];
+  const situacao = treino?.situacao ?? pose?.situacao ?? "Pendente";
+  const selo = seloPose[situacao];
   const podeVotar =
-    !souAutor && pose.situacao === "Pendente" && pose.meuVoto === null;
+    !!pose &&
+    !souAutor &&
+    pose.situacao === "Pendente" &&
+    pose.meuVoto === null;
+  const prazoEm = treino?.prazoEm ?? null;
+  // O servidor só diz SemPose ou Refazer enquanto o prazo está aberto.
+  const podeTirar =
+    souAutor && (situacao === "SemPose" || situacao === "Refazer");
+  const noAlbum = !!pose && c.minhaFotoAlbum === pose.evidenciaId;
+  const podeEscolher =
+    souAutor &&
+    verificada &&
+    !!pose &&
+    situacao === "Aprovada" &&
+    c.situacao !== "Encerrada" &&
+    !noAlbum;
+  const nomeAutor = autor ? primeiroNome(autor.nomeExibicao) : "A pessoa";
+  const daPose =
+    autorId === c.anfitriaoId
+      ? "a própria pose"
+      : `a pose de ${primeiroNome(c.anfitriaoNome)}`;
+  const ate = prazoEm ? ` até ${formatarPrazoCurto(prazoEm)}` : "";
 
   return (
     <section
@@ -79,8 +124,11 @@ export function PoseAtividade({
         </span>
       </div>
       <p className="mt-1 text-sm text-muted">
-        {autor ? primeiroNome(autor.nomeExibicao) : "A pessoa"} imitou a pose de{" "}
-        {primeiroNome(c.anfitriaoNome)}.
+        {pose
+          ? `${nomeAutor} imitou ${daPose}.`
+          : situacao === "PoseFaltou"
+            ? `${nomeAutor} não mandou a pose desse treino a tempo.`
+            : `${souAutor ? "Esse treino" : `O treino de ${nomeAutor}`} precisa da pose${ate}.`}
       </p>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -90,17 +138,69 @@ export function PoseAtividade({
             url={`${c.referenciaUrl}/miniatura`}
           />
         )}
-        <FotoRotulada
-          rotulo="Imitação"
-          url={urlEvidencia(pose.atividadeId, pose.evidenciaId)}
-        />
+        {pose && (
+          <FotoRotulada
+            rotulo={noAlbum ? "⭐ Imitação" : "Imitação"}
+            url={urlEvidencia(pose.atividadeId, pose.evidenciaId)}
+            destaque={noAlbum}
+          />
+        )}
       </div>
 
-      <p className="mt-2 text-xs text-muted tabular-nums">
-        ✅ {pose.vale} · ❌ {pose.naoVale}
-        {pose.situacao === "Pendente" &&
-          ` · ${pose.necessarios === 1 ? "1 “Não vale” recusa" : `${pose.necessarios} “Não vale” recusam`}`}
-      </p>
+      {pose && (
+        <p className="mt-2 text-xs text-muted tabular-nums">
+          ✅ {pose.vale} · ❌ {pose.naoVale}
+          {pose.situacao === "Pendente" &&
+            ` · ${pose.necessarios === 1 ? "1 “Não vale” recusa" : `${pose.necessarios} “Não vale” recusam`}`}
+        </p>
+      )}
+
+      {podeTirar && (
+        <div className="mt-3 border-t border-border pt-3">
+          {situacao === "Refazer" && (
+            <p className="mb-2 text-xs text-muted">
+              Dá pra refazer uma vez. Se recusarem de novo, o IMITA EU! não dá.
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn-primary h-11 w-full"
+            onClick={() => setTirando(true)}
+          >
+            {situacao === "Refazer" ? "Refazer a pose" : "Tirar a foto da pose"}
+            {ate}
+          </button>
+        </div>
+      )}
+      {tirando && (
+        <HoraDaPose
+          grupoId={grupoId}
+          atividadeId={atividadeId}
+          convocacao={c}
+          refazer={situacao === "Refazer"}
+          prazoEm={prazoEm}
+          onFechar={() => setTirando(false)}
+        />
+      )}
+
+      {noAlbum && souAutor && (
+        <p className="mt-2 text-xs font-semibold">⭐ Essa vai pro álbum</p>
+      )}
+      {podeEscolher && (
+        <button
+          type="button"
+          className="btn-secondary mt-3 h-11 w-full"
+          disabled={escolher.isPending}
+          onClick={() => escolher.mutate(pose.evidenciaId)}
+        >
+          ⭐ Essa vai pro álbum
+        </button>
+      )}
+      {escolher.isError && (
+        <p role="alert" className="form-error mt-2">
+          {getErrorMessage(escolher.error)}
+        </p>
+      )}
 
       {podeVotar && (
         <div className="mt-3 border-t border-border pt-3">
@@ -144,7 +244,7 @@ export function PoseAtividade({
         </div>
       )}
 
-      {pose.meuVoto !== null && (
+      {pose && pose.meuVoto !== null && (
         <p className="mt-2 text-xs font-semibold">
           Seu voto: {pose.meuVoto ? "✅ Vale" : "❌ Não vale"}
         </p>

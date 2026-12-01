@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { Dialog } from "@/components/Dialog";
 import { TipoAtividadeIcone, tipoAtividadeLabels } from "@/features/atividades";
+import { useSessao } from "@/features/autenticacao";
 import { getErrorMessage } from "@/services/api";
 import { AlbumPoses } from "./AlbumPoses";
 import { primeiroNome } from "./textosCartas";
@@ -32,17 +33,22 @@ export function getResumoConvocacao(c: Convocacao): string {
   return "Encerrada";
 }
 
-/** A frase da carta: "Essa semana todo mundo vai de Ciclismo!" ou "Imita a pose da Ana depois de um treino!". */
-export const fraseConvocacao = (c: Convocacao) =>
+/**
+ * A frase da carta: "Essa semana todo mundo vai de Ciclismo!" ou "Imita a pose da Ana em todo treino!". Quem
+ * convocou o IMITA EU! refaz a própria pose.
+ */
+export const fraseConvocacao = (c: Convocacao, usuarioId?: string) =>
   c.tipoAtividade
     ? `Essa semana todo mundo vai de ${tipoAtividadeLabels[c.tipoAtividade]}!`
-    : `Imita a pose de ${primeiroNome(c.anfitriaoNome)} depois de um treino!`;
+    : c.anfitriaoId === usuarioId
+      ? "Faz a sua pose de novo em todo treino!"
+      : `Imita a pose de ${primeiroNome(c.anfitriaoNome)} em todo treino!`;
 
-/** O que a carta pede, em poucas palavras: "um treino de Ciclismo" ou "a foto da pose". */
+/** O que a carta pede, em poucas palavras: "um treino de Ciclismo". */
 const objetivoConvocacao = (c: Convocacao) =>
   c.tipoAtividade
     ? `um treino de ${tipoAtividadeLabels[c.tipoAtividade]}`
-    : "a foto da pose depois de um treino";
+    : "a pose em todo treino";
 
 /**
  * O símbolo da Convocação: o tipo de treino do TODO MUNDO, ou a pose do IMITA EU!, que abre grande ao tocar.
@@ -144,6 +150,7 @@ function Painel({
   grupoId: string;
   convocacao: Convocacao;
 }) {
+  const usuarioId = useSessao().data?.id;
   return (
     <section
       aria-labelledby="convocacao-titulo"
@@ -164,7 +171,7 @@ function Painel({
           >
             {c.nome}
           </h2>
-          <p className="text-sm">{fraseConvocacao(c)}</p>
+          <p className="text-sm">{fraseConvocacao(c, usuarioId)}</p>
           <p className="text-xs text-muted">
             Lançado por {primeiroNome(c.anfitriaoNome)} · {c.concluidas} de{" "}
             {c.participantes.length} concluíram
@@ -261,7 +268,7 @@ export function MinhaParte({
           <p className="text-xs">
             {anfitriao ? "Você convocou: vale pra você também. " : ""}
             {pose
-              ? "Termine um treino e tire a foto da pose em até 30 min."
+              ? "Todo treino precisa da pose, até 30 min depois do registro. Aprovadas, +30 EN no fim."
               : `Faça ${objetivo}.`}{" "}
             Recompensa: <strong>+30 EN</strong>
           </p>

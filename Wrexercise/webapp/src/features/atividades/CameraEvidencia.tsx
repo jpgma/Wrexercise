@@ -24,8 +24,11 @@ type CameraEvidenciaProps = {
   somenteFoto?: boolean;
   /** Abre na câmera frontal: a pose é uma selfie. */
   frontalInicial?: boolean;
-  /** Algo por cima da imagem da câmera, como a pose a imitar. Não entra na foto. */
-  sobreposicao?: ReactNode;
+  /**
+   * Algo por cima da imagem da câmera, como a pose a imitar. Não entra na foto. A função recebe se a câmera é a
+   * frontal, cuja imagem aparece espelhada.
+   */
+  sobreposicao?: ReactNode | ((frontal: boolean) => ReactNode);
 };
 
 /**
@@ -350,7 +353,9 @@ function Camera({
         onLoadedData={() => setPronta(true)}
         className={`h-full w-full object-contain ${frontal ? "-scale-x-100" : ""}`}
       />
-      {sobreposicao}
+      {typeof sobreposicao === "function"
+        ? sobreposicao(frontal)
+        : sobreposicao}
 
       {erro && (
         <div

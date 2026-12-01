@@ -91,12 +91,16 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
             HttpStatusCode.BadRequest,
             "POSE_SEM_CAMERA");
 
-        // Treino que acabou há 2 horas: fora dos 30 minutos.
+        // Treino que acabou há 2 horas e foi registrado há 1 hora: fora dos 30 minutos.
         var antigo = await CriarTreinoAsync(bia, grupoId, DateTimeOffset.UtcNow.AddHours(-3));
+        await RegistradoHaAsync(antigo, TimeSpan.FromHours(1));
         await ApiTestHost.AssertProblemAsync(
             await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, antigo)),
             HttpStatusCode.Conflict,
             "POSE_FORA_DO_PRAZO");
+
+        // O treino que acabou há 2 horas, mas foi registrado agora ("Já treinei"), ainda aceita a pose.
+        var registradoAgora = await CriarTreinoAsync(bia, grupoId, DateTimeOffset.UtcNow.AddHours(-3));
 
         // A foto de outra pessoa não serve.
         await ApiTestHost.AssertProblemAsync(
@@ -109,19 +113,54 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
         var resposta = await PostPoseAsync(bia, grupoId, convocacao.Id, foto);
         Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
         var depois = (await resposta.Content.ReadFromJsonAsync(AppJsonContext.Default.ConvocacaoResponse, Token))!;
-        Assert.Equal(SituacaoConvocacao.AguardandoVerificacao, depois.MinhaSituacao);
+        Assert.Equal(SituacaoConvocacao.Participando, depois.MinhaSituacao);
         var pose = Assert.Single(depois.Poses!);
         Assert.Equal(AvaliacaoPose.Pendente, pose.Situacao);
         Assert.Equal(treino, pose.AtividadeId);
 
+        // Uma pose por treino: a segunda só depois de uma recusa.
         await ApiTestHost.AssertProblemAsync(
             await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, treino)),
             HttpStatusCode.Conflict,
             "POSE_JA_ENVIADA");
+
+        var tardia = await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, registradoAgora));
+        Assert.True(tardia.StatusCode == HttpStatusCode.Created, await tardia.Content.ReadAsStringAsync(Token));
     }
 
     [Fact]
-    public async Task PoseVale_DepoisDeAvaliarOTreino_Conclui()
+    public async Task TreinoSemPose_FazFalharDepoisDoPrazo()
+    {
+        var (ana, bia, grupoId) = await CriarGrupoAsync();
+        var convocacao = await ConvocarAsync(ana, grupoId, (await JogoTestes.ComprarAsync(ana, CodigoCarta.ImitaEu)).Id);
+        await ResponderAsync(bia, grupoId, convocacao.Id, SituacaoConvocacao.DecisaoAceita);
+        // O aceite fica antes do registro, que o teste põe no passado: treino de antes do aceite não conta.
+        await _host.ExecuteAsync($"""
+            UPDATE participantes_convocacao SET decidida_em = now() - interval '2 hours'
+            WHERE convocacao_id = '{convocacao.Id}' AND usuario_id = '{bia.Id}'
+            """);
+
+        // Bia registra um treino sem a pose: ele espera a pose por 30 minutos.
+        var treino = await CriarTreinoAsync(bia, grupoId, DateTimeOffset.UtcNow.AddHours(-3));
+        var aberto = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Participando, aberto.MinhaSituacao);
+        var semPose = Assert.Single(aberto.Treinos!, t => t.AtividadeId == treino);
+        Assert.Equal(AvaliacaoPose.SemPose, semPose.Situacao);
+        Assert.NotNull(semPose.PrazoEm);
+
+        // Passados os 30 minutos (e a folga), a pose faltou: o IMITA EU! falha.
+        await RegistradoHaAsync(treino, TimeSpan.FromHours(1));
+        var falhou = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Falhou, falhou.MinhaSituacao);
+        Assert.Equal(AvaliacaoPose.PoseFaltou, Assert.Single(falhou.Treinos!, t => t.AtividadeId == treino).Situacao);
+        await ApiTestHost.AssertProblemAsync(
+            await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, treino)),
+            HttpStatusCode.Conflict,
+            "POSE_FORA_DO_PRAZO");
+    }
+
+    [Fact]
+    public async Task PoseVale_DepoisDeAvaliarOTreino_ConcluiNoPrazo()
     {
         var (ana, bia, grupoId) = await CriarGrupoAsync();
         var convocacao = await ConvocarAsync(ana, grupoId, (await JogoTestes.ComprarAsync(ana, CodigoCarta.ImitaEu)).Id);
@@ -134,29 +173,30 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
             HttpStatusCode.Conflict,
             "AVALIE_O_TREINO_PRIMEIRO");
 
-        // Ana é a única revisora: o 💪 verifica o treino, mas a pose ainda segura.
         await ApiTestHost.AvaliarFilaAsync(ana, grupoId);
-        Assert.Equal(
-            SituacaoConvocacao.AguardandoVerificacao,
-            (await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).MinhaSituacao);
-
         var votada = await PutVotoPoseAsync(ana, treino, true);
         Assert.True(votada.IsSuccessStatusCode, await votada.Content.ReadAsStringAsync(Token));
-        var bia2 = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
-        Assert.Equal(SituacaoConvocacao.Concluida, bia2.MinhaSituacao);
-        Assert.Equal(30, bia2.MinhaRecompensa);
-        Assert.Equal(AvaliacaoPose.Aprovada, Assert.Single(bia2.Poses!).Situacao);
-        Assert.Equal(treino, Assert.Single(bia2.Album!).AtividadeId);
         Assert.True((await GetConvocacaoAsync(ana, grupoId, convocacao.Id)).Poses![0].MeuVoto);
-
         await ApiTestHost.AssertProblemAsync(
             await PutVotoPoseAsync(ana, treino, false),
             HttpStatusCode.Conflict,
             "POSE_ENCERRADA");
+
+        // Pose aprovada num treino verificado: ainda participa, porque todo treino da semana precisa da pose.
+        var bia1 = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Participando, bia1.MinhaSituacao);
+        Assert.Equal(AvaliacaoPose.Aprovada, Assert.Single(bia1.Treinos!).Situacao);
+
+        // No fim do prazo, cumpre.
+        await MoverNoTempoAsync(convocacao.Id, dias: 8);
+        var bia2 = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Concluida, bia2.MinhaSituacao);
+        Assert.Equal(30, bia2.MinhaRecompensa);
+        Assert.Equal(treino, Assert.Single(bia2.Album!).AtividadeId);
     }
 
     [Fact]
-    public async Task PoseNaoVale_DaPraTentarDeNovo()
+    public async Task PoseNaoVale_RefazUmaVez()
     {
         var (ana, bia, grupoId) = await CriarGrupoAsync();
         var convocacao = await ConvocarAsync(ana, grupoId, (await JogoTestes.ComprarAsync(ana, CodigoCarta.ImitaEu)).Id);
@@ -164,14 +204,74 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
         await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, treino));
         await ApiTestHost.AvaliarFilaAsync(ana, grupoId);
 
-        // Com 1 revisor, 1 "Não vale" recusa.
+        // Com 1 revisor, 1 "Não vale" recusa: dá para refazer no mesmo treino, em até 24 horas.
         var votada = await PutVotoPoseAsync(ana, treino, false);
         Assert.True(votada.IsSuccessStatusCode, await votada.Content.ReadAsStringAsync(Token));
+        var bia1 = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Participando, bia1.MinhaSituacao);
+        Assert.Equal(AvaliacaoPose.Refazer, Assert.Single(bia1.Treinos!).Situacao);
+        Assert.Equal(1, await _host.CountAsync(
+            $"SELECT count(*) FROM notificacoes WHERE tipo = 'PoseRecusada' AND atividade_id = '{treino}' AND situacao IS NULL"));
 
+        var refeita = await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, treino));
+        Assert.True(refeita.StatusCode == HttpStatusCode.Created, await refeita.Content.ReadAsStringAsync(Token));
+        Assert.Equal(AvaliacaoPose.Pendente, Assert.Single((await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).Treinos!).Situacao);
+
+        // A segunda recusa faz o IMITA EU! falhar.
+        var segunda = await PutVotoPoseAsync(ana, treino, false);
+        Assert.True(segunda.IsSuccessStatusCode, await segunda.Content.ReadAsStringAsync(Token));
         var bia2 = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
-        Assert.Equal(SituacaoConvocacao.Participando, bia2.MinhaSituacao);
-        Assert.Equal(AvaliacaoPose.Recusada, Assert.Single(bia2.Poses!).Situacao);
+        Assert.Equal(SituacaoConvocacao.Falhou, bia2.MinhaSituacao);
+        Assert.Equal(AvaliacaoPose.Recusada, Assert.Single(bia2.Treinos!).Situacao);
         Assert.Empty(bia2.Album!);
+        Assert.Equal(1, await _host.CountAsync(
+            $"SELECT count(*) FROM notificacoes WHERE tipo = 'PoseRecusada' AND atividade_id = '{treino}' AND situacao = 'Falhou'"));
+        await ApiTestHost.AssertProblemAsync(
+            await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, treino)),
+            HttpStatusCode.Conflict,
+            "POSE_JA_ENVIADA");
+    }
+
+    [Fact]
+    public async Task Album_CadaUmEscolheASuaFoto()
+    {
+        var (ana, bia, grupoId) = await CriarGrupoAsync();
+        var convocacao = await ConvocarAsync(ana, grupoId, (await JogoTestes.ComprarAsync(ana, CodigoCarta.ImitaEu)).Id);
+        var primeiro = await CriarTreinoAsync(bia, grupoId, DateTimeOffset.UtcNow.AddHours(-3));
+        var fotoPrimeiro = await AnexarFotoAsync(bia, primeiro);
+        await PostPoseAsync(bia, grupoId, convocacao.Id, fotoPrimeiro);
+        await AvaliarAsync(ana, primeiro);
+        var segundo = await CriarTreinoAsync(bia, grupoId, DateTimeOffset.UtcNow.AddHours(-1));
+        var fotoSegundo = await AnexarFotoAsync(bia, segundo);
+        await PostPoseAsync(bia, grupoId, convocacao.Id, fotoSegundo);
+
+        // A pose ainda em avaliação não vai para o álbum; sem escolha, vai a aprovada mais recente.
+        await ApiTestHost.AssertProblemAsync(
+            await PutAlbumAsync(bia, grupoId, convocacao.Id, fotoSegundo),
+            HttpStatusCode.BadRequest,
+            "DADOS_INVALIDOS");
+        Assert.Equal(fotoPrimeiro, (await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).MinhaFotoAlbum);
+        await AvaliarAsync(ana, segundo);
+        Assert.Equal(fotoSegundo, (await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).MinhaFotoAlbum);
+
+        // ⭐ Bia escolhe a primeira; a foto de outra pessoa não serve.
+        var escolhida = await PutAlbumAsync(bia, grupoId, convocacao.Id, fotoPrimeiro);
+        Assert.True(escolhida.IsSuccessStatusCode, await escolhida.Content.ReadAsStringAsync(Token));
+        Assert.Equal(fotoPrimeiro, (await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).MinhaFotoAlbum);
+        await ApiTestHost.AssertProblemAsync(
+            await PutAlbumAsync(ana, grupoId, convocacao.Id, fotoPrimeiro),
+            HttpStatusCode.BadRequest,
+            "DADOS_INVALIDOS");
+
+        // Encerrado, o álbum fecha com a escolha.
+        await MoverNoTempoAsync(convocacao.Id, dias: 8);
+        var encerrada = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Concluida, encerrada.MinhaSituacao);
+        Assert.Equal(fotoPrimeiro, Assert.Single(encerrada.Album!, f => f.UsuarioId == bia.Id).EvidenciaId);
+        await ApiTestHost.AssertProblemAsync(
+            await PutAlbumAsync(bia, grupoId, convocacao.Id, fotoSegundo),
+            HttpStatusCode.Conflict,
+            "ALBUM_FECHADO");
     }
 
     [Fact]
@@ -193,7 +293,6 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
         await AvaliarAsync(carol, treinoBia);
         await AvaliarAsync(carol, treinoAna);
 
-        Assert.Equal(2, (await GetConvocacaoAsync(ana, grupoId, convocacao.Id)).Concluidas);
         await ApiTestHost.AssertProblemAsync(
             await PutMelhorPoseAsync(carol, grupoId, convocacao.Id, fotoBia),
             HttpStatusCode.Conflict,
@@ -203,6 +302,7 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
         await MoverNoTempoAsync(convocacao.Id, dias: 8);
         var aberta = await GetConvocacaoAsync(carol, grupoId, convocacao.Id);
         Assert.Equal(SituacaoConvocacao.Encerrada, aberta.Situacao);
+        Assert.Equal(2, aberta.Concluidas);
         Assert.True(aberta.Votacao!.Aberta);
         Assert.All(aberta.Album!, f => Assert.Null(f.Votos));
 
@@ -322,6 +422,31 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
             new VotarPoseRequest(vale),
             AppJsonContext.Default.VotarPoseRequest,
             Token);
+
+    private static Task<HttpResponseMessage> PutAlbumAsync(
+        TestUsuario usuario, Guid grupoId, Guid convocacaoId, Guid evidenciaId) =>
+        usuario.Client.PutAsJsonAsync(
+            $"/api/grupos/{grupoId}/convocacoes/{convocacaoId}/album",
+            new EscolherFotoAlbumRequest(evidenciaId),
+            AppJsonContext.Default.EscolherFotoAlbumRequest,
+            Token);
+
+    private static async Task ResponderAsync(TestUsuario usuario, Guid grupoId, Guid convocacaoId, string decisao)
+    {
+        var response = await usuario.Client.PutAsJsonAsync(
+            $"/api/grupos/{grupoId}/convocacoes/{convocacaoId}/participacao",
+            new ResponderConvocacaoRequest(decisao),
+            AppJsonContext.Default.ResponderConvocacaoRequest,
+            Token);
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync(Token));
+    }
+
+    /// <summary>Põe o registro do treino no passado: o prazo da pose conta do fim ou do registro.</summary>
+    private Task RegistradoHaAsync(Guid atividadeId, TimeSpan quanto) =>
+        _host.ExecuteAsync($"""
+            UPDATE atividades SET submitted_at = now() - interval '{(int)quanto.TotalMinutes} minutes'
+            WHERE id = '{atividadeId}'
+            """);
 
     private static Task<HttpResponseMessage> PutMelhorPoseAsync(
         TestUsuario usuario, Guid grupoId, Guid convocacaoId, Guid evidenciaId) =>

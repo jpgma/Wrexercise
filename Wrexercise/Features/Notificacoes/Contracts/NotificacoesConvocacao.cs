@@ -8,6 +8,12 @@ internal static class TipoNotificacaoConvocacao
 
     /// <summary>A situação do aviso do IMITA EU!, que não tem tipo de treino (decisão 0094).</summary>
     public const string SituacaoPose = "ImitaEu";
+
+    /// <summary>O grupo recusou a foto da pose (decisão 0094).</summary>
+    public const string PoseRecusada = "PoseRecusada";
+
+    /// <summary>A situação do aviso da segunda recusa: não dá mais para refazer.</summary>
+    public const string SituacaoFalhou = "Falhou";
 }
 
 /// <summary>
@@ -32,6 +38,28 @@ internal static class NotificacoesConvocacao
             WHERE c.id = $1 AND p.usuario_id <> c.anfitriao_id
             """, connection, transaction);
         command.Parameters.AddWithValue(convocacaoId);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Avisa quem mandou a foto da pose que o grupo a recusou (decisão 0094): a primeira recusa deixa refazer em
+    /// até 24 horas; a segunda faz o IMITA EU! falhar. Leva ao treino.
+    /// </summary>
+    public static async Task NotificarPoseRecusadaAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        Guid atividadeId,
+        CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand($"""
+            INSERT INTO notificacoes (usuario_id, grupo_id, atividade_id, tipo, situacao)
+            SELECT a.usuario_id, a.grupo_id, a.id, '{TipoNotificacaoConvocacao.PoseRecusada}',
+                CASE WHEN (SELECT count(*) FROM fotos_pose f WHERE f.atividade_id = a.id) > 1
+                    THEN '{TipoNotificacaoConvocacao.SituacaoFalhou}' END
+            FROM atividades a
+            WHERE a.id = $1
+            """, connection, transaction);
+        command.Parameters.AddWithValue(atividadeId);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

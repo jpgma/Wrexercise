@@ -80,10 +80,12 @@ import {
 } from "@/features/percurso";
 import {
   AvisoCartaNoTreino,
+  type FotoPoseRegistro,
   HoraDaPose,
-  isNoPrazoDaPose,
+  PoseNoRegistro,
   useAvancoEnfeite,
   useCartasQueFalham,
+  useEnviarPose,
 } from "@/features/jogo";
 import { useResumoGrupo } from "@/features/progresso";
 import { ApiError, getErrorMessage } from "@/services/api";
@@ -205,8 +207,11 @@ type Registrada = EnvioEvidencias & {
   mostrarLocalizacao: boolean;
   /** O avanço rumo a uma conquista (e ao Enfeite dela, no modo Jogo), se houver. */
   avanco: string | null;
-  /** O treino acabou há menos de 30 min: ainda dá para tirar a foto da pose do IMITA EU! (decisão 0094). */
-  poseNoPrazo: boolean;
+  /**
+   * A foto da pose do IMITA EU! já foi com o treino (decisão 0094). Sem ela, a "Hora da pose!" aparece agora:
+   * o treino aceita a pose até 30 min depois do registro.
+   */
+  poseEnviada: boolean;
 };
 
 function TreinoRegistrado({
@@ -221,7 +226,7 @@ function TreinoRegistrado({
   const [reenviando, setReenviando] = useState<string | null>(null);
   const faltaram = registrada.anexadas - envio.enviadas;
   const reenviou = envio.enviadas > registrada.enviadas;
-  const [horaDaPose, setHoraDaPose] = useState(registrada.poseNoPrazo);
+  const [horaDaPose, setHoraDaPose] = useState(!registrada.poseEnviada);
 
   const reenviar = async () => {
     const resultado = await enviarEvidencias(
@@ -432,6 +437,9 @@ export function RegistrarAtividadePage() {
   const camera = useGaleria("camera-registro");
   const seletor = useRef<HTMLInputElement>(null);
   const [anexos, setAnexos] = useState<Anexo[]>([]);
+  // A foto da pose do IMITA EU! vai junto com o treino (decisão 0094).
+  const [pose, setPose] = useState<FotoPoseRegistro | null>(null);
+  const enviarPose = useEnviarPose(grupoId);
   const [preparando, setPreparando] = useState(false);
   const envio = useRef<{ assinatura: string; chave: string } | null>(null);
   // O servidor aceita atividades das últimas 48 horas (ADR 0052).
@@ -468,7 +476,8 @@ export function RegistrarAtividadePage() {
   });
   const valores = useWatch({ control });
   // A imagem do app ocupa uma das vagas de comprovante.
-  const vagas = maximoDeEvidencias - (importadoPendente ? 1 : 0);
+  const vagas =
+    maximoDeEvidencias - (importadoPendente ? 1 : 0) - (pose ? 1 : 0);
 
   const duracaoMinutos = useWatch({ control, name: "duracaoMinutos" });
   const tipoAtual = useWatch({ control, name: "tipo" });
@@ -599,7 +608,7 @@ export function RegistrarAtividadePage() {
       startedAt: new Date(data.startedAt).toISOString(),
       descricao: data.descricao,
       tipoComprovacao:
-        anexos.length > 0 || importadoPendente
+        anexos.length > 0 || pose || importadoPendente
           ? "Fotografia"
           : "RegistroManual",
       ...(importadoPendente ? { rascunhoId: importadoPendente.id } : {}),
@@ -623,6 +632,18 @@ export function RegistrarAtividadePage() {
       chave: envio.current.chave,
     });
 
+    // A pose vai antes das outras fotos: o treino tem 30 min para recebê-la.
+    let poseEnviada = false;
+    if (pose) {
+      try {
+        setEnviando("Enviando a pose…");
+        await enviarPose.marcar(await enviarPose.anexar(atividade.id, pose));
+        poseEnviada = true;
+      } catch {
+        // A "Hora da pose!" abre depois do registro, para tentar de novo.
+      }
+    }
+
     // A atividade já existe: uma imagem que falhe não pode fazer a pessoa registrar de novo.
     const envioEvidencias = await enviarEvidencias(
       atividade.id,
@@ -642,12 +663,7 @@ export function RegistrarAtividadePage() {
       enviadas: envioEvidencias.enviadas + doApp,
       anexadas: anexos.length + doApp,
       mostrarLocalizacao: data.mostrarLocalizacao,
-      poseNoPrazo: isNoPrazoDaPose(
-        new Date(
-          new Date(atividade.startedAt).getTime() +
-            atividade.duracaoSegundos * 1000,
-        ),
-      ),
+      poseEnviada,
       avanco: getAvanco({
         tipo: data.tipo,
         inicio: new Date(data.startedAt),
@@ -1379,6 +1395,15 @@ export function RegistrarAtividadePage() {
                 onCancelar={() => recorte.resolver(null)}
               />
             )}
+
+            <PoseNoRegistro
+              grupoId={grupoId}
+              inicio={
+                valores.startedAt ? new Date(valores.startedAt) : undefined
+              }
+              foto={pose}
+              onFoto={setPose}
+            />
 
             <label className="mt-6 block">
               <span className="mb-2 block text-sm font-semibold">

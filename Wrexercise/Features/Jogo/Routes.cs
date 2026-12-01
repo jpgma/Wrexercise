@@ -50,6 +50,7 @@ internal static class JogoRoutes
             ObterReferenciaPose.MiniaturaAsync);
         grupos.MapPost("/{grupoId:guid}/convocacoes/{convocacaoId:guid}/pose", RegistrarFotoPose.HandleAsync);
         grupos.MapPut("/{grupoId:guid}/convocacoes/{convocacaoId:guid}/melhor-pose", VotarMelhorPose.HandleAsync);
+        grupos.MapPut("/{grupoId:guid}/convocacoes/{convocacaoId:guid}/album", EscolherFotoAlbum.HandleAsync);
 
         grupos.MapDelete("/{grupoId:guid}/membros/{usuarioId:guid}/avatar", RedefinirAvatarMembro.HandleAsync);
 

@@ -7,21 +7,28 @@ namespace Wrexercise.Features.Jogo;
 /// </summary>
 /// <param name="VerificadaEm">O <c>verified_at</c>, quando a atividade foi verificada.</param>
 /// <param name="ResolvidaEm">Quando uma revisão a rejeitou, se houver.</param>
+/// <param name="SubmittedAt">No IMITA EU!, quando o treino foi registrado (ou terminado, ao vivo).</param>
+/// <param name="FimEm">No IMITA EU!, o fim do treino: o início mais a duração.</param>
 internal sealed record AtividadeConvocacao(
     Guid UsuarioId,
     string Situacao,
     DateTimeOffset? VerificadaEm,
-    DateTimeOffset? ResolvidaEm = null);
+    DateTimeOffset? ResolvidaEm = null,
+    Guid AtividadeId = default,
+    DateTimeOffset? SubmittedAt = null,
+    DateTimeOffset? FimEm = null);
 
 /// <summary>Uma pessoa convidada, com a decisão gravada.</summary>
 /// <param name="Decisao"><c>Aceita</c>, <c>Recusada</c>, <c>Desistiu</c> ou <c>null</c> (sem resposta).</param>
 /// <param name="RemovidaEm">Quando a pessoa saiu ou foi removida do grupo, se saiu.</param>
+/// <param name="EvidenciaAlbumId">No IMITA EU!, a foto que a pessoa escolheu para o álbum.</param>
 internal sealed record ParticipanteConvocacao(
     Guid UsuarioId,
     string NomeExibicao,
     string? Decisao,
     DateTimeOffset? DecididaEm,
-    DateTimeOffset? RemovidaEm = null);
+    DateTimeOffset? RemovidaEm = null,
+    Guid? EvidenciaAlbumId = null);
 
 /// <summary>Os fatos gravados de uma Convocação. Tudo o mais é calculado em <see cref="SituacaoConvocacao"/>.</summary>
 /// <param name="CartaId">A carta Global gasta para criar a Convocação.</param>
@@ -41,7 +48,7 @@ internal sealed record ConvocacaoFatos(
     IReadOnlyList<FotoPose>? Poses = null,
     IReadOnlyList<VotoMelhorPose>? VotosMelhorPose = null)
 {
-    /// <summary>O IMITA EU! (decisão 0094): o objetivo é a pose, e os treinos vêm das fotos da pose.</summary>
+    /// <summary>O IMITA EU! (decisão 0094): todo treino de quem participa precisa da foto da pose.</summary>
     public bool IsPose => Poses is not null;
 }
 
@@ -58,13 +65,15 @@ internal sealed record ResultadoParticipante(ParticipanteConvocacao Participante
 /// <param name="Poses">No IMITA EU!, cada foto da pose com o resultado da avaliação.</param>
 /// <param name="Album">No IMITA EU!, a foto que cumpriu o objetivo de cada pessoa.</param>
 /// <param name="Votacao">No IMITA EU! encerrado com 2 fotos ou mais, a votação da melhor pose.</param>
+/// <param name="Treinos">No IMITA EU!, a pose de cada treino de quem participa.</param>
 internal sealed record ConvocacaoCarregada(
     ConvocacaoFatos Fatos,
     string Situacao,
     IReadOnlyList<ResultadoParticipante> Resultados,
     IReadOnlyList<PoseAvaliada>? Poses = null,
     IReadOnlyList<PoseAvaliada>? Album = null,
-    VotacaoMelhorPose? Votacao = null)
+    VotacaoMelhorPose? Votacao = null,
+    IReadOnlyList<TreinoPose>? Treinos = null)
 {
     public Guid Id => Fatos.Id;
 
@@ -172,46 +181,100 @@ internal static class SituacaoConvocacao
 
     public static ConvocacaoCarregada Avaliar(ConvocacaoFatos fatos, DateTimeOffset agora)
     {
-        // No IMITA EU!, o treino só conta com a pose aprovada (decisão 0094): as fotos viram as atividades.
-        List<PoseAvaliada>? poses = null;
         if (fatos.Poses is { } fotos)
         {
-            poses = fotos.Select(f => new PoseAvaliada(f, AvaliacaoPose.Avaliar(f, agora))).ToList();
-            fatos = fatos with
-            {
-                Atividades = poses.Select(p => AvaliacaoPose.ToAtividadeConvocacao(p.Foto, p.Resultado)).ToList(),
-            };
+            return AvaliarPose(fatos, fotos, agora);
         }
 
         var resultados = fatos.Participantes.Select(p => Avaliar(fatos, p, agora)).ToList();
-        var situacao = agora < fatos.ExpiraEm
+        return new ConvocacaoCarregada(fatos, GetSituacao(fatos, resultados, agora), resultados);
+    }
+
+    private static string GetSituacao(
+        ConvocacaoFatos fatos, IReadOnlyList<ResultadoParticipante> resultados, DateTimeOffset agora) =>
+        agora < fatos.ExpiraEm
             ? Ativa
             : resultados.Any(r => r.Situacao == AguardandoVerificacao) ? AguardandoVerificacao : Encerrada;
-        if (poses is null)
+
+    /// <summary>
+    /// O IMITA EU! (decisão 0094): cada treino de quem participa precisa da foto da pose, aprovada pelo grupo.
+    /// Faltou a pose, ou a pose foi recusada duas vezes (ou não foi refeita em 24 horas): falha na hora. No
+    /// prazo, cumpre quem tem pelo menos um treino, todos com a pose aprovada e o treino verificado.
+    /// </summary>
+    private static ConvocacaoCarregada AvaliarPose(
+        ConvocacaoFatos fatos, IReadOnlyList<FotoPose> fotos, DateTimeOffset agora)
+    {
+        var poses = fotos.Select(f => new PoseAvaliada(f, AvaliacaoPose.Avaliar(f, agora))).ToList();
+        var treinos = new List<TreinoPose>();
+        var resultados = new List<ResultadoParticipante>();
+        foreach (var participante in fatos.Participantes)
         {
-            return new ConvocacaoCarregada(fatos, situacao, resultados);
+            var dele = AvaliacaoPose.AvaliarTreinos(fatos, participante, poses, agora);
+            treinos.AddRange(dele);
+            var (situacao, em) = AvaliarPose(fatos, participante, dele, agora);
+            resultados.Add(ComSaida(participante, situacao, em));
         }
 
-        var album = MelhorPose.GetAlbum(fatos, poses, resultados);
-        var votacao = situacao == Encerrada
-            ? MelhorPose.GetVotacao(fatos, album, resultados, agora)
-            : null;
-        return new ConvocacaoCarregada(fatos, situacao, resultados, poses, album, votacao);
+        var geral = GetSituacao(fatos, resultados, agora);
+        var album = MelhorPose.GetAlbum(treinos, resultados);
+        var votacao = geral == Encerrada ? MelhorPose.GetVotacao(fatos, album, resultados, agora) : null;
+        return new ConvocacaoCarregada(fatos, geral, resultados, poses, album, votacao, treinos);
     }
+
+    private static (string Situacao, DateTimeOffset? Em) AvaliarPose(
+        ConvocacaoFatos fatos,
+        ParticipanteConvocacao participante,
+        IReadOnlyList<TreinoPose> treinos,
+        DateTimeOffset agora)
+    {
+        switch (participante.Decisao)
+        {
+            case DecisaoRecusada:
+                return (Recusada, participante.DecididaEm);
+            case DecisaoDesistiu:
+                return (Desistiu, participante.DecididaEm);
+            case null:
+                return agora < fatos.ExpiraEm ? (Pendente, null) : (Expirada, fatos.ExpiraEm);
+        }
+
+        var falhas = treinos.Select(t => t.FalhouEm).OfType<DateTimeOffset>().ToList();
+        if (falhas.Count > 0)
+        {
+            return (Falhou, falhas.Min());
+        }
+
+        if (agora < fatos.ExpiraEm)
+        {
+            return (Participando, null);
+        }
+
+        if (treinos.Any(t => t.CumpridoEm is null))
+        {
+            return (AguardandoVerificacao, null);
+        }
+
+        if (treinos.Count == 0)
+        {
+            return (Falhou, fatos.ExpiraEm);
+        }
+
+        var cumprido = treinos.Max(t => t.CumpridoEm!.Value);
+        return (Concluida, cumprido > fatos.ExpiraEm ? cumprido : fatos.ExpiraEm);
+    }
+
+    /// <summary>Quem saiu do grupo antes de ter um resultado final fica de fora, sem FADIGA e sem recompensa.</summary>
+    private static ResultadoParticipante ComSaida(
+        ParticipanteConvocacao participante, string situacao, DateTimeOffset? em) =>
+        participante.RemovidaEm is { } removida && (em is null || em > removida)
+            ? new ResultadoParticipante(participante, ForaDoGrupo, removida)
+            : new ResultadoParticipante(participante, situacao, em);
 
     public static ResultadoParticipante Avaliar(ConvocacaoFatos fatos, ParticipanteConvocacao participante, DateTimeOffset agora)
     {
         var atividades = fatos.Atividades.Where(a => a.UsuarioId == participante.UsuarioId).ToList();
         var pendente = atividades.Any(IsPendente);
         var (situacao, em) = AvaliarSemSaida(fatos, participante, atividades, pendente, agora);
-
-        // Quem saiu do grupo antes de ter um resultado final fica de fora, sem FADIGA e sem recompensa.
-        if (participante.RemovidaEm is { } removida && (em is null || em > removida))
-        {
-            return new ResultadoParticipante(participante, ForaDoGrupo, removida);
-        }
-
-        return new ResultadoParticipante(participante, situacao, em);
+        return ComSaida(participante, situacao, em);
     }
 
     private static (string Situacao, DateTimeOffset? Em) AvaliarSemSaida(

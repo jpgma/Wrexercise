@@ -78,9 +78,11 @@ internal static class ResponderConvocacao
 
         if (request.Decisao == SituacaoConvocacao.DecisaoDesistiu)
         {
-            // Com um treino que conta ou ainda pode contar, não dá mais para sair.
+            // Com um treino que conta ou ainda pode contar, não dá mais para sair. No IMITA EU!, todo treino pede a
+            // pose até o prazo: dá para sair a qualquer momento, com FADIGA (decisão 0094).
             var convocacao = (await Convocacoes.LoadAsync(connection, transaction, grupoId, convocacaoId, cancellationToken))!;
-            if (convocacao.Fatos.Atividades.Any(a => a.UsuarioId == usuarioId && SituacaoConvocacao.IsViva(a)))
+            if (!convocacao.Fatos.IsPose
+                && convocacao.Fatos.Atividades.Any(a => a.UsuarioId == usuarioId && SituacaoConvocacao.IsViva(a)))
             {
                 return ApiProblem.Create(
                     StatusCodes.Status409Conflict,
