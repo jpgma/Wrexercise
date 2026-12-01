@@ -452,7 +452,7 @@ Duas Provocações diferentes jogadas juntas, numa Jogada só (`decisoes/0070-fu
 
 ### 6.6. Cartas Globais e a Convocação
 
-Uma carta `Global` vale para o grupo inteiro (`decisoes/0091-cartas-globais-todo-mundo.md`). A primeira é o **TODO MUNDO** (150 EN): "Essa semana todo mundo vai de [treino]!".
+Uma carta `Global` vale para o grupo inteiro (`decisoes/0091-cartas-globais-todo-mundo.md`). Ainda não liberada: fica atrás da feature flag `TodoMundo`, desligada em produção (`decisoes/0092-feature-flags.md`). A primeira é o **TODO MUNDO** (150 EN): "Essa semana todo mundo vai de [treino]!".
 
 - **Na Loja e na Mão:** como as outras cartas, ocupa uma vaga da Mão. Não entra em Fusão nem aceita Resposta. Fora do Foco, tocar nela abre "Convocar a galera": o tipo de treino (todos, menos `Outro` e `Esporte`), quantos colegas serão convidados, as recompensas e o botão "Convocar a galera". A carta é gasta ao criar a Convocação.
 - **Convocar:** só no modo Jogo e sem FADIGA. Uma Convocação dentro do prazo por grupo. Os convidados são o anfitrião e os membros no modo Jogo naquele instante. O prazo é de 7 dias, contados da criação. Cada convidado recebe a notificação `Convocacao`.

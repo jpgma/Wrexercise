@@ -46,7 +46,7 @@ Use exatamente estas grafias:
 
 `Usuario`, `Sessao`, `Autenticacao`, `Cadastro`, `Redefinicao`, `Grupo`, `Membro`, `Papel`, `Proprietario`, `Administrador`, `Convite`, `Desafio`, `Participante`, `Meta`, `MetaPorTipo`, `Semana`, `Atividade`, `Evidencia`, `Comprovacao`, `Revisor`, `Revisao`, `Reacao`, `Comentario`, `Kudos`, `Suspeito`, `Rejeitar`, `Rejeicao`, `Progresso`, `Classificacao`, `Sequencia`, `Conquista`, `Feed`, `Notificacao`, `Jogo`, `Cena`, `Avatar`, `Energia`, `Loja`, `Carta`, `Provocacao`, `Resposta`, `Jogada`, `Mao`, `Mesa`, `Enfeite`, `Vitrine`, `Missao`, `Rival`, `ConfiguracaoInicial`, `Foco`, `Aviso`, `Foto`, `Video`, `Fadiga`, `Cutucada`, `Integracao`, `AppConectado`, `Rascunho`, `Correcao`, `Fusao`, `Chegada`, `Versao`, `Novidade`, `EmAndamento`, `Torcida`, `Parceria`, `AoVivo`, `Marco`, `Percurso`, `Recorde`, `Janela`, `Devolucao`, `Revanche`, `Prazo`, `Global`, `Convocacao`.
 
-`Global` e `Convocacao` (ADR 0091): uma carta `Global` vale para o grupo inteiro; a primeira é o TODO MUNDO (150 EN). Jogada da Mão fora do Foco, ela cria a `Convocacao` do grupo: o anfitrião escolhe o tipo de treino (menos Outro e Outro esporte), e por 7 dias quem foi convidado (os membros no modo Jogo naquele instante) cumpre com um treino verificado desse tipo e ganha +30 EN. Uma Convocação ativa por grupo. Para o convidado, funciona como uma Provocação recebida: recusar, deixar sem resposta, sair ou não cumprir dá FADIGA, e cumprir tira 1 carga; o convite não trava o app. O preço volta para o anfitrião dividido entre os outros convidados, uma parte por resultado final: inteira de quem cumpre ou recusa, metade de quem deixa expirar, falha ou desiste. Na interface: "Globais", "Convocar a galera", "Tô dentro!", "Dessa vez não · FADIGA", "Sair · FADIGA", "Missão cumprida! +30 EN", "Convocações anteriores".
+`Global` e `Convocacao` (ADR 0091): uma carta `Global` vale para o grupo inteiro; a primeira é o TODO MUNDO (150 EN). Jogada da Mão fora do Foco, ela cria a `Convocacao` do grupo: o anfitrião escolhe o tipo de treino (menos Outro e Outro esporte), e por 7 dias quem foi convidado (os membros no modo Jogo naquele instante) cumpre com um treino verificado desse tipo e ganha +30 EN. Uma Convocação ativa por grupo. Para o convidado, funciona como uma Provocação recebida: recusar, deixar sem resposta, sair ou não cumprir dá FADIGA, e cumprir tira 1 carga; o convite não trava o app. O preço volta para o anfitrião dividido entre os outros convidados, uma parte por resultado final: inteira de quem cumpre ou recusa, metade de quem deixa expirar, falha ou desiste. Na interface: "Globais", "Convocar a galera", "Tô dentro!", "Dessa vez não · FADIGA", "Sair · FADIGA", "Missão cumprida! +30 EN", "Convocações anteriores". Ainda não liberado: fica atrás da feature flag `TodoMundo`, desligada em produção (ADR 0092).
 
 Treino ao vivo (ADR 0078): a pessoa começa o treino agora ("Começar treino") e termina depois ("Terminar treino" ou "Cancelar treino"). Enquanto isso, a atividade fica `EmAndamento`: não conta para nada, ninguém avalia, e o grupo vê o Avatar treinando na praça com a bolha "AO VIVO". O cronômetro fica em `/grupos/{id}/treino`. `Torcida`: um colega torce por quem treina ao vivo ("Torcer", uma vez a cada 10 minutos). `Parceria`: o bônus por treinar ao vivo junto com um colega ("Treinar junto"). `AoVivo`: o bônus do treino começado ao vivo. `Marco`: os 15, 30, 45, 60, 90, 120 e 180 minutos do cronômetro, quando o Avatar comemora. Cada tipo tem a sua animação, e na praça o Avatar usa o Enfeite do tipo que está no chão, dá voltas (Corrida, Caminhada, Ciclismo), reveza na barra (Calistenia) ou troca passes (Futebol, Vôlei) (ADR 0082). Na interface: "Começar agora", "Já treinei", "AO VIVO", "Manter a tela acesa".
 
@@ -140,6 +140,22 @@ Fatias, criadas na fase correspondente de `docs/arquitetura.md` §18: `Autentica
 ## Dependências
 
 Toda dependência nova precisa de justificativa na descrição da alteração: o que resolve, por que não dá para fazer sem ela e se é compatível com Native AOT. No backend, ela também entra na lista de `PackageAllowlistTests`.
+
+## Feature flags
+
+Funcionalidade pronta no código, mas ainda não liberada para os participantes, fica atrás de uma flag (ver `docs/decisoes/0092-feature-flags.md`). Toda flag é desligada por padrão, e produção não a liga.
+
+Para criar uma flag:
+
+1. Acrescente um `bool` em `Infrastructure/FeatureFlags/FeatureFlagsOptions.cs` e o nome em `Ligadas()`.
+2. Ligue-a em `appsettings.Development.json` e em `UseTestDefaults` (`Wrexercise.IntegrationTests/TestHostDefaults.cs`).
+3. Bloqueie no servidor (rota não mapeada, item fora da listagem, operação recusada) e teste com a flag desligada.
+4. Acrescente o nome ao tipo `FeatureFlag` em `features/autenticacao/useSessao.ts` e esconda a interface com `useFeatureFlag`.
+5. Deixe as novidades fora do `versoes.json` até a flag ligar em produção, e anote-as no ADR da funcionalidade.
+
+Para liberar, apague a flag, os `if` e os testes da flag desligada, e publique as novidades.
+
+Flags atuais: `TodoMundo` (carta Global e Convocação, ADR 0091).
 
 ## Versões e novidades
 

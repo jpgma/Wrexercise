@@ -57,12 +57,13 @@ internal static class Entrar
         SessaoCookie.Write(context, token);
         logger.LogInformation("Usuário {UsuarioId} entrou.", credenciais.Id);
 
-        return Results.Ok(new SessaoResponse(
+        return Results.Ok(SessaoResponse.Of(
             new UsuarioResponse(
                 credenciais.Id,
                 credenciais.NomeExibicao,
                 credenciais.Email,
-                credenciais.ModoInicio)));
+                credenciais.ModoInicio),
+            context));
     }
 
     private static async Task<UsuarioCredenciais?> GetCredenciaisByEmailAsync(

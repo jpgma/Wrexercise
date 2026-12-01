@@ -1,5 +1,6 @@
 using Npgsql;
 using Wrexercise.Infrastructure.Authentication;
+using Wrexercise.Infrastructure.FeatureFlags;
 using Wrexercise.Infrastructure.Json;
 
 namespace Wrexercise.Features.Jogo;
@@ -12,6 +13,7 @@ internal static class ObterLoja
         CancellationToken cancellationToken)
     {
         var usuarioId = context.GetSessaoAtual().UsuarioId;
+        var flags = FeatureFlagsOptions.From(context);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var estado = await EstadoJogo.LoadAsync(connection, null, usuarioId, cancellationToken);
 
@@ -19,7 +21,10 @@ internal static class ObterLoja
             new LojaResponse(
                 estado.Saldo,
                 LimitesJogada.CartasNaMao,
-                CatalogoCartas.Todas.Select(ErrosJogo.ToResponse).ToList(),
+                CatalogoCartas.Todas
+                    .Where(carta => CatalogoCartas.IsLiberada(carta, flags))
+                    .Select(ErrosJogo.ToResponse)
+                    .ToList(),
                 estado.Mao.Select(ToMaoResponse).ToList()),
             AppJsonContext.Default.LojaResponse);
     }

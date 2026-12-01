@@ -10,12 +10,14 @@ namespace Wrexercise.IntegrationTests;
 internal static class TestHostDefaults
 {
     /// <summary>
-    /// Servidor de teste mais leve: só registra avisos e erros, e não roda a manutenção periódica.
+    /// Servidor de teste mais leve: só registra avisos e erros, liga as feature flags e não roda a manutenção periódica.
     /// Os testes que precisam da manutenção chamam a regra diretamente.
     /// </summary>
     public static IWebHostBuilder UseTestDefaults(this IWebHostBuilder builder) =>
         builder
             .UseSetting("Logging:LogLevel:Default", "Warning")
+            // As funcionalidades atrás de flag são testadas ligadas; quem testa desligada sobrescreve.
+            .UseSetting("FeatureFlags:TodoMundo", "true")
             .ConfigureTestServices(services =>
             {
                 var periodicos = services

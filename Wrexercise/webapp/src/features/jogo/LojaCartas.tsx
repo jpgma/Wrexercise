@@ -72,6 +72,8 @@ function SecaoLoja({
   saldo: number;
   maoCheia: boolean;
 }) {
+  // Sem cartas, a seção some: as Globais só vêm com a flag TodoMundo ligada (ADR 0092).
+  if (cartas.length === 0) return null;
   return (
     <section>
       <SectionTitle>{titulo}</SectionTitle>

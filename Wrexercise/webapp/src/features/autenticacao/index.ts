@@ -5,6 +5,7 @@ export {
   useConfiguracaoInicial,
   useConfigurarPrimeiroUsuario,
   useEntrar,
+  useFeatureFlag,
   useRedefinirSenha,
   useRegistrar,
   useSair,
@@ -12,6 +13,7 @@ export {
 } from "./useSessao";
 export type {
   EntrarData,
+  FeatureFlag,
   ModoInicio,
   RegistrarData,
   Usuario,

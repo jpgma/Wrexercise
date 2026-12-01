@@ -34,6 +34,6 @@ internal static class AlterarModoInicio
         var usuario = await Sessoes.GetUsuarioAsync(dataSource, usuarioId, cancellationToken);
         return usuario is null
             ? SessaoFilter.NotAuthenticated()
-            : Results.Json(new SessaoResponse(usuario), AppJsonContext.Default.SessaoResponse);
+            : Results.Json(SessaoResponse.Of(usuario, context), AppJsonContext.Default.SessaoResponse);
     }
 }

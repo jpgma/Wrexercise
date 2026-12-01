@@ -2,6 +2,7 @@ using Npgsql;
 using Wrexercise.Infrastructure.Authentication;
 using Wrexercise.Infrastructure.Database;
 using Wrexercise.Infrastructure.Errors;
+using Wrexercise.Infrastructure.FeatureFlags;
 using Wrexercise.Infrastructure.Json;
 
 namespace Wrexercise.Features.Jogo;
@@ -15,7 +16,7 @@ internal static class ComprarCarta
         CancellationToken cancellationToken)
     {
         var carta = CatalogoCartas.Find(request.Codigo);
-        if (carta is null)
+        if (carta is null || !CatalogoCartas.IsLiberada(carta, FeatureFlagsOptions.From(context)))
         {
             return ErrosJogo.CartaInvalida();
         }

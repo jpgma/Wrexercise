@@ -85,7 +85,7 @@ internal static class Registrar
             "Conta criada para o usuário {UsuarioId}.", result.Usuario!.Id);
 
         return Results.Json(
-            new SessaoResponse(result.Usuario),
+            SessaoResponse.Of(result.Usuario, context),
             AppJsonContext.Default.SessaoResponse,
             statusCode: StatusCodes.Status201Created);
     }

@@ -328,6 +328,10 @@ Fatias triviais podem ficar só com `Routes.cs`.
 
 A organização deve refletir responsabilidades reais (coesão por operação), não uma quantidade fixa de classes por camada.
 
+### 3.6. Feature flags
+
+Uma funcionalidade pronta no código, mas ainda não liberada, fica atrás de uma flag em `FeatureFlagsOptions` (seção `FeatureFlags`, variável `FeatureFlags__<Nome>`). Toda flag é desligada por padrão; só o `appsettings.Development.json` e os testes a ligam. Desligada, o servidor bloqueia a funcionalidade e a sessão não a lista em `featureFlags`, que o frontend lê com `useFeatureFlag`. Ver `docs/decisoes/0092-feature-flags.md`.
+
 ---
 
 ## 4. Estrutura do projeto

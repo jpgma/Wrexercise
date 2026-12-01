@@ -29,32 +29,49 @@ export type RegistrarData = EntrarData & {
   conviteToken?: string;
 };
 
+/** As feature flags ligadas no servidor (ADR 0092). Desligada, a funcionalidade some da interface. */
+export type FeatureFlag = "TodoMundo";
+
 type SessaoResponse = {
   usuario: Usuario;
+  featureFlags: FeatureFlag[];
 };
 
 const basePath = "/api/autenticacao";
 const sessaoKey = ["autenticacao", "sessao"] as const;
 
-/** O usuário logado, ou `null` quando não há sessão. */
-export function useSessao() {
+/** A resposta inteira da sessão fica no cache; cada hook lê só a parte que precisa. */
+function useSessaoQuery<T>(select: (sessao: SessaoResponse | null) => T) {
   return useQuery({
     queryKey: sessaoKey,
-    queryFn: async ({ signal }): Promise<Usuario | null> => {
+    queryFn: async ({ signal }): Promise<SessaoResponse | null> => {
       try {
-        const { usuario } = await getJson<SessaoResponse>(
-          `${basePath}/sessao`,
-          signal,
-        );
-        return usuario;
+        return await getJson<SessaoResponse>(`${basePath}/sessao`, signal);
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) return null;
         throw error;
       }
     },
+    select,
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
+}
+
+const selectUsuario = (sessao: SessaoResponse | null) =>
+  sessao?.usuario ?? null;
+
+/** O usuário logado, ou `null` quando não há sessão. */
+export function useSessao() {
+  return useSessaoQuery(selectUsuario);
+}
+
+/** Diz se a feature flag está ligada. Enquanto a sessão carrega, fica desligada. */
+export function useFeatureFlag(flag: FeatureFlag): boolean {
+  const { data } = useSessaoQuery(
+    (sessao) => sessao?.featureFlags.includes(flag) ?? false,
+  );
+  return data ?? false;
 }
 
 type ConfiguracaoInicialResponse = {
@@ -90,12 +107,12 @@ export function useConfigurarPrimeiroUsuario() {
   return useMutation({
     mutationFn: (data: Omit<RegistrarData, "conviteToken">) =>
       postJson<SessaoResponse>(`${basePath}/configuracao-inicial`, data),
-    onSuccess: ({ usuario }) => {
+    onSuccess: (sessao) => {
       queryClient.setQueryData<ConfiguracaoInicialResponse>(
         configuracaoInicialKey,
         { pendente: false },
       );
-      queryClient.setQueryData(sessaoKey, usuario);
+      queryClient.setQueryData(sessaoKey, sessao);
     },
   });
 }
@@ -105,7 +122,7 @@ export function useEntrar() {
   return useMutation({
     mutationFn: (data: EntrarData) =>
       postJson<SessaoResponse>(`${basePath}/entrar`, data),
-    onSuccess: ({ usuario }) => queryClient.setQueryData(sessaoKey, usuario),
+    onSuccess: (sessao) => queryClient.setQueryData(sessaoKey, sessao),
   });
 }
 
@@ -114,7 +131,7 @@ export function useRegistrar() {
   return useMutation({
     mutationFn: (data: RegistrarData) =>
       postJson<SessaoResponse>(`${basePath}/registrar`, data),
-    onSuccess: ({ usuario }) => queryClient.setQueryData(sessaoKey, usuario),
+    onSuccess: (sessao) => queryClient.setQueryData(sessaoKey, sessao),
   });
 }
 
@@ -143,8 +160,8 @@ export function useAlterarNome() {
   return useMutation({
     mutationFn: (nomeExibicao: string) =>
       putJson<SessaoResponse>("/api/usuarios/eu", { nomeExibicao }),
-    onSuccess: ({ usuario }) => {
-      queryClient.setQueryData(sessaoKey, usuario);
+    onSuccess: (sessao) => {
+      queryClient.setQueryData(sessaoKey, sessao);
       // O nome aparece nas listas e na classificação de todos os grupos.
       void queryClient.invalidateQueries({
         predicate: (query) => query.queryKey[0] !== sessaoKey[0],
@@ -159,7 +176,7 @@ export function useAlterarModoInicio() {
     mutationFn: (modoInicio: ModoInicio) =>
       putJson<SessaoResponse>("/api/usuarios/eu/modo-inicio", { modoInicio }),
     // O modo só muda a tela inicial: não há nada a recarregar além da sessão.
-    onSuccess: ({ usuario }) => queryClient.setQueryData(sessaoKey, usuario),
+    onSuccess: (sessao) => queryClient.setQueryData(sessaoKey, sessao),
   });
 }
 

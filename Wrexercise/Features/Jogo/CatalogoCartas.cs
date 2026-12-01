@@ -1,3 +1,5 @@
+using Wrexercise.Infrastructure.FeatureFlags;
+
 namespace Wrexercise.Features.Jogo;
 
 internal static class TipoCarta
@@ -56,6 +58,10 @@ internal static class CatalogoCartas
     ];
 
     public static Carta? Find(string? codigo) => Todas.FirstOrDefault(c => c.Codigo == codigo);
+
+    /// <summary>Uma carta Global só aparece e só se compra com a flag TodoMundo ligada (decisão 0092).</summary>
+    public static bool IsLiberada(Carta carta, FeatureFlagsOptions flags) =>
+        carta.Tipo != TipoCarta.Global || flags.TodoMundo;
 
     public static bool IsDuracao(string codigo) => codigo is CodigoCarta.Mais10Min or CodigoCarta.Mais20Min;
 

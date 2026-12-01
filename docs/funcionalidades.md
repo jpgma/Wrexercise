@@ -443,6 +443,8 @@ The user cannot change the e-mail.
 
 ### 3.3.9. Group cards (`Global`) and group calls (`Convocacao`)
 
+- The `TodoMundo` feature flag controls all of this section (ADR 0092). In production, the flag is off: the shop does not show group cards, `POST /api/jogo/cartas` with `TodoMundo` returns 400 `CARTA_INVALIDA`, the `/convocacoes` endpoints return 404, and the app does not show the group call panel or page. In development and in the tests, the flag is on.
+
 - A group card is for all of the group, not for one person (ADR 0091). The first group card is TODO MUNDO (`TodoMundo`, 150 EN): "Essa semana todo mundo vai de [treino]!".
 - A group card uses one place in the hand. It cannot be in a fusion, and it is not an answer card. `POST /api/grupos/{id}/jogadas` with a group card returns 400 `CARTA_INVALIDA`.
 - In the hand, outside the focus view, the user touches the card. The dialog "Convocar a galera" shows the activity types, the number of guests, the rewards, the refund for each guest and the button "Convocar a galera". In the focus view, the card cannot be played.

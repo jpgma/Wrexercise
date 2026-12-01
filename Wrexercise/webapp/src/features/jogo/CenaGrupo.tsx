@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { useToast } from "@/components/Toast";
+import { useFeatureFlag } from "@/features/autenticacao";
 import { getErrorMessage } from "@/services/api";
 import {
   formatoFolha,
@@ -824,6 +825,7 @@ function Praca({
 }) {
   const { ref, fator } = useFatorDeEncaixe();
   const { showToast } = useToast();
+  const todoMundo = useFeatureFlag("TodoMundo");
   // Medalhas só para os 3 primeiros que já têm atividade verificada.
   const posicaoNoPodio = useMemo(
     () =>
@@ -1276,7 +1278,7 @@ function Praca({
         <VitrineFoco />
       ) : (
         <>
-          {!alvo && <PainelConvocacao grupoId={grupoId} />}
+          {!alvo && todoMundo && <PainelConvocacao grupoId={grupoId} />}
           <MaoJogo
             key={alvo?.usuarioId ?? ""}
             grupoId={grupoId}

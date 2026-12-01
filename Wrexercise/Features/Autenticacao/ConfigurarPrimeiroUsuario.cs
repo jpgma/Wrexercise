@@ -54,7 +54,7 @@ internal static class ConfigurarPrimeiroUsuario
             "Primeiro usuário criado pela configuração inicial: {UsuarioId}.", result.Value.Usuario.Id);
 
         return Results.Json(
-            new SessaoResponse(result.Value.Usuario),
+            SessaoResponse.Of(result.Value.Usuario, context),
             AppJsonContext.Default.SessaoResponse,
             statusCode: StatusCodes.Status201Created);
     }

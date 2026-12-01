@@ -19,6 +19,7 @@ using Wrexercise.Features.Usuarios;
 using Wrexercise.Infrastructure.Authentication;
 using Wrexercise.Infrastructure.Database;
 using Wrexercise.Infrastructure.Errors;
+using Wrexercise.Infrastructure.FeatureFlags;
 using Wrexercise.Infrastructure.Files;
 using Wrexercise.Infrastructure.Json;
 using Wrexercise.Infrastructure.Push;
@@ -48,6 +49,7 @@ builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default));
 builder.Services.AddSingleton<NpgsqlDataSource>(DataSourceFactory.Create);
+builder.Services.Configure<FeatureFlagsOptions>(builder.Configuration.GetSection(FeatureFlagsOptions.Section));
 builder.Services.Configure<EvidenciasOptions>(builder.Configuration.GetSection(EvidenciasOptions.Section));
 builder.Services.AddSingleton<ArmazenamentoEvidencias>();
 builder.Services.Configure<AvataresOptions>(builder.Configuration.GetSection(AvataresOptions.Section));
