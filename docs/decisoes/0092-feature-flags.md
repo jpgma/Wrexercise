@@ -44,4 +44,5 @@ Tópicos guardados para a versão que ligar o TODO MUNDO (eram a entrada `1.11.0
 - `SessaoResponse` ganha `featureFlags` em todas as respostas que trazem a sessão.
 - Testes: `TodoMundoFlagTests` cobre a flag desligada (a Loja sem o TODO MUNDO e a carta comprada recusada); os demais testes rodam com ela ligada.
 - O `versoes.json` perde a entrada `1.11.0`; a versão volta a ser `1.10.0`.
+- O número `1.11.0` não pode ser reaproveitado: os aparelhos que abriram a versão com o TODO MUNDO já guardaram `1.11.0` no cookie `wx_versao_vista` e não mostrariam as novidades de novo. A versão seguinte com novidades é a `1.12.0`. Ao retirar uma entrada já implantada, a próxima versão sempre pula o número dela.
 - Para liberar o TODO MUNDO: apagar a flag (ou, para um teste em produção, exportar `FeatureFlags__TodoMundo=true` em `deploy/remote-termux.sh`) e devolver os tópicos acima ao `versoes.json`.
