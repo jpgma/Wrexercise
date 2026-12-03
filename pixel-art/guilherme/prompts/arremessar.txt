@@ -1,0 +1,35 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 3 columns and 2 rows of equal cells, exactly 6 frames, read left to right,
+top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no arrows,
+no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background (#FF00FF)
+everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size. The
+character is centered horizontally in each cell, as tall as in the reference, with the soles
+of both feet on the same horizontal ground line in every cell. All movements below are
+measured in those pixel blocks. Do not draw the card, and do not draw any ball, weight or
+bottle: the hand is empty.
+
+ACTION: tosses a small playing card overhand toward someone in front of them, playful and
+confident, like flicking a note to a friend, played once. Only the right arm and the upper
+body move. The legs and the feet stay exactly as in the reference.
+Frame 1: an exact copy of the reference image.
+Frame 2: wind-up: the right arm bends and lifts, the right hand goes up next to the right
+shoulder. The upper body turns a little toward the right arm.
+Frame 3: full wind-up: the right hand is behind and above the right shoulder. The upper body
+leans 1 block back.
+Frame 4: release: the right arm snaps forward, straight, at shoulder height, pointing in the
+facing direction, with the hand open. The upper body leans 1 block forward.
+Frame 5: follow-through: the right arm comes down across the front of the body. The upper body
+is upright again.
+Frame 6: the right arm returns almost to the side, nearly the reference pose.
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark. No
+fantasy, no armor, no weapons, no magic, no combat poses. Friendly and comic tone.

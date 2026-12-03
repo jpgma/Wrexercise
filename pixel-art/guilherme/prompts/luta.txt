@@ -1,0 +1,38 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left
+to right, top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no
+arrows, no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background
+(#FF00FF) everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size.
+The character is centered horizontally in each cell, as tall as in the reference, with the soles
+of both feet on the same horizontal ground line in every cell, unless a frame below says
+otherwise.
+All movements below are measured in those pixel blocks. The character is about 33 blocks tall.
+
+OBJECTS: Do not draw any object: no ball, no weights, no bottle, no mat, no bar, no water. The hands are
+bare closed fists: no gloves, no wraps.
+
+ACTION: shadowboxing in place, a seamless loop from frame 2 to frame 7, with a light bounce on the balls
+of the feet. The punches go in the facing direction of the reference.
+Frame 1: an exact copy of the reference image, with no object. It is only the size reference.
+Frame 2: boxing guard: both fists up at the chin, the elbows in, the feet apart (one a little
+forward), the knees soft.
+Frame 3: jab: the lead arm punches straight forward at head height; the body is 1 block lower.
+Frame 4: back to the guard of frame 2, the body 1 block higher (the bounce).
+Frame 5: cross: the rear arm punches straight forward, the hips and the shoulders turn with it.
+Frame 6: back to the guard of frame 2.
+Frame 7: guard with the bounce: the body 1 block higher.
+Frame 8: an exact copy of frame 1 (only closes the grid).
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark.
+No fantasy, no armor, no weapons, no magic. The punches are shadowboxing training: no opponent,
+no impact, no blood, no gloves, a friendly and focused mood.
+Friendly and comic tone.

@@ -1,0 +1,37 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 2 columns and 2 rows of equal cells, exactly 4 frames, read left to right,
+top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no arrows,
+no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background (#FF00FF)
+everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size. The
+character is centered horizontally in each cell, with the soles of both feet on the same
+horizontal ground line in every cell. Leave enough room above the head for the raised arms.
+All movements below are measured in those pixel blocks. Do not draw any card, ball, weight
+or bottle.
+
+ACTION: a quick casual stretch while standing, played once. The feet do not move. The legs
+stay exactly as in the reference.
+Frame 1: both arms are raised straight out in front at shoulder height. The rest is the
+reference pose.
+Frame 2: both arms reach straight up above the head, with the hands together. The arms are
+two separate thin vertical shapes, 2 blocks wide each, one on each side of the head, from
+the shoulders up past the top of the hair; the hands meet about 6 blocks above the top of
+the hair. The whole head, the hair and the face stay fully visible between the arms, with
+the same size and shape as in the reference. The arms never cover or wrap around the head.
+The body stretches 1 block taller.
+Frame 3: the arms stay up as in frame 2. The upper body leans to one side by shifting, not
+by rotating: the hips stay in place, the chest moves 1 block to the side and the head and
+the raised arms move 2 blocks to the same side, keeping their upright shape. The head, the
+face and the hair are not tilted or distorted. The legs stay vertical, as in the reference.
+Frame 4: the upper body is straight again and the arms come down to shoulder height.
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark. No
+fantasy, no armor, no weapons, no magic, no combat poses. Friendly and comic tone.

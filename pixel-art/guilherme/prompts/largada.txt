@@ -1,0 +1,38 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left
+to right, top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no
+arrows, no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background
+(#FF00FF) everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size.
+The character is centered horizontally in each cell. In frame 1 the soles of the feet are on the
+ground line; in frames 2 and 3 the hands, the feet (and the back knee in frame 2) are on that
+same ground line; in frames 4 to 7 the supporting foot is on it.
+All movements below are measured in those pixel blocks. The character is about 33 blocks tall.
+
+OBJECTS: Do not draw any object: no ball, no weights, no bottle, no mat, no bar, no water. The game draws
+the starting blocks.
+
+ACTION: a sprint start, played once, from frame 2 to frame 7, in the facing direction of the reference
+(to the right).
+Frame 1: an exact copy of the reference image, with no object. It is only the size reference.
+Frame 2: on your marks: kneeling, the back knee on the ground, both hands on the ground line in
+front of the shoulders, the head down.
+Frame 3: set: the hips rise above the shoulders, both knees bent, the hands still on the ground.
+Frame 4: go: the body explodes forward and up, the back leg drives, the opposite arm swings
+forward.
+Frame 5: first step: the body low and leaning forward, the back knee comes forward.
+Frame 6: second step: the body rising, the arms pumping.
+Frame 7: an upright running stride, like the first frame of a run.
+Frame 8: an exact copy of frame 1 (only closes the grid).
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark.
+No fantasy, no armor, no weapons, no magic, no combat poses.
+Friendly and comic tone.

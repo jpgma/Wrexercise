@@ -1,0 +1,37 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left
+to right, top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no
+arrows, no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background
+(#FF00FF) everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size.
+The character is centered horizontally in each cell, as tall as in the reference, with the soles
+of both feet on the same horizontal ground line in every cell, unless a frame below says
+otherwise.
+All movements below are measured in those pixel blocks. The character is about 33 blocks tall.
+
+OBJECTS: Do not draw any object: no ball, no weights, no bottle, no mat, no bar, no water. The game draws
+the ball.
+
+ACTION: a short side-foot pass without the ball, a seamless loop from frame 2 to frame 7. The kick goes
+in the facing direction of the reference.
+Frame 1: an exact copy of the reference image, with no object. It is only the size reference.
+Frame 2: stance: the weight on both feet, the arms relaxed.
+Frame 3: a small step: the left foot plants beside the place of the ball, the right foot behind.
+Frame 4: the right leg swings back, the arms open for balance.
+Frame 5: contact: the right foot swings forward low, next to the left foot, the inside of the
+foot facing forward.
+Frame 6: follow-through: the right foot 3 blocks forward and 1 block off the ground.
+Frame 7: the right foot comes back down beside the left foot, as in frame 2.
+Frame 8: an exact copy of frame 1 (only closes the grid).
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark.
+No fantasy, no armor, no weapons, no magic, no combat poses.
+Friendly and comic tone.

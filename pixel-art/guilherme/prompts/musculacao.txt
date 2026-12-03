@@ -1,0 +1,40 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left
+to right, top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no
+arrows, no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background
+(#FF00FF) everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size.
+The character is centered horizontally in each cell, as tall as in the reference, with the soles
+of both feet on the same horizontal ground line in every cell, unless a frame below says
+otherwise.
+All movements below are measured in those pixel blocks. The character is about 33 blocks tall.
+
+OBJECTS: In frames 2 to 7 only: one small dumbbell in each hand: a short grey bar with a round coral
+rubber plate at each end (#ff684a, shadow #c4432c), about 5 blocks long and 3 blocks tall. No
+other object.
+
+ACTION: standing alternating dumbbell biceps curls, a seamless loop from frame 2 to frame 7. The legs
+and the feet never move. The elbows stay at the sides of the torso.
+Frame 1: an exact copy of the reference image, with no object. It is only the size reference.
+Frame 2: both arms down at the sides, a dumbbell in each hand, held horizontally.
+Frame 3: the right forearm comes up to horizontal (elbow bent 90 degrees); the left arm stays
+down.
+Frame 4: full curl: the right dumbbell reaches the right shoulder; the left arm stays down. The
+head and the chest are 1 block higher.
+Frame 5: both arms down again, exactly as frame 2.
+Frame 6: the same as frame 3, mirrored: the left forearm horizontal, the right arm down.
+Frame 7: the same as frame 4, mirrored: the left dumbbell at the left shoulder, the head and the
+chest 1 block higher.
+Frame 8: an exact copy of frame 1 (only closes the grid).
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark.
+No fantasy, no armor, no weapons, no magic, no combat poses.
+Friendly and comic tone.

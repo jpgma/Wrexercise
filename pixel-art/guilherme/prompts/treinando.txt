@@ -1,0 +1,41 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 3 columns and 2 rows of equal cells, exactly 6 frames, read left to right,
+top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no arrows,
+no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background (#FF00FF)
+everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size. The
+character is centered horizontally in each cell, as tall as in the reference, with the soles
+of the feet on the same horizontal ground line in every cell, except the one foot that a frame
+below lifts. The standing foot never goes below the ground line. All movements below are
+measured in those pixel blocks. Do not draw any card, ball, weight or bottle.
+
+ACTION: light jogging in place, warming up before a workout, a seamless loop. The feet stay
+over the same spot, no travel at all. In every frame both elbows are bent at a right angle,
+with the fists at the height of the lower chest, close to the body, like a jogger. The knee
+lifts must be clearly visible, not a 1-block tremor. The face, the eyes and the head shape stay
+exactly as in the reference; the head only moves up and down with the body.
+Frame 1: the reference pose, but with both elbows bent as described. Both soles on the ground
+line.
+Frame 2: the right knee starts to lift: the right sole is 1 block above the ground line. The
+left fist moves 1 block forward. The whole upper body is 1 block higher.
+Frame 3: the right knee is at its highest: the right sole is 3 blocks above the ground line and
+the right thigh points forward. The left fist is 2 blocks forward. The upper body stays 1 block
+higher. The left sole stays on the ground line.
+Frame 4: an exact copy of frame 1.
+Frame 5: the same as frame 2, mirrored: the left knee starts to lift, the right fist moves
+1 block forward.
+Frame 6: the same as frame 3, mirrored: the left sole is 3 blocks above the ground line, the
+right fist is 2 blocks forward, the right sole stays on the ground line.
+In frames 5 and 6 the OTHER leg lifts: the leg that stayed on the ground in frames 2 and 3.
+Frame 6 is not a copy of frame 3: the raised knee is on the other side of the body.
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark. No
+fantasy, no armor, no weapons, no magic, no combat poses. Friendly and comic tone.

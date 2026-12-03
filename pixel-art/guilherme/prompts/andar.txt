@@ -1,0 +1,39 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left to right,
+top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no arrows,
+no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background (#FF00FF)
+everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size. The
+character is centered horizontally in each cell, as tall as in the reference, with the soles
+of the feet on the same horizontal ground line in every cell. All movements below are
+measured in those pixel blocks. Do not draw any card, ball, weight or bottle.
+
+ACTION: casual relaxed walk at a normal pace, walking in place (the character does not travel
+across the cell), a seamless loop. Small steps: a foot moves at most 3 blocks from where it is
+in the reference. Each arm swings at most 2 blocks, always opposite to the leg on the same side.
+The steps must be clearly visible, not a 1-block tremor.
+Frame 1: an exact copy of the reference image: legs together, arms at the sides.
+Frame 2: the right leg moves forward, the left arm swings forward, the right arm swings back.
+The whole body is 1 block higher.
+Frame 3: widest step: the right foot is forward, the left foot is back, both soles on the
+ground line. The arms are at the end of their swing. The body is at the reference height.
+Frame 4: the weight is on the right foot, the legs start to come together, the arms move back
+toward the sides. The whole body is 1 block lower than in the reference.
+Frame 5: legs together and arms at the sides, the same as frame 1.
+Frame 6: the same as frame 2, mirrored: the left leg forward, the right arm forward, the left
+arm back. The whole body is 1 block higher.
+Frame 7: the same as frame 3, mirrored: the left foot forward, the right foot back.
+Frame 8: the same as frame 4, mirrored: the weight on the left foot, the body 1 block lower.
+In frames 6 to 8 the OTHER leg leads: the leg that was back in frames 2 to 4 is now forward.
+Frame 7 is not a copy of frame 3: the forward foot is on the other side of the body.
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark. No
+fantasy, no armor, no weapons, no magic, no combat poses. Friendly and comic tone.

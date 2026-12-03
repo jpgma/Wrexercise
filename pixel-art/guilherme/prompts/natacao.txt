@@ -1,0 +1,41 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left
+to right, top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no
+arrows, no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background
+(#FF00FF) everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size.
+The character is centered horizontally in each cell. In frame 1 the soles of the feet are on the
+ground line; in frames 2 to 7 the bottom edge of the water oval is on that same ground line, and
+the head is 2 blocks lower than in frame 1.
+All movements below are measured in those pixel blocks. The character is about 33 blocks tall.
+
+OBJECTS: In frames 2 to 7 only: a small flat oval of water around the waist, seen from above like the
+rest of the image: blue (#4aa8ff), a darker blue rim at the front (#2f7fd6) and a few 1-block
+white foam pixels, about 24 blocks wide and 8 blocks deep. Small violet swimming goggles
+(#a58cf4) over the eyes. No other object.
+
+ACTION: front crawl (freestyle) swimming in place, standing waist-deep in the water, a seamless loop
+from frame 2 to frame 7. Everything below the waist is hidden under the water. The water oval
+keeps the same size and place in every frame; only its foam pixels shift by 1 block.
+Frame 1: an exact copy of the reference image, with no object. It is only the size reference.
+Frame 2: the right arm reaches up and forward over the head; the left arm is under the water.
+Frame 3: the right hand enters the water in front, with a small white splash.
+Frame 4: the right arm pulls back under the water while the left arm rises out of it; the head
+turns to the side to breathe.
+Frame 5: the left arm reaches up and forward over the head; the right arm is under the water.
+Frame 6: the left hand enters the water in front, with a small white splash.
+Frame 7: the left arm pulls back under the water while the right arm rises out of it; the head
+faces forward.
+Frame 8: an exact copy of frame 1 (only closes the grid).
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark.
+No fantasy, no armor, no weapons, no magic, no combat poses.
+Friendly and comic tone.

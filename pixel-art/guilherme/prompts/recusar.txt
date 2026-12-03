@@ -1,0 +1,27 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: one row of 3 equal cells, exactly 3 frames, read left to right. Nothing else in the
+image: no extra frames, no numbers, no labels, no arrows, no grid lines, no cell borders, no
+floor, no shadow. Solid flat magenta background (#FF00FF) everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size. The
+character is centered horizontally in each cell, as tall as in the reference, with the soles
+of both feet on the same horizontal ground line in every cell. All movements below are
+measured in those pixel blocks. Do not draw any card, ball, weight or bottle.
+
+ACTION: shrugs to decline, relaxed and good-humored, no hard feelings, played once. The legs
+and the feet stay exactly as in the reference.
+Frame 1: an exact copy of the reference image.
+Frame 2: both shoulders lift 1 block. The forearms come halfway up, with the elbows next to
+the torso.
+Frame 3: the shoulders stay 1 block up. The forearms point forward and out at waist height,
+with the open palms facing up. The head tilts 1 block to one side, with a small easy smile.
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark. No
+fantasy, no armor, no weapons, no magic, no combat poses. Friendly and comic tone.

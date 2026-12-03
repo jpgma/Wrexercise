@@ -1,0 +1,41 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left
+to right, top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no
+arrows, no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background
+(#FF00FF) everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size.
+The character is centered horizontally in each cell. In frame 1 the soles of the feet are on the
+ground line; in frames 2 to 7 the bottoms of the wheels are on that same ground line. The spokes
+turn a little from frame to frame; the frame, the seat and the handlebar do not move.
+All movements below are measured in those pixel blocks. The character is about 33 blocks tall.
+
+OBJECTS: In frames 2 to 7 only: a small city bicycle seen from the same angle as the character: coral
+frame (#ff684a, shadow #c4432c), two grey wheels (#5f6783) with near-black tyres and thin
+spokes, a dark seat and a dark handlebar. In a side view the bicycle is about 30 blocks long; in
+a front or back view it is seen almost end-on, one narrow wheel in front of the other. The
+bicycle stays in the same place in every cell. No other object.
+
+ACTION: riding the bicycle at a steady pace, a seamless loop from frame 2 to frame 7. The character sits
+on the seat, both hands on the handlebar, looking ahead. The wheels touch the ground line in
+every frame. Frames 2 to 7 are one pedal revolution in 6 steps of 60 degrees; the left foot is
+always opposite the right foot.
+Frame 1: an exact copy of the reference image, with no object. It is only the size reference.
+Frame 2: the right foot at the top of the pedal circle, the left foot at the bottom.
+Frame 3: the right foot forward and down, the left foot back and up. The body is 1 block lower.
+Frame 4: the right foot forward at mid height, the left foot back at mid height.
+Frame 5: the right foot at the bottom, the left foot at the top.
+Frame 6: the right foot back and up, the left foot forward and down. The body is 1 block lower.
+Frame 7: the right foot back at mid height, the left foot forward at mid height.
+Frame 8: an exact copy of frame 1 (only closes the grid).
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark.
+No fantasy, no armor, no weapons, no magic, no combat poses.
+Friendly and comic tone.

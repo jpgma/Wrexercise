@@ -1,0 +1,7 @@
+# As imagens geradas no ChatGPT e os quadros intermediários ficam fora do git: a fonte da verdade
+# versionada é saida/guilherme.aseprite (montar.py). Ampliações para conferir: regeneradas.
+fonte/
+saida/quadros/
+saida/referencia/
+saida/rotations/
+preview/

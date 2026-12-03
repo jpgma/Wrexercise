@@ -1,0 +1,43 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left to right,
+top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no arrows,
+no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background (#FF00FF)
+everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same head size, the same body proportions, the
+same colors, the same near-black outline and the same pixel size. One pixel of the reference
+is one square block; every frame uses blocks of exactly that size. All cells share the same
+horizontal ground line: the seat and the soles rest on it while sitting, and the soles rest
+on it while crouching or standing. The character is centered horizontally in each cell and
+the feet never slide sideways. Leave enough room above the head for the raised arms. Keep the
+facing direction of the reference: if it shows the back, show the back and the hair only, no
+face. All movements below are measured in those pixel blocks. Do not draw any pillow,
+blanket, bench, card, ball, weight or bottle. Do not draw any letter Z, bubble or symbol.
+
+ACTION: wakes up from a nap on the ground, stands up and does a big refreshing stretch, ready
+to train again, played once.
+Frame 1: asleep: sitting on the ground, the knees raised, the forearms resting loosely on the
+knees with the hands hanging limp, the head drooping forward with the chin almost on the
+chest, the eyes closed as short dark lines 2 blocks wide, the mouth a small open dark dot.
+The sitting figure is about two thirds as tall as frame 8, with the same head size.
+Frame 2: the head lifts upright, the eyes open sleepily (1-block lines), the arms still on
+the knees.
+Frame 3: one hand rubs one eye, the other hand rests on the knee, the mouth is a small yawn.
+Frame 4: both hands press on the ground beside the hips and the body leans forward to push up.
+Frame 5: half up, crouching: the soles on the ground line, the knees bent, the hips 4 blocks
+lower than in frame 8, the hands on the knees.
+Frame 6: standing, the big morning stretch: both arms reach straight up above the head, as two
+separate thin shapes on each side of the head; the head, the hair and the face stay fully
+visible between them, with the same size. The eyes are closed in happy upward curves. The
+body stretches 1 block taller.
+Frame 7: the arms come down to shoulder height, the eyes are wide open, a small confident
+smile.
+Frame 8: an exact copy of the reference image.
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark. No
+fantasy, no armor, no weapons, no magic, no combat poses. Friendly and comic tone.

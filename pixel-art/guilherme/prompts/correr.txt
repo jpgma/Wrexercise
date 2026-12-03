@@ -1,0 +1,40 @@
+Animation sheet of the character in the attached reference image, for a pixel art game.
+
+LAYOUT: a grid of 4 columns and 2 rows of equal cells, exactly 8 frames, read left to right,
+top to bottom. Nothing else in the image: no extra frames, no numbers, no labels, no arrows,
+no grid lines, no cell borders, no floor, no shadow. Solid flat magenta background (#FF00FF)
+everywhere.
+
+CHARACTER: exactly the same character as in the reference in every frame: the same facing
+direction (do not turn the character), the same size, the same head size, the same body
+proportions, the same colors, the same near-black outline and the same pixel size. One pixel
+of the reference is one square block; every frame uses blocks of exactly that size. The
+character is centered horizontally in each cell, as tall as in the reference, with the soles
+of the feet on the same horizontal ground line in every cell, except where a frame below
+lifts the feet. All movements below are measured in those pixel blocks. Do not draw any card,
+ball, weight or bottle.
+
+ACTION: light athletic run in place, like a morning jog in the park, not a sprint, a seamless
+loop. The character does not travel across the cell. In every frame both elbows are bent at a
+right angle with the fists at the height of the lower chest, close to the body, and the torso
+leans 1 block forward. A knee lifts at most 3 blocks; in the air the feet are at most 2 blocks
+above the ground line. The strides must be clearly visible, not a 1-block tremor.
+Frame 1: the reference pose with the elbows bent and the torso leaning 1 block forward, both
+soles on the ground line.
+Frame 2: the right knee lifts forward, the left leg pushes back, the left fist swings forward,
+the right fist swings back. The whole body is 1 block higher.
+Frame 3: both feet off the ground, 2 blocks above the ground line, widest stride. The whole
+body is 2 blocks higher than in the reference.
+Frame 4: the right sole lands on the ground line, the left leg starts to come forward. The
+whole body is 1 block lower than in the reference.
+Frame 5: the same as frame 1.
+Frame 6: the same as frame 2, mirrored: the left knee forward, the right fist forward, the left
+fist back.
+Frame 7: the same as frame 3, mirrored: the left leg forward.
+Frame 8: the same as frame 4, mirrored: landing on the left sole.
+
+STYLE: contemporary urban pixel art for a cozy, playful fitness game, low top-down view.
+Every pixel is a crisp square block, all blocks the same size. Single-color near-black outline
+(#0e071b), flat shading with 3 tones per material, light from the top left. No anti-aliasing,
+no blur, no gradients, no glow, no rim light, no cast shadow, no text, no watermark. No
+fantasy, no armor, no weapons, no magic, no combat poses. Friendly and comic tone.
