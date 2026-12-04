@@ -7,9 +7,6 @@ dos quadros da folha (SEQUENCIA) e nas 8 direções: o oeste, o noroeste e o sud
 nordeste e o sudeste espelhados; a `barra` usa a direção sul em todas e a `largada`, o leste (ou o
 oeste espelhado).
 
-Folha parcial: enquanto faltar alguma tira de uma animação (em qualquer direção), ela entra
-provisória nas 8 direções, repetindo os quadros do `parado`. O que falta gerar está em RETOMAR.md.
-
 Uso: python montar.py   (exige Pillow e o pixel-plugin configurado; ver docs/avatar-kit.md §6)
 Gera uma camada e uma tag por animação e direção (por exemplo andar-south-east) e a tag `rotacao`,
 com um quadro por direção. Depois de montado, o .aseprite é a fonte da verdade do build.py.
@@ -69,18 +66,6 @@ UMA_DIRECAO = {
 }
 
 
-def falta(animacao: str) -> bool:
-    """Alguma tira que a animação usa, em alguma direção, ainda não foi gerada (ver RETOMAR.md).
-    A animação incompleta fica provisória nas 8 direções, para não misturar."""
-    usadas = {animacao} | {i[0] for i in SEQUENCIA.get(animacao, []) if isinstance(i, tuple)}
-    for tag in TAGS:
-        nome = UMA_DIRECAO.get(animacao, {}).get(tag, tag).replace("-", "")
-        origem = ESPELHO.get(nome, nome)
-        if any(not (QUADROS / f"{a}-{origem}.png").exists() for a in usadas):
-            return True
-    return False
-
-
 def tira(animacao: str, tag: str) -> list[Image.Image]:
     """Os quadros de 64×64 de uma tira, espelhados quando a direção sai de outra."""
     nome = tag.replace("-", "")
@@ -102,15 +87,8 @@ def tags() -> list[tuple[str, int, list[Image.Image]]]:
         q = Image.open(AQUI / "saida" / "rotations" / f"{origem}.png").convert("RGBA")
         rot.append(ImageOps.mirror(q) if origem != nome else q)
     out = [("rotacao", 200, rot)]
-    provisorias = set()
     for animacao, qt, ms in ANIMACOES:
         for tag in TAGS:
-            if falta(animacao):
-                # Folha parcial: a animação que ainda não foi gerada repete o `parado` da direção.
-                parado = tira("parado", tag)
-                out.append((f"{animacao}-{tag}", ms, [parado[i % len(parado)] for i in range(qt)]))
-                provisorias.add(animacao)
-                continue
             fonte = UMA_DIRECAO.get(animacao, {}).get(tag, tag)
             propria = tira(animacao, fonte)
             seq = [tira(i[0], fonte)[i[1]] if isinstance(i, tuple) else propria[i]
@@ -118,8 +96,6 @@ def tags() -> list[tuple[str, int, list[Image.Image]]]:
             if len(seq) != qt:
                 sys.exit(f"{animacao}-{tag}: esperado {qt} quadros; veio {len(seq)}")
             out.append((f"{animacao}-{tag}", ms, seq))
-    if provisorias:
-        print("provisórias (repetem o parado):", ", ".join(sorted(provisorias)))
     return out
 
 

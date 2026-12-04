@@ -1,8 +1,8 @@
 """Quadros de animação do avatar do Fillype a partir das folhas geradas no ChatGPT.
 
 Cada folha fica em fonte/chatgpt/<animacao>-<direcao>.png: uma grade de quadros sobre magenta,
-gerada com prompts/chatgpt.json (RETOMAR.md) e a referência saida/referencia/<direcao>.png. Como o
-pixel-art/base-masculino/gemini.py: a escala sai do quadro de calibração (a pose parada), as
+gerada com prompts/chatgpt.json (o prompt da animação mais a nota da direção, quando há) e a
+referência saida/referencia/<direcao>.png. Como o pixel-art/base-masculino/gemini.py: a escala sai do quadro de calibração (a pose parada), as
 pernas ficam no lugar das do quadro de calibração e os pulos continuam.
 
 Uso: python reducao.py [arquivo ...]   (sem argumentos: todas as folhas de fonte/chatgpt/)

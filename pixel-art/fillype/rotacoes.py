@@ -4,7 +4,7 @@
 Reduz as 8 figuras com a mesma escala para ALTURA px e grava:
 - saida/rotations/<direcao>.png: quadro de 64×64, pés na linha 45, centrado;
 - saida/referencia/<direcao>.png: a mesma pose num recorte de 48×64 ampliado 8× sobre magenta,
-  a imagem que vai anexada no ChatGPT para gerar cada animação (RETOMAR.md);
+  a imagem que vai anexada no ChatGPT para gerar cada animação (prompts/chatgpt.json);
 - preview/rotacao-6x.png: as 8 direções e o base masculino embaixo, para comparar o tamanho.
 
 Uso: python rotacoes.py   (exige Pillow)
