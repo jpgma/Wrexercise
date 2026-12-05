@@ -6,12 +6,14 @@ referência saida/referencia/<direcao>.png. Como o pixel-art/base-masculino/gemi
 pernas ficam no lugar das do quadro de calibração e os pulos continuam.
 
 Uso: python reducao.py [arquivo ...]   (sem argumentos: todas as folhas de fonte/chatgpt/)
-Gera saida/quadros/<animacao>-<direcao>.png (64×64 por quadro, lado a lado) e
-preview/<animacao>-<direcao>-6x.png (a pose parada e os quadros).
+Gera saida/quadros/<animacao>-<direcao>.png (64×64 por quadro, lado a lado),
+saida/quadros/<animacao>-<direcao>.json (onde cada recorte da folha foi parar no quadro de 64, para o
+montar_hd.py) e preview/<animacao>-<direcao>-6x.png (a pose parada e os quadros).
 """
 
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 
@@ -32,8 +34,8 @@ QUADROS = {
     "volei": 8, "manchete": 6, "futebol": 9, "chutar": 8, "luta": 8, "largada": 8,
 }
 EXTRAS = {
-    "musculacao": ["#ff684a", "#c4432c"],
-    "ciclismo": ["#ff684a", "#c4432c", "#5f6783"],
+    "musculacao": ["#2ec4a0", "#1d8a72"],
+    "ciclismo": ["#2ec4a0", "#1d8a72", "#5f6783"],
     "natacao": ["#4aa8ff", "#2f7fd6", "#a58cf4", "#4b35a6"],
     "volei": ["#ffd34e", "#4aa8ff"],
 }
@@ -88,6 +90,7 @@ def processar(arq: pathlib.Path) -> None:
     ox1 = round(CENTRO_X - largura1 / 2 + 0.01)
     pernas1 = ox1 + (centro_pernas(celulas[k][2], y1max) - x1min) / escala
     chao1 = set()
+    colocacao: dict[int, dict] = {}
     for i in sorted(range(n), key=lambda i: i != k):
         x0, y0, m, xmin, ymin, xmax, ymax = celulas[i]
         tw = round((xmax - xmin) / escala)
@@ -114,11 +117,19 @@ def processar(arq: pathlib.Path) -> None:
                  if 0 <= ox + tx < QUADRO and 0 <= oy + ty < QUADRO}
         desenhar(q, grade, ox, oy)
         if i in NO_CHAO.get(animacao, ()):
-            q = q.transform(q.size, Image.AFFINE, (1, 0, 0, 0, 1, q.getbbox()[3] - (PE_Y + 1)))
+            sobe = q.getbbox()[3] - (PE_Y + 1)
+            q = q.transform(q.size, Image.AFFINE, (1, 0, 0, 0, 1, sobe))
+            oy -= sobe
+        colocacao[i] = {"celula": [x0, y0, cw, ch], "origem": [xmin, ymin], "caixa": [xmin, ymin, xmax, ymax],
+                        "pos": [ox, oy]}
         tira.paste(q, (i * QUADRO, 0))
 
     SAIDA.mkdir(parents=True, exist_ok=True)
     tira.save(SAIDA / f"{animacao}-{direcao}.png")
+    (SAIDA / f"{animacao}-{direcao}.json").write_text(json.dumps({
+        "fonte": f"fonte/chatgpt/{arq.name}", "escala": escala, "area_min": area_min,
+        "cores": cor.cores, "calibrada": cor.calibrada,
+        "quadros": [colocacao[i] for i in range(n)]}), encoding="utf-8")
     p = Image.new("RGBA", (CELULA * (n + 1), CELULA), (0x22, 0x26, 0x33, 255))
     p.alpha_composite(ref.crop((OX, OY, OX + CELULA, OY + CELULA)), (0, 0))
     for i in range(n):

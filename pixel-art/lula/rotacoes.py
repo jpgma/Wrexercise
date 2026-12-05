@@ -2,7 +2,8 @@
 4 colunas × 2 linhas sobre magenta, na ordem de DIRECOES).
 
 Reduz as 8 figuras com a mesma escala para ALTURA px e grava:
-- saida/rotations/<direcao>.png: quadro de 64×64, pés na linha 45, centrado;
+- saida/rotations/<direcao>.png: quadro de 64×64, pés na linha 45, centrado (e o .json com o
+  lugar do recorte da fonte no quadro, para o montar_hd.py);
 - saida/referencia/<direcao>.png: a mesma pose num recorte de 48×64 ampliado 8× sobre magenta,
   a imagem que vai anexada no ChatGPT para gerar cada animação (prompts/chatgpt.json);
 - preview/rotacao-6x.png: as 8 direções e o base masculino embaixo, para comparar o tamanho.
@@ -12,6 +13,7 @@ Uso: python rotacoes.py   (exige Pillow)
 
 from __future__ import annotations
 
+import json
 import pathlib
 
 from PIL import Image
@@ -50,8 +52,14 @@ def main() -> None:
         by = ymax - th * escala
         grade = limpar(reduzir(px, x0, y0, m, bx, by, tw, th, escala, cor), cor.isoladas_ok)
         q = Image.new("RGBA", (QUADRO, QUADRO), (0, 0, 0, 0))
-        desenhar(q, grade, round(CENTRO_X - tw / 2 + 0.01), PE_Y + 1 - th)
+        ox, oy = round(CENTRO_X - tw / 2 + 0.01), PE_Y + 1 - th
+        desenhar(q, grade, ox, oy)
         q.save(AQUI / "saida" / "rotations" / f"{nome}.png")
+        (AQUI / "saida" / "rotations" / f"{nome}.json").write_text(json.dumps({
+            "fonte": "fonte/base.png", "escala": escala, "area_min": 200,
+            "cores": cor.cores, "calibrada": cor.calibrada,
+            "quadros": [{"celula": [x0, y0, cw, ch], "origem": [bx, by], "caixa": [xmin, ymin, xmax, ymax],
+                         "pos": [ox, oy]}]}), encoding="utf-8")
         faixa.paste(q.crop((OX, OY, OX + CELULA, OY + CELULA)), (i * CELULA, 0))
         ref = Image.new("RGBA", (CELULA, QUADRO), MAGENTA)
         ref.alpha_composite(q.crop((OX, 0, OX + CELULA, QUADRO)))

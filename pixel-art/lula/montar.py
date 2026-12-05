@@ -17,6 +17,7 @@ from __future__ import annotations
 import pathlib
 import sys
 import tempfile
+from functools import cache
 
 from PIL import Image, ImageOps
 
@@ -66,47 +67,59 @@ UMA_DIRECAO = {
 }
 
 
-def tira(animacao: str, tag: str) -> list[Image.Image]:
-    """Os quadros de 64×64 de uma tira, espelhados quando a direção sai de outra."""
+def origem(tag: str) -> tuple[str, bool]:
+    """O arquivo de onde sai a direção da tag e se ele entra espelhado."""
     nome = tag.replace("-", "")
-    origem = ESPELHO.get(nome, nome)
-    arq = QUADROS / f"{animacao}-{origem}.png"
-    if not arq.exists():
-        sys.exit(f"falta {arq.relative_to(AQUI)}: rode reducao.py")
-    img = Image.open(arq).convert("RGBA")
-    quadros = [img.crop((i * QUADRO, 0, (i + 1) * QUADRO, QUADRO)) for i in range(img.width // QUADRO)]
-    return [ImageOps.mirror(q) for q in quadros] if origem != nome else quadros
+    arq = ESPELHO.get(nome, nome)
+    return arq, arq != nome
+
+
+def sequencia(animacao: str, tag: str) -> list[tuple[str, str, int, bool]]:
+    """(tira, direção do arquivo, índice na tira, espelhado) de cada quadro da tag."""
+    arq, espelhado = origem(UMA_DIRECAO.get(animacao, {}).get(tag, tag))
+    itens = SEQUENCIA.get(animacao)
+    if itens is None:
+        caminho = QUADROS / f"{animacao}-{arq}.png"
+        if not caminho.exists():
+            sys.exit(f"falta {caminho.relative_to(AQUI)}: rode reducao.py")
+        itens = range(Image.open(caminho).width // QUADRO)
+    return [(i[0], arq, i[1], espelhado) if isinstance(i, tuple) else (animacao, arq, i, espelhado) for i in itens]
+
+
+@cache
+def tira(animacao: str, arq: str) -> list[Image.Image]:
+    """Os quadros de 64×64 de uma tira do reducao.py."""
+    caminho = QUADROS / f"{animacao}-{arq}.png"
+    if not caminho.exists():
+        sys.exit(f"falta {caminho.relative_to(AQUI)}: rode reducao.py")
+    img = Image.open(caminho).convert("RGBA")
+    return [img.crop((i * QUADRO, 0, (i + 1) * QUADRO, QUADRO)) for i in range(img.width // QUADRO)]
 
 
 def tags() -> list[tuple[str, int, list[Image.Image]]]:
     """(nome da tag, ms, quadros), na ordem da folha."""
     rot = []
     for tag in TAGS:
-        nome = tag.replace("-", "")
-        origem = ESPELHO.get(nome, nome)
-        q = Image.open(AQUI / "saida" / "rotations" / f"{origem}.png").convert("RGBA")
-        rot.append(ImageOps.mirror(q) if origem != nome else q)
+        arq, espelhado = origem(tag)
+        q = Image.open(AQUI / "saida" / "rotations" / f"{arq}.png").convert("RGBA")
+        rot.append(ImageOps.mirror(q) if espelhado else q)
     out = [("rotacao", 200, rot)]
     for animacao, qt, ms in ANIMACOES:
         for tag in TAGS:
-            fonte = UMA_DIRECAO.get(animacao, {}).get(tag, tag)
-            propria = tira(animacao, fonte)
-            seq = [tira(i[0], fonte)[i[1]] if isinstance(i, tuple) else propria[i]
-                   for i in SEQUENCIA.get(animacao, range(len(propria)))]
+            seq = [ImageOps.mirror(tira(t, a)[i]) if esp else tira(t, a)[i] for t, a, i, esp in sequencia(animacao, tag)]
             if len(seq) != qt:
                 sys.exit(f"{animacao}-{tag}: esperado {qt} quadros; veio {len(seq)}")
             out.append((f"{animacao}-{tag}", ms, seq))
     return out
 
 
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")
-    lista = tags()
+def gravar(saida: pathlib.Path, lista: list[tuple[str, int, list[Image.Image]]], lado: int) -> int:
+    """Grava um .aseprite de quadros lado×lado, numa camada só, com uma tag por item da lista."""
     with Aseprite() as a, tempfile.TemporaryDirectory() as t:
         tmp = pathlib.Path(t)
-        r = a("create_canvas", width=QUADRO, height=QUADRO, color_mode="rgb")
-        SAIDA.parent.mkdir(exist_ok=True)
-        s = str(SAIDA)
+        r = a("create_canvas", width=lado, height=lado, color_mode="rgb")
+        saida.parent.mkdir(parents=True, exist_ok=True)
+        s = str(saida)
         a("save_as", sprite_path=r["file_path"], output_path=s)
         padrao = a("get_sprite_info", sprite_path=s)["layers"]
         a("add_layer", sprite_path=s, layer_name=CAMADA)
@@ -125,7 +138,7 @@ def main() -> None:
                 png = tmp / "quadro.png"
                 q.save(png)
                 a("import_image", sprite_path=s, image_path=str(png), layer_name=CAMADA, frame_number=i)
-                print(f"quadro {i}/{total}", end="\r", flush=True)
+                print(f"{saida.name}: quadro {i}/{total}", end="\r", flush=True)
         print()
         # As tags vêm depois de todos os quadros: uma tag que termina no último quadro cresce a cada add_frame.
         inicio = 1
@@ -133,6 +146,13 @@ def main() -> None:
             a("create_tag", sprite_path=s, tag_name=nome, from_frame=inicio, to_frame=inicio + len(quadros) - 1,
               direction="forward")
             inicio += len(quadros)
+    return total
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    lista = tags()
+    total = gravar(SAIDA, lista, QUADRO)
     print(f"gerado: {SAIDA.relative_to(AQUI)} ({total} quadros, {len(lista)} tags)")
 
 
