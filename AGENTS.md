@@ -68,7 +68,7 @@ Próximo treino (ADR 0075): uma Provocação aceita só vale no primeiro treino 
 
 `Correcao` (ADR 0068): o proprietário ou um administrador corrige a duração da atividade de outra pessoa, com justificativa. Vale também para atividade `Verificada`; não vale para `Rejeitada` nem `Anulada`. Todo o grupo vê a correção na atividade. Na interface, o botão é "Corrigir duração".
 
-`Fadiga` (ADR 0059, 0089): debuff de quem recusa, deixa expirar ou não cumpre uma Provocação recebida. Os próximos dias verificados rendem metade da base de Energia: 3 cargas na recusa e na expiração, 2 na falha. Recusar com FADIGA soma 1, até 5. Cumprir uma carta recebida tira 1. Com FADIGA, a pessoa não joga Provocações (`FADIGA_ATIVA`), e o grupo vê a bateria fraca na praça e o motivo no Foco. Na interface: "FADIGA", "Sem gás · N treinos pra recarregar", "Quem não aguenta, não provoca".
+`Fadiga` (ADR 0059, 0089, 0095): debuff de quem recusa, deixa expirar ou não cumpre uma Provocação recebida. Os próximos dias verificados não rendem Energia do treino (nem a base, nem os bônus; meta, cartas e Convocações continuam): 3 cargas na recusa e na expiração, 2 na falha. Recusar com FADIGA soma 1, até 5. Cumprir uma carta recebida tira 1. Com FADIGA, a pessoa não joga Provocações (`FADIGA_ATIVA`), e o grupo vê a bateria fraca na praça e o motivo no Foco. Na interface: "FADIGA", "Sem gás · N treinos pra recarregar", "Quem não aguenta, não provoca".
 
 `Revanche` (ADR 0089): quem teve a carta recusada recebe o preço inteiro de volta e pode mandar outra carta a essa pessoa sem esperar as 24 horas, uma vez. Na interface: "Revanche liberada".
 

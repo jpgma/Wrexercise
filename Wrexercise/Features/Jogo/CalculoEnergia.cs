@@ -21,7 +21,7 @@ internal sealed record AtividadeEnergia(
 /// <param name="Fusao">Se a Jogada juntou duas Provocações (decisão 0070).</param>
 internal sealed record RecompensaJogada(int Preco, bool ComoDestinatario, bool Aposta = false, bool Fusao = false);
 
-/// <param name="Fadiga">O que a FADIGA deixou de render, como valor negativo (decisão 0059).</param>
+/// <param name="Fadiga">O que a FADIGA deixou de render, como valor negativo (decisões 0059 e 0095).</param>
 /// <param name="Despertador">O que rendeu acordar colegas com a Cutucada (decisão 0063).</param>
 /// <param name="Devolucoes">Metade do preço das cartas enviadas e não cumpridas (decisão 0087).</param>
 /// <param name="Convocacoes">As recompensas e as devoluções das Convocações (decisão 0091).</param>
@@ -90,7 +90,7 @@ internal static class CalculoEnergia
     /// <param name="rivaisVencidos">
     /// Quantas vezes a pessoa venceu o Rival que escolheu. Cada grupo conta à parte (decisão 0038).
     /// </param>
-    /// <param name="diasComFadiga">Os dias pagos que rendem só metade da base (<see cref="Fadiga"/>).</param>
+    /// <param name="diasComFadiga">Os dias pagos que gastaram uma carga de FADIGA (<see cref="Fadiga"/>).</param>
     /// <param name="despertares">Quantos colegas cutucados voltaram a treinar (<see cref="Despertador"/>).</param>
     /// <param name="devolucoes">A soma das devoluções das cartas enviadas e não cumpridas (<see cref="GetDevolucao"/>).</param>
     /// <param name="convocacoes">A Energia das Convocações (<see cref="ConvocacaoCarregada.GetEnergia"/>).</param>
@@ -99,11 +99,12 @@ internal static class CalculoEnergia
         IReadOnlyList<DesafioDaPessoa> desafios,
         IReadOnlyList<RecompensaJogada>? jogadas = null,
         int rivaisVencidos = 0,
-        int diasComFadiga = 0,
+        IReadOnlyCollection<DiaVerificado>? diasComFadiga = null,
         int despertares = 0,
         int devolucoes = 0,
         int convocacoes = 0)
     {
+        var bonus = GetBonusPorAtividade(atividades);
         var melhorSequencia = desafios
             .Select(d => CalculoSemanaDesafio.GetMelhorSequencia(d.SemanasCumpridas))
             .DefaultIfEmpty(0)
@@ -111,13 +112,13 @@ internal static class CalculoEnergia
 
         return new EnergiaGanha(
             CountBase(atividades) * PorDia,
-            CalculateBonus(atividades),
+            bonus.Sum(),
             CountSemanasCumpridas(desafios) * PorMeta,
             MarcosSequencia.Where(m => melhorSequencia >= m.Semanas).Sum(m => m.Energia),
             desafios.Count(d => d.IsConcluido()) * PorDesafioConcluido,
             (jogadas ?? []).Sum(GetRecompensa),
             rivaisVencidos * ResultadoRival.Energia,
-            -diasComFadiga * Fadiga.Desconto,
+            -GetDescontoFadiga(atividades, bonus, diasComFadiga ?? []),
             despertares * PorDespertar,
             devolucoes,
             convocacoes);
@@ -149,17 +150,18 @@ internal static class CalculoEnergia
     /// Toda atividade não rejeitada ocupa a sua posição, mas só as verificadas recebem o crédito.
     /// Assim, se uma pendente for rejeitada, a seguinte passa a ganhar o bônus.
     /// </summary>
-    private static int CalculateBonus(IReadOnlyList<AtividadeEnergia> atividades)
+    private static int[] GetBonusPorAtividade(IReadOnlyList<AtividadeEnergia> atividades)
     {
+        var pagos = new int[atividades.Count];
         var semanas = new HashSet<DateOnly>();
         var dias = new HashSet<DateOnly>();
         var diasComBonusCedo = new HashSet<DateOnly>();
         var diasComBonusFimDeSemana = new HashSet<DateOnly>();
         var tiposPorSemana = new Dictionary<DateOnly, HashSet<string>>();
 
-        var total = 0;
-        foreach (var atividade in atividades)
+        for (var i = 0; i < atividades.Count; i++)
         {
+            var atividade = atividades[i];
             var dia = DateOnly.FromDateTime(atividade.InicioLocal);
             var semana = GetSegunda(dia);
             var bonus = 0;
@@ -208,11 +210,45 @@ internal static class CalculoEnergia
 
             if (atividade.Verificada)
             {
-                total += Math.Min(bonus, TetoBonus);
+                pagos[i] = Math.Min(bonus, TetoBonus);
             }
         }
 
-        return total;
+        return pagos;
+    }
+
+    /// <summary>
+    /// O que a FADIGA deixa de pagar. Desde <see cref="Fadiga.InicioRegras3"/>, o dia com FADIGA não rende nada do
+    /// treino: nem a base, nem os bônus das atividades dele no grupo (decisão 0095). Os bônus ainda ocupam a posição
+    /// deles, então nenhuma outra atividade os toma. Os dias verificados antes perdem só
+    /// <see cref="Fadiga.DescontoAntigo"/> (decisão 0059), para que a Energia já ganha não diminua.
+    /// </summary>
+    /// <param name="bonus">O bônus pago a cada atividade, na mesma ordem de <paramref name="atividades"/>.</param>
+    private static int GetDescontoFadiga(
+        IReadOnlyList<AtividadeEnergia> atividades,
+        int[] bonus,
+        IReadOnlyCollection<DiaVerificado> dias)
+    {
+        var desconto = 0;
+        foreach (var dia in dias)
+        {
+            if (dia.VerificadoEm < Fadiga.InicioRegras3)
+            {
+                desconto += Fadiga.DescontoAntigo;
+                continue;
+            }
+
+            desconto += PorDia;
+            for (var i = 0; i < atividades.Count; i++)
+            {
+                if (atividades[i].GrupoId == dia.GrupoId && DateOnly.FromDateTime(atividades[i].InicioLocal) == dia.Dia)
+                {
+                    desconto += bonus[i];
+                }
+            }
+        }
+
+        return desconto;
     }
 
     /// <summary>

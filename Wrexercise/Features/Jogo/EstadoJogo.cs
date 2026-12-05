@@ -11,7 +11,7 @@ internal sealed record CartaComprada(Guid Id, string Codigo, int Preco, DateTime
 /// Dentro de uma transação que travou a linha do usuário, o saldo fica estável até o fim dela.
 /// </summary>
 /// <param name="FadigaRestante">
-/// Quantos dos próximos dias verificados ainda rendem metade da base (decisões 0059 e 0089). Com FADIGA, a pessoa
+/// Quantos dos próximos dias verificados ainda não rendem nada do treino (decisões 0059, 0089 e 0095). Com FADIGA, a pessoa
 /// não joga Provocações.
 /// </param>
 internal sealed record EstadoJogo(
@@ -96,7 +96,7 @@ internal sealed record EstadoJogo(
         var energiaConvocacoes = convocacoes.Sum(c => c.GetEnergia(usuarioId));
 
         var ganha = CalculoEnergia.Calcular(
-            atividades, desafios, recompensas, rivaisVencidos, fadiga.DiasComFadiga, despertares, devolucoes,
+            atividades, desafios, recompensas, rivaisVencidos, fadiga.Dias, despertares, devolucoes,
             energiaConvocacoes);
         return new EstadoJogo(usuarioId, ganha, cartas, jogadas, fadiga.Restantes, convocacoes);
     }

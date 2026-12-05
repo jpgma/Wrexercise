@@ -24,7 +24,7 @@ export type DetalhamentoEnergia = {
 type Energia = {
   saldo: number;
   detalhamento: DetalhamentoEnergia;
-  /** Quantos dos próximos treinos verificados ainda rendem metade da base (0 a 3). */
+  /** Quantos dos próximos treinos verificados ainda não rendem EN, nem a base nem os bônus (0 a 5). */
   fadigaRestante: number;
 };
 
@@ -37,7 +37,7 @@ export const fadigaTeto = 5;
 export const avisoFadigaAplicada = getAvisoFadigaAplicada(fadigaCargas);
 
 function getAvisoFadigaAplicada(treinos: number): string {
-  return `FADIGA! Seus próximos ${treinos} treinos renderão metade da EN, e você fica sem jogar Provocações até recarregar.`;
+  return `FADIGA! Seus próximos ${treinos} treinos não rendem EN, e você fica sem jogar Provocações até recarregar.`;
 }
 
 export function useEnergia() {
@@ -71,7 +71,7 @@ function getAvisoFadiga(antes: number, agora: number): string {
   if (agora > antes) {
     return antes === 0
       ? getAvisoFadigaAplicada(agora)
-      : `FADIGA: agora são ${agora} treinos com −50% EN.`;
+      : `FADIGA: agora são ${agora} treinos sem EN.`;
   }
   if (agora === 0) {
     return "⚡ Recarregado! Seus treinos voltaram a render EN normalmente.";

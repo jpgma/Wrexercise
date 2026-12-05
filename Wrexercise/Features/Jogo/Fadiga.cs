@@ -28,11 +28,14 @@ internal sealed record GatilhoFadiga(
     Guid? JogadaId = null,
     Guid? ConvocacaoId = null);
 
-/// <param name="DiasComFadiga">Os dias pagos que renderam só metade da base.</param>
-/// <param name="Restantes">Quantos dos próximos dias verificados ainda vão render metade (0 a <see cref="Fadiga.Teto"/>).</param>
+/// <param name="DiasComFadiga">Os dias pagos que gastaram uma carga.</param>
+/// <param name="Restantes">Quantos dos próximos dias verificados ainda vão ter FADIGA (0 a <see cref="Fadiga.Teto"/>).</param>
 /// <param name="Causa">Com FADIGA ativa: o último gatilho que deu ou somou cargas.</param>
 internal sealed record ResultadoFadiga(int DiasComFadiga, int Restantes, GatilhoFadiga? Causa = null)
 {
+    /// <summary>Os dias pagos que gastaram uma carga, para saber quanto cada um deixou de render.</summary>
+    public IReadOnlyList<DiaVerificado> Dias { get; init; } = [];
+
     // A causa só serve para mostrar ao grupo: dois resultados com as mesmas cargas valem o mesmo.
     public bool Equals(ResultadoFadiga? other) =>
         other is not null && DiasComFadiga == other.DiasComFadiga && Restantes == other.Restantes;
@@ -41,8 +44,8 @@ internal sealed record ResultadoFadiga(int DiasComFadiga, int Restantes, Gatilho
 }
 
 /// <summary>
-/// A FADIGA (docs/gamificacao.md §5.4 e decisões 0059 e 0089), calculada na leitura. Recusar, deixar expirar ou não
-/// cumprir uma Provocação recebida faz os próximos dias com atividade verificada renderem metade da base.
+/// A FADIGA (docs/gamificacao.md §5.4 e decisões 0059, 0089 e 0095), calculada na leitura. Recusar, deixar expirar ou
+/// não cumprir uma Provocação recebida faz os próximos dias com atividade verificada não renderem a base nem os bônus.
 /// </summary>
 /// <remarks>
 /// Os eventos seguem o <c>verified_at</c> de cada dia, que é gravado uma vez e nunca muda. Um dia só fica com
@@ -69,8 +72,18 @@ internal static class Fadiga
     /// </summary>
     public static readonly DateTimeOffset InicioRegras2 = new(2026, 11, 24, 0, 0, 0, TimeSpan.FromHours(-3));
 
-    /// <summary>O quanto um dia com FADIGA deixa de render: metade da base, com o resultado arredondado para baixo.</summary>
-    public const int Desconto = CalculoEnergia.PorDia - CalculoEnergia.PorDia / 2;
+    /// <summary>
+    /// Desde quando o dia com FADIGA não rende nada do treino: nem a base, nem os bônus (decisão 0095). Os dias
+    /// verificados antes continuam com a regra antiga, <see cref="DescontoAntigo"/>, para que a Energia já ganha
+    /// não diminua.
+    /// </summary>
+    public static readonly DateTimeOffset InicioRegras3 = new(2026, 12, 5, 0, 0, 0, TimeSpan.FromHours(-3));
+
+    /// <summary>
+    /// O quanto um dia com FADIGA verificado antes de <see cref="InicioRegras3"/> deixou de render: metade da base,
+    /// com o resultado arredondado para baixo (decisão 0059).
+    /// </summary>
+    public const int DescontoAntigo = CalculoEnergia.PorDia - CalculoEnergia.PorDia / 2;
 
     /// <summary>Compatível com a regra antiga: só os instantes, todos como recusa.</summary>
     public static ResultadoFadiga Calcular(IEnumerable<DateTimeOffset> gatilhos, IEnumerable<DiaVerificado> dias) =>
@@ -101,7 +114,7 @@ internal static class Fadiga
             .ThenBy(e => e.Ordem);
 
         var restantes = 0;
-        var diasComFadiga = 0;
+        var diasComFadiga = new List<DiaVerificado>();
         GatilhoFadiga? causa = null;
         foreach (var evento in eventos)
         {
@@ -121,7 +134,7 @@ internal static class Fadiga
                     restantes--;
                     if (dia.Pago)
                     {
-                        diasComFadiga++;
+                        diasComFadiga.Add(dia);
                     }
                 }
             }
@@ -131,7 +144,7 @@ internal static class Fadiga
             }
         }
 
-        return new ResultadoFadiga(diasComFadiga, restantes, restantes > 0 ? causa : null);
+        return new ResultadoFadiga(diasComFadiga.Count, restantes, restantes > 0 ? causa : null) { Dias = diasComFadiga };
     }
 
     /// <summary>As cargas depois de um gatilho.</summary>

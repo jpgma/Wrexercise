@@ -59,7 +59,7 @@ internal sealed record EnergiaDetalhamentoResponse(
     int Devolucoes = 0,
     int Convocacoes = 0);
 
-/// <param name="FadigaRestante">Quantos dos próximos dias verificados ainda rendem metade da base (0 a 3).</param>
+/// <param name="FadigaRestante">Quantos dos próximos dias verificados ainda não rendem nada do treino (0 a 5).</param>
 internal sealed record EnergiaResponse(int Saldo, EnergiaDetalhamentoResponse Detalhamento, int FadigaRestante = 0);
 
 internal sealed record CartaCatalogoResponse(string Codigo, string Nome, string Tipo, int Preco, string Efeito);

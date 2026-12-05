@@ -1,6 +1,6 @@
 # 0089 — FADIGA visível ao grupo e recusa com mais peso
 
-**Status:** DECIDIDA. Complementa `0059-fadiga.md` (cargas, acúmulo, redenção) e `0087-meia-devolucao-da-carta.md` (a recusa devolve o preço inteiro). Muda o limite de 1 carta por par a cada 24 horas (`gamificacao.md` §6.3) com a Revanche.
+**Status:** DECIDIDA. O efeito por dia mudou na `0095-fadiga-sem-energia.md` (o dia com FADIGA não rende base nem bônus). Complementa `0059-fadiga.md` (cargas, acúmulo, redenção) e `0087-meia-devolucao-da-carta.md` (a recusa devolve o preço inteiro). Muda o limite de 1 carta por par a cada 24 horas (`gamificacao.md` §6.3) com a Revanche.
 
 ## Contexto
 

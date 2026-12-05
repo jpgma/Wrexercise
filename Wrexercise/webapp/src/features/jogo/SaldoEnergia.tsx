@@ -25,8 +25,8 @@ export function FadigaExplicada() {
   if (restante <= 0) return null;
   const treinos =
     restante === 1
-      ? "próximo treino verificado rende"
-      : `próximos ${restante} treinos verificados rendem`;
+      ? "Seu próximo treino verificado não rende"
+      : `Seus próximos ${restante} treinos verificados não rendem`;
 
   return (
     <>
@@ -40,8 +40,9 @@ export function FadigaExplicada() {
       </button>
       <Dialog open={aberta} title="Fadiga" onClose={() => setAberta(false)}>
         <p className="text-sm">
-          Seu {treinos} metade da EN. A Energia que você já tem não muda, e o
-          treino conta normalmente no desafio.
+          {treinos} EN, nem os bônus. A Energia que você já tem não muda, e o
+          treino conta normalmente no desafio. Metas, cartas cumpridas e
+          Convocações continuam rendendo.
         </p>
         <p className="mt-3 text-sm">
           Sem gás, você não joga Provocações até recarregar, e o grupo vê a
@@ -61,17 +62,17 @@ export function FadigaExplicada() {
 }
 
 /**
- * A FADIGA ativa: bateria fraca e quantos treinos ainda rendem metade (decisão 0059). Sem FADIGA, não aparece.
+ * A FADIGA ativa: bateria fraca e quantos treinos ainda não rendem EN (decisões 0059 e 0095). Sem FADIGA, não aparece.
  * O aviso de mudança vem do toast; o selo não é uma região viva.
  */
 function SeloFadiga({ restante }: { restante: number }) {
   if (restante <= 0) return null;
-  const treinos = restante === 1 ? "1 treino" : `${restante} treinos`;
+  const aviso =
+    restante === 1
+      ? "FADIGA: seu próximo treino não rende EN."
+      : `FADIGA: seus próximos ${restante} treinos não rendem EN.`;
   return (
-    <span
-      className="chip chip-danger gap-1 text-xs uppercase"
-      title={`FADIGA: seus próximos ${treinos} rendem 50% menos EN.`}
-    >
+    <span className="chip chip-danger gap-1 text-xs uppercase" title={aviso}>
       <img
         src="/fadiga.png"
         alt=""
@@ -79,9 +80,7 @@ function SeloFadiga({ restante }: { restante: number }) {
         height={16}
         className="shrink-0 [image-rendering:pixelated]"
       />
-      <span className="sr-only">
-        FADIGA: seus próximos {treinos} rendem 50% menos EN.
-      </span>
+      <span className="sr-only">{aviso}</span>
       <span aria-hidden="true">
         Fadiga <span className="font-score font-normal">{restante}</span>
       </span>
@@ -120,7 +119,7 @@ const origens: { chave: keyof DetalhamentoEnergia; rotulo: string }[] = [
     chave: "devolucoes",
     rotulo: "Cartas não cumpridas (metade de volta; recusadas, tudo)",
   },
-  { chave: "fadiga", rotulo: "FADIGA (treinos com −50%)" },
+  { chave: "fadiga", rotulo: "FADIGA (treinos sem EN)" },
 ];
 
 /** Seção do Perfil: saldo e de onde veio a Energia ganha. */
@@ -147,11 +146,9 @@ export function EnergiaPerfil() {
             <p className="mt-3 flex items-center gap-2 text-sm">
               <SeloFadiga restante={energia.data.fadigaRestante} />
               <span aria-hidden="true" className="text-muted">
-                Seus próximos{" "}
                 {energia.data.fadigaRestante === 1
-                  ? "treino rende"
-                  : `${energia.data.fadigaRestante} treinos rendem`}{" "}
-                50% menos EN.
+                  ? "Seu próximo treino não rende EN."
+                  : `Seus próximos ${energia.data.fadigaRestante} treinos não rendem EN.`}
               </span>
             </p>
           )}

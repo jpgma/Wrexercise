@@ -30,6 +30,7 @@ public class FadigaTests
         var dias = new[] { Dia(1, 24), Dia(2, 48), Dia(3, 72), Dia(4, 96) };
 
         Assert.Equal(new ResultadoFadiga(3, 0), Fadiga.Calcular([Hora(0)], dias));
+        Assert.Equal(dias[..3], Fadiga.Calcular([Hora(0)], dias).Dias);
         Assert.Equal(new ResultadoFadiga(2, 1), Fadiga.Calcular([Hora(0)], dias[..2]));
     }
 
@@ -190,16 +191,52 @@ public class FadigaTests
     }
 
     [Fact]
-    public void Desconto_EMetadeDaBaseArredondadaParaBaixo() =>
-        Assert.Equal(CalculoEnergia.PorDia - CalculoEnergia.PorDia / 2, Fadiga.Desconto);
+    public void DescontoAntigo_EMetadeDaBaseArredondadaParaBaixo() =>
+        Assert.Equal(CalculoEnergia.PorDia - CalculoEnergia.PorDia / 2, Fadiga.DescontoAntigo);
 
     [Fact]
-    public void CalculoEnergia_FadigaSoReduzABase()
+    public void CalculoEnergia_DiaVerificadoAntesDaRegraNova_PerdeSoMetadeDaBase()
     {
+        var antes = Fadiga.InicioRegras3.AddHours(-1);
+        var dias = new DiaVerificado[]
+        {
+            new(GrupoA, new DateOnly(2026, 12, 2), antes.AddDays(-2)),
+            new(GrupoA, new DateOnly(2026, 12, 3), antes.AddDays(-1)),
+            new(GrupoA, new DateOnly(2026, 12, 4), antes),
+        };
         var semFadiga = CalculoEnergia.Calcular([], [], [new(45, ComoDestinatario: true)], rivaisVencidos: 1);
-        var comFadiga = CalculoEnergia.Calcular([], [], [new(45, ComoDestinatario: true)], rivaisVencidos: 1, diasComFadiga: 3);
+        var comFadiga = CalculoEnergia.Calcular(
+            [], [], [new(45, ComoDestinatario: true)], rivaisVencidos: 1, diasComFadiga: dias);
 
-        Assert.Equal(semFadiga with { Fadiga = -15 }, comFadiga);
-        Assert.Equal(semFadiga.Total - 15, comFadiga.Total);
+        Assert.Equal(semFadiga with { Fadiga = -3 * Fadiga.DescontoAntigo }, comFadiga);
+    }
+
+    [Fact]
+    public void CalculoEnergia_DiaComFadiga_NaoRendeBaseNemBonusEOResto()
+    {
+        // Segunda-feira, depois da regra nova: dois treinos no grupo A, com FADIGA, e um no grupo B, sem.
+        var segunda = new DateOnly(2026, 12, 7);
+        var atividades = new AtividadeEnergia[]
+        {
+            // Primeira da semana 3 + dia novo 3 + antes das 6 5 + ao vivo 3 = 14, até o teto de 10.
+            new(segunda.ToDateTime(new TimeOnly(5, 0)), "Corrida", true, GrupoA, AoVivo: true),
+            // Tipo novo: 5.
+            new(segunda.ToDateTime(new TimeOnly(18, 0)), "Ciclismo", true, GrupoA),
+            // Tipo novo: 5, no grupo sem FADIGA.
+            new(segunda.ToDateTime(new TimeOnly(19, 0)), "Caminhada", true, GrupoB),
+            // Dia novo: 3, no dia seguinte, sem FADIGA.
+            new(segunda.AddDays(1).ToDateTime(new TimeOnly(19, 0)), "Corrida", true, GrupoA),
+        };
+        DiaVerificado[] dias = [new(GrupoA, segunda, Fadiga.InicioRegras3.AddDays(2).AddHours(10))];
+
+        var semFadiga = CalculoEnergia.Calcular(atividades, [], [new(45, ComoDestinatario: true)]);
+        var comFadiga = CalculoEnergia.Calcular(
+            atividades, [], [new(45, ComoDestinatario: true)], diasComFadiga: dias);
+
+        Assert.Equal(3 * CalculoEnergia.PorDia, comFadiga.Atividades);
+        Assert.Equal(10 + 5 + 5 + 3, comFadiga.Bonus);
+        Assert.Equal(semFadiga with { Fadiga = -(CalculoEnergia.PorDia + 10 + 5) }, comFadiga);
+        // A carta cumprida com FADIGA ainda rende.
+        Assert.Equal(45, comFadiga.Jogadas);
     }
 }

@@ -68,7 +68,7 @@ public sealed class FadigaRoutesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TresDiasVerificados_RendemMetadeEOQuartoRendeNormal()
+    public async Task TresDiasVerificados_NaoRendemNadaEOQuartoRendeNormal()
     {
         var (ana, bia, grupoId) = await CriarParAsync();
         var jogadaId = await JogarAsync(ana, grupoId, bia);
@@ -79,16 +79,22 @@ public sealed class FadigaRoutesTests : IAsyncLifetime
         await InserirDiaVerificadoAsync(bia, grupoId, dias: 3, minutos: 2);
         var depoisDoPrimeiro = await GetEnergiaAsync(bia);
         Assert.Equal(2, depoisDoPrimeiro.FadigaRestante);
-        Assert.Equal(-Fadiga.Desconto, depoisDoPrimeiro.Detalhamento.Fadiga);
+        Assert.Equal(0, RendaDoTreino(depoisDoPrimeiro));
+        Assert.True(depoisDoPrimeiro.Detalhamento.Bonus > 0);
 
         await InserirDiaVerificadoAsync(bia, grupoId, dias: 2, minutos: 3);
         await InserirDiaVerificadoAsync(bia, grupoId, dias: 1, minutos: 4);
-        await InserirDiaVerificadoAsync(bia, grupoId, dias: 0, minutos: 5);
+        var semCargas = await GetEnergiaAsync(bia);
+        Assert.Equal(0, semCargas.FadigaRestante);
+        Assert.Equal(0, RendaDoTreino(semCargas));
 
+        await InserirDiaVerificadoAsync(bia, grupoId, dias: 0, minutos: 5);
         var energia = await GetEnergiaAsync(bia);
-        Assert.Equal(0, energia.FadigaRestante);
         Assert.Equal(4 * CalculoEnergia.PorDia, energia.Detalhamento.Atividades);
-        Assert.Equal(-3 * Fadiga.Desconto, energia.Detalhamento.Fadiga);
+        Assert.Equal(semCargas.Detalhamento.Fadiga, energia.Detalhamento.Fadiga);
+        Assert.Equal(
+            CalculoEnergia.PorDia + energia.Detalhamento.Bonus - semCargas.Detalhamento.Bonus,
+            RendaDoTreino(energia));
     }
 
     [Fact]
@@ -203,7 +209,8 @@ public sealed class FadigaRoutesTests : IAsyncLifetime
 
         var energia = await GetEnergiaAsync(bia);
         Assert.Equal(1, energia.FadigaRestante);
-        Assert.Equal(-Fadiga.Desconto, energia.Detalhamento.Fadiga);
+        Assert.Equal(CalculoEnergia.PorDia, energia.Detalhamento.Atividades);
+        Assert.Equal(0, RendaDoTreino(energia));
     }
 
     /// <summary>Ana e Bia no modo Jogo, num grupo só delas; Ana com Energia para algumas cartas.</summary>
@@ -218,9 +225,14 @@ public sealed class FadigaRoutesTests : IAsyncLifetime
         return (ana, bia, grupoId);
     }
 
+    /// <summary>O que os treinos renderam, já sem a FADIGA: a base, os bônus e o desconto.</summary>
+    private static int RendaDoTreino(EnergiaResponse energia) =>
+        energia.Detalhamento.Atividades + energia.Detalhamento.Bonus + energia.Detalhamento.Fadiga;
+
     /// <summary>
     /// Uma atividade verificada <paramref name="minutos"/> depois de agora, num dia <paramref name="dias"/> antes de hoje:
-    /// verificada depois de qualquer recusa feita antes, como um treino novo.
+    /// verificada depois de qualquer recusa feita antes, como um treino novo. Nunca antes de
+    /// <see cref="Fadiga.InicioRegras3"/>, para valer a regra da decisão 0095.
     /// </summary>
     private Task InserirDiaVerificadoAsync(TestUsuario usuario, Guid grupoId, int dias, int minutos) =>
         _host.ExecuteAsync($"""
@@ -230,7 +242,8 @@ public sealed class FadigaRoutesTests : IAsyncLifetime
             VALUES ('{grupoId}', '{usuario.Id}', 'Outro', 1800,
                 date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
                     - interval '{dias} days' + interval '12 hours' + interval '{minutos} minutes',
-                'RegistroManual', 'Verificada', now() + interval '{minutos} minutes', now())
+                'RegistroManual', 'Verificada',
+                greatest(now(), '{Fadiga.InicioRegras3:O}'::timestamptz) + interval '{minutos} minutes', now())
             """);
 
     private static async Task<Guid> JogarAsync(TestUsuario remetente, Guid grupoId, TestUsuario destinatario)

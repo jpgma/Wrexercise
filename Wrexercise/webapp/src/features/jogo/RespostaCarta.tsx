@@ -298,7 +298,7 @@ export function PainelResposta({
             : resposta === "Aceita"
               ? "Carta aceita. Bora treinar!"
               : comFadiga
-                ? `Carta recusada. FADIGA: agora são ${fadigaDepois} treinos com −50% EN.`
+                ? `Carta recusada. FADIGA: agora são ${fadigaDepois} treinos sem EN.`
                 : avisoFadigaAplicada,
         });
       },
@@ -361,10 +361,10 @@ export function PainelResposta({
         onClick={() => enviar("Recusada")}
       >
         {!comFadiga
-          ? `Recusar · FADIGA: ${fadigaCargas} treinos com −50% EN`
+          ? `Recusar · FADIGA: ${fadigaCargas} treinos sem EN`
           : fadigaRestante >= fadigaTeto
             ? `Recusar · FADIGA já no máximo (${fadigaTeto})`
-            : `Recusar · FADIGA +1: ${fadigaDepois} treinos com −50% EN`}
+            : `Recusar · FADIGA +1: ${fadigaDepois} treinos sem EN`}
       </button>
       <p className="mt-1 text-center text-xs text-muted">
         {jogada.desafioDuplo
