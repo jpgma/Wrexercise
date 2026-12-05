@@ -95,7 +95,8 @@ internal sealed record JogadaEstado(
 /// <param name="RegistradaEm">Quando a atividade foi registrada: define qual é o próximo treino (decisão 0075).</param>
 /// <param name="AntesDoAceite">
 /// Começou depois que a carta chegou e antes do aceite (ou a carta ainda espera resposta): conta se cumpre o
-/// objetivo e nunca faz a Jogada falhar (decisão 0076).
+/// objetivo e nunca faz a Jogada falhar (decisão 0076). Vale também para o treino ao vivo que já estava em andamento
+/// quando a carta chegou (decisão 0096).
 /// </param>
 /// <param name="VerificadaEm">O <c>verified_at</c>: marca quando a carta foi cumprida (decisão 0089).</param>
 internal sealed record AtividadeJogada(

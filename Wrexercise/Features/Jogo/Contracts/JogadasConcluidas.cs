@@ -33,13 +33,13 @@ internal static class JogadasConcluidas
             FROM atividades x
             JOIN jogadas j ON j.destinatario_id = x.usuario_id AND j.grupo_id = x.grupo_id
                 AND j.resposta = 'Aceita'
-                AND x.started_at >= j.enviada_em AND x.started_at <= j.expira_em
+                AND {Jogadas.NaJanelaDaJogadaSql("x")}
             JOIN cartas c ON c.id = j.carta_id
             LEFT JOIN cartas cf ON cf.id = j.carta_fusao_id
             JOIN grupos g ON g.id = j.grupo_id
             JOIN atividades o ON o.usuario_id = j.destinatario_id AND o.grupo_id = j.grupo_id
                 AND o.situacao_verificacao NOT IN ('Rejeitada', 'Anulada', 'EmAndamento')
-                AND o.started_at >= j.enviada_em AND o.started_at <= j.expira_em
+                AND {Jogadas.NaJanelaDaJogadaSql("o")}
             WHERE x.id = $1 AND x.situacao_verificacao = 'Verificada'
             ORDER BY o.created_at, o.id
             """, connection, transaction))

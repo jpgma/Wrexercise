@@ -14,6 +14,8 @@ type TreinoDoFormulario = {
   duracaoSegundos: number;
   /** Começar um treino ao vivo: a duração ainda não existe (decisão 0078). */
   aoComecar?: boolean;
+  /** Terminar um treino ao vivo: ele pode ter começado antes de a carta chegar (decisão 0096). */
+  aoTerminar?: boolean;
 };
 
 type AvisoJogada = { id: string; remetente: string; aviso: AvisoCarta };
@@ -29,6 +31,7 @@ function useAvisosCartas(
     tipo: treino.tipo,
     inicio: new Date(treino.startedAt ?? ""),
     duracaoSegundos: treino.duracaoSegundos,
+    aoTerminar: treino.aoTerminar,
   };
   return (jogadas.data ?? [])
     .filter((j) => j.recebida && j.situacao === "Aceita")

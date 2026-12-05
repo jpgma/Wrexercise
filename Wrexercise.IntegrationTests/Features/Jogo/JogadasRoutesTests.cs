@@ -377,6 +377,80 @@ public sealed class JogadasRoutesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TreinoAoVivoEmAndamentoQuandoACartaChega_Cumpre_EOProximoTreinoNaoFazFalhar()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        // O último treino da Bia é corrida: a VARIEDADE pede outro tipo.
+        await InserirTreinoAsync(bia, grupoId, TipoAtividade.Corrida, "Verificada", 5);
+
+        // A Bia já treina ao vivo quando a carta chega (decisão 0096).
+        var comecado = await bia.Client.PostAsJsonAsync(
+            $"/api/grupos/{grupoId}/atividades/em-andamento",
+            new ComecarTreinoRequest(TipoAtividade.Musculacao),
+            AppJsonContext.Default.ComecarTreinoRequest,
+            Token);
+        Assert.True(comecado.IsSuccessStatusCode);
+        var treino = await comecado.Content.ReadFromJsonAsync(AppJsonContext.Default.AtividadeResponse, Token);
+        await _host.ExecuteAsync(
+            $"UPDATE atividades SET started_at = now() - interval '40 minutes' WHERE id = '{treino!.Id}'");
+
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Variedade);
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+        Assert.Equal(HttpStatusCode.NoContent, (await PutRespostaAsync(bia, jogadaId, "Aceita")).StatusCode);
+        var terminado = await bia.Client.PostAsJsonAsync(
+            $"/api/atividades/{treino.Id}/terminar",
+            new TerminarTreinoRequest(1800, null, TipoComprovacao.RegistroManual),
+            AppJsonContext.Default.TerminarTreinoRequest,
+            Token);
+        Assert.Equal(HttpStatusCode.OK, terminado.StatusCode);
+
+        // O treino seguinte é corrida de novo: sozinho, faria a carta falhar.
+        await PostAtividadeAsync(bia, grupoId, TipoAtividade.Corrida);
+        Assert.Equal(
+            SituacaoJogada.AguardandoVerificacao,
+            Assert.Single(await GetJogadasAsync(bia, grupoId)).Situacao);
+        Assert.Equal(0, (await GetEnergiaAsync(bia)).FadigaRestante);
+
+        (await ana.Client.PutAsJsonAsync(
+            $"/api/atividades/{treino.Id}/reacao",
+            new ReacaoRequest(TipoReacao.Kudos),
+            AppJsonContext.Default.ReacaoRequest,
+            Token)).EnsureSuccessStatusCode();
+
+        Assert.Equal(SituacaoJogada.Concluida, Assert.Single(await GetJogadasAsync(ana, grupoId)).Situacao);
+        Assert.Equal(35, (await GetEnergiaAsync(bia)).Detalhamento.Jogadas);
+        Assert.Equal(0, (await GetEnergiaAsync(ana)).Detalhamento.Devolucoes);
+        Assert.Equal(1, await ContarNotificacoesAsync(ana, "JogadaConcluida"));
+    }
+
+    [Fact]
+    public async Task TreinoAoVivoTerminadoAntesDaCarta_NaoConta()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        var comecado = await bia.Client.PostAsJsonAsync(
+            $"/api/grupos/{grupoId}/atividades/em-andamento",
+            new ComecarTreinoRequest(TipoAtividade.Musculacao),
+            AppJsonContext.Default.ComecarTreinoRequest,
+            Token);
+        Assert.True(comecado.IsSuccessStatusCode);
+        var treino = await comecado.Content.ReadFromJsonAsync(AppJsonContext.Default.AtividadeResponse, Token);
+        await _host.ExecuteAsync(
+            $"UPDATE atividades SET started_at = now() - interval '40 minutes' WHERE id = '{treino!.Id}'");
+        (await bia.Client.PostAsJsonAsync(
+            $"/api/atividades/{treino.Id}/terminar",
+            new TerminarTreinoRequest(1800, null, TipoComprovacao.RegistroManual),
+            AppJsonContext.Default.TerminarTreinoRequest,
+            Token)).EnsureSuccessStatusCode();
+
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Variedade);
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+        Assert.Equal(HttpStatusCode.NoContent, (await PutRespostaAsync(bia, jogadaId, "Aceita")).StatusCode);
+
+        // O treino já tinha acabado quando a carta chegou: ela continua esperando o próximo treino.
+        Assert.Equal(SituacaoJogada.Aceita, Assert.Single(await GetJogadasAsync(bia, grupoId)).Situacao);
+    }
+
+    [Fact]
     public async Task CartaExpirada_NaoBloqueia()
     {
         var (ana, bia, grupoId) = await CriarParAsync();

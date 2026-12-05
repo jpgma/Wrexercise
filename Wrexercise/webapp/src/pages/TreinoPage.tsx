@@ -715,6 +715,7 @@ function TerminarTreino({
     tipo: treino.tipo,
     startedAt: treino.startedAt,
     duracaoSegundos: minutos * 60,
+    aoTerminar: true,
   };
   const cartasQueFalham = useCartasQueFalham(
     treino.grupoId,

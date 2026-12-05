@@ -113,6 +113,17 @@ internal static class Jogadas
         $"(j.respondida_em IS NULL OR {alias}.started_at < j.respondida_em)";
 
     /// <summary>
+    /// Se a atividade <paramref name="alias"/> pode cumprir a Jogada <c>j</c>: começou entre o envio e o prazo, ou é
+    /// um treino ao vivo que estava em andamento quando a carta chegou e terminou depois (decisão 0096). Este conta
+    /// como treino de antes do aceite: cumpre se atingir o objetivo e nunca faz falhar.
+    /// </summary>
+    public static string NaJanelaDaJogadaSql(string alias) =>
+        $"""
+        {alias}.started_at <= j.expira_em
+        AND ({alias}.started_at >= j.enviada_em OR ({alias}.ao_vivo AND {alias}.submitted_at > j.enviada_em))
+        """;
+
+    /// <summary>
     /// As Jogadas em que alguma das duas pessoas participa, em qualquer grupo. Para uma pessoa só,
     /// passe o mesmo identificador duas vezes.
     /// </summary>
@@ -221,7 +232,8 @@ internal static class Jogadas
 
     /// <summary>
     /// As atividades que podem cumprir cada Jogada aceita ou ainda sem resposta: não rejeitadas nem anuladas, do
-    /// destinatário, no grupo da Jogada e com início entre o envio e o prazo, na ordem em que foram registradas.
+    /// destinatário, no grupo da Jogada e com início entre o envio e o prazo (ou ao vivo e em andamento quando a
+    /// carta chegou, <see cref="NaJanelaDaJogadaSql"/>), na ordem em que foram registradas.
     /// Cada uma diz se começou antes do aceite (decisão 0076). O objetivo é conferido em <see cref="ObjetivoCarta"/>.
     /// </summary>
     public static async Task<Dictionary<Guid, List<AtividadeJogada>>> LoadAtividadesAsync(
@@ -240,8 +252,7 @@ internal static class Jogadas
             WHERE ($1 IN (j.remetente_id, j.destinatario_id) OR $2 IN (j.remetente_id, j.destinatario_id))
               AND (j.resposta = 'Aceita' OR (j.resposta IS NULL AND j.expira_em > now()))
               AND a.situacao_verificacao NOT IN ('Rejeitada', 'Anulada', 'EmAndamento')
-              AND a.started_at >= j.enviada_em
-              AND a.started_at <= j.expira_em
+              AND {NaJanelaDaJogadaSql("a")}
             ORDER BY a.created_at, a.id
             """, connection, transaction);
         command.Parameters.AddWithValue(usuarioA);

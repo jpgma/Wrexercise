@@ -56,7 +56,7 @@ VOCÊ VAI DE… e CONTRAPROPOSTA (ADR 0093): a Provocação `VoceVaiDe` (50 EN) 
 
 `Fusao` (ADR 0070): duas Provocações diferentes jogadas juntas, numa Jogada só. Um mesmo treino cumpre os dois objetivos, e é tudo ou nada. Quem cumpre ganha a soma dos preços mais 20%. Na interface: o selo "FUSÃO" e o botão "Jogar fusão".
 
-Próximo treino (ADR 0075): uma Provocação aceita só vale no primeiro treino registrado depois do aceite (em +10 MIN e +20 MIN, no dia dele). Se ele não cumpre o objetivo, a Jogada fica `Falhou`, com FADIGA para quem recebeu. Na interface, o selo é "Não cumprida". A ANTES DAS 8 pede um treino que termine até as 08:00. Um treino que começou depois que a carta chegou e antes do aceite também vale, se cumpre, e nunca faz falhar (ADR 0076).
+Próximo treino (ADR 0075): uma Provocação aceita só vale no primeiro treino registrado depois do aceite (em +10 MIN e +20 MIN, no dia dele). Se ele não cumpre o objetivo, a Jogada fica `Falhou`, com FADIGA para quem recebeu. Na interface, o selo é "Não cumprida". A ANTES DAS 8 pede um treino que termine até as 08:00. Um treino que começou depois que a carta chegou e antes do aceite também vale, se cumpre, e nunca faz falhar (ADR 0076); o treino ao vivo que já estava em andamento quando a carta chegou também (ADR 0096).
 
 `Janela` (ADR 0086): só um treino na janela da carta pode ser o próximo treino; fora dela, ele não conta nem faz falhar. ANTES DAS 8: treinos que começam antes das 08:00. FIM DE SEMANA: treinos no sábado ou no domingo (essa carta nunca falha, só é cumprida ou expira). As outras cartas aceitam qualquer treino; na Fusão, vale a janela das duas. Na interface: "Vale o próximo treino que começar antes das 8h", "A carta continua valendo".
 

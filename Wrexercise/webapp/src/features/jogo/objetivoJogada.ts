@@ -11,6 +11,11 @@ type TreinoPrevisto = {
   tipo: string | undefined;
   inicio: Date;
   duracaoSegundos: number;
+  /**
+   * Um treino ao vivo que termina agora: se começou antes de a carta chegar, estava em andamento
+   * quando ela chegou e vale como treino de antes do aceite (decisão 0096).
+   */
+  aoTerminar?: boolean;
 };
 
 /** `falha`: postar esse treino faz a carta falhar, com FADIGA (decisão 0075). */
@@ -49,7 +54,8 @@ function getForaDaJanela(
  *
  * Só o próximo treino depois do aceite vale (decisão 0075): um treino no prazo que não cumpre faz a
  * carta falhar. Um treino que começou depois que a carta chegou e antes do aceite conta se cumpre e
- * nunca faz falhar (decisão 0076). Um treino fora do prazo ou fora da janela da carta (decisão 0086)
+ * nunca faz falhar (decisão 0076), e também o treino ao vivo que já estava em andamento quando ela
+ * chegou (decisão 0096). Um treino fora do prazo ou fora da janela da carta (decisão 0086)
  * não conta e não faz falhar.
  */
 export function getAvisoCarta(
@@ -67,8 +73,11 @@ export function getAvisoCarta(
 
   const nome = primeiroNome(jogada.remetenteNome);
   const inicio = treino.inicio.getTime();
+  const emAndamentoNaChegada =
+    treino.aoTerminar === true && inicio < Date.parse(jogada.enviadaEm);
   const antesDoAceite =
-    jogada.respondidaEm !== null && inicio < Date.parse(jogada.respondidaEm);
+    emAndamentoNaChegada ||
+    (jogada.respondidaEm !== null && inicio < Date.parse(jogada.respondidaEm));
   const naoCumpre = (motivo: string): AvisoCarta =>
     antesDoAceite
       ? {
@@ -84,7 +93,7 @@ export function getAvisoCarta(
 
   if (
     Number.isNaN(inicio) ||
-    inicio < Date.parse(jogada.enviadaEm) ||
+    (inicio < Date.parse(jogada.enviadaEm) && !emAndamentoNaChegada) ||
     inicio > Date.parse(jogada.expiraEm)
   )
     return {
