@@ -21,6 +21,7 @@ Uma atividade só podia cumprir uma Jogada se começasse depois do envio (`start
 - O treino ao vivo que terminou antes de a carta chegar continua sem contar.
 - **Cálculo:** `Jogadas.NaJanelaDaJogadaSql` concentra o filtro, usado em `Jogadas.LoadAtividadesAsync` e em `JogadasConcluidas` (o aviso `JogadaConcluida` para quem enviou).
 - **Interface:** em "Terminar treino", o aviso de cada carta aceita trata o treino que começou antes da carta como de antes do aceite ("Esse treino é de antes do aceite e cumpre a carta de …"), e não mais como "fora do prazo".
+- **Interface da Chegada:** com um treino ao vivo no grupo da carta, começado antes de ela chegar, o painel avisa "Seu treino ao vivo de {tipo} já vale pra essa carta: se ele cumprir, ela é sua.", e a nota do "Responder depois do treino" vira "O treino que você já começou não faz a carta falhar. O prazo não muda.". Depois do aceite, se a carta ainda não está cumprida, o painel diz "Seu treino ao vivo de {tipo} vale pra carta de {nome}. Termine cumprindo o objetivo e ela é sua." e tem só o botão "Continuar treino", no lugar de "Registrar treino" e "Depois". Quem joga a carta não vê esse aviso: o treino ao vivo já aparece na praça.
 - **Efeito retroativo:** a situação da Jogada é calculada na leitura, então a regra vale também para as Jogadas passadas. Em produção, na data da decisão, duas Jogadas tinham um treino assim. Na de 05/12 a carta passa de `Falhou` para `AguardandoVerificacao` (depois `Concluida`): a FADIGA some, quem recebeu ganha a recompensa e quem enviou perde a devolução de metade. Na outra, de 04/12, o treino não cumpre a carta e nada muda.
 
 ## Casos de borda aceitos
@@ -31,5 +32,5 @@ Uma atividade só podia cumprir uma Jogada se começasse depois do envio (`start
 ## Impacto
 
 - Sem migração. `Jogadas.NaJanelaDaJogadaSql`, `Jogadas.LoadAtividadesAsync`, `JogadasConcluidas.NotificarAsync`.
-- Interface: `objetivoJogada.ts` (`aoTerminar`), `AvisoCartaNoTreino`, `TreinoPage`, versão 1.13.1.
+- Interface: `objetivoJogada.ts` (`aoTerminar`), `AvisoCartaNoTreino`, `TreinoPage`, `PainelChegada`, versão 1.13.1.
 - Testes: `JogadasRoutesTests` (treino ao vivo em andamento quando a carta chega cumpre, e o próximo treino não faz falhar; treino ao vivo terminado antes da carta não conta).

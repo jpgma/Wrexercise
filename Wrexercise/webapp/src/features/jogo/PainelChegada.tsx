@@ -1,3 +1,8 @@
+import {
+  tipoAtividadeLabels,
+  useTreinoAtual,
+  type TreinoAtual,
+} from "@/features/atividades";
 import { CabecalhoJogada, getTitulo } from "./MesaJogadas";
 import { PainelResposta, type RespostaEnviada } from "./RespostaCarta";
 import { primeiroNome } from "./textosCartas";
@@ -8,6 +13,21 @@ import type { Jogada } from "./useCartas";
  * resposta para depois do treino (decisão 0086).
  */
 export type DestinoChegada = "treino" | "depois" | "adiada";
+
+/**
+ * O treino ao vivo da pessoa, neste grupo, que já estava em andamento quando a carta chegou: ele vale
+ * como treino de antes do aceite e pode cumprir a carta (decisão 0096).
+ */
+function getTreinoNaChegada(
+  treino: TreinoAtual | null | undefined,
+  jogada: Jogada | undefined,
+  grupoId: string,
+): TreinoAtual | null {
+  if (!treino || !jogada || treino.grupoId !== grupoId) return null;
+  return Date.parse(treino.startedAt) < Date.parse(jogada.enviadaEm)
+    ? treino
+    : null;
+}
 
 /**
  * O painel da Chegada, embaixo da praça, no lugar da Mão (decisão 0076). Enquanto a carta voa, fica
@@ -35,6 +55,10 @@ export function PainelChegada({
   onRespondida: (resposta: RespostaEnviada) => void;
   onConcluir: (destino: DestinoChegada) => void;
 }) {
+  const treinoAtual = useTreinoAtual();
+  const aoVivo = getTreinoNaChegada(treinoAtual.data, jogada, grupoId);
+  const tipoAoVivo = aoVivo ? tipoAtividadeLabels[aoVivo.tipo] : "";
+
   if (chegando) {
     return (
       <p className="mt-3 text-center text-sm text-muted" aria-hidden="true">
@@ -66,9 +90,19 @@ export function PainelChegada({
             ? jogada?.situacao === "Concluida"
               ? `Seu treino já cumpriu a carta de ${nome}!`
               : `Seu treino já cumpre a carta de ${nome}. Falta só a verificação.`
-            : respondida.aviso}
+            : respondida.aceitou && aoVivo
+              ? `Seu treino ao vivo de ${tipoAoVivo} vale pra carta de ${nome}. Termine cumprindo o objetivo e ela é sua.`
+              : respondida.aviso}
         </p>
-        {respondida.aceitou && !cumprida ? (
+        {respondida.aceitou && !cumprida && aoVivo ? (
+          <button
+            type="button"
+            className="btn-primary mt-4 h-12 w-full"
+            onClick={() => onConcluir("depois")}
+          >
+            Continuar treino
+          </button>
+        ) : respondida.aceitou && !cumprida ? (
           <div className="mt-4 grid gap-2">
             <button
               type="button"
@@ -127,6 +161,12 @@ export function PainelChegada({
         {getTitulo(jogada)}!
       </h2>
       <CabecalhoJogada jogada={jogada} />
+      {aoVivo ? (
+        <p className="chip chip-game mt-3 w-full justify-start whitespace-normal">
+          Seu treino ao vivo de {tipoAoVivo} já vale pra essa carta: se ele
+          cumprir, ela é sua.
+        </p>
+      ) : null}
       <PainelResposta
         jogada={jogada}
         grupoId={grupoId}
@@ -141,8 +181,9 @@ export function PainelChegada({
         Responder depois do treino
       </button>
       <p className="mt-1 text-center text-xs text-muted">
-        Dá pra começar um treino ao vivo agora: ele não faz a carta falhar. O
-        prazo não muda.
+        {aoVivo
+          ? "O treino que você já começou não faz a carta falhar. O prazo não muda."
+          : "Dá pra começar um treino ao vivo agora: ele não faz a carta falhar. O prazo não muda."}
       </p>
     </section>
   );
