@@ -3,7 +3,9 @@ import {
   tipoAtividadeLabels,
   type TipoAtividade,
 } from "@/features/atividades";
+import { getRotuloMeta } from "@/features/desafios";
 import type {
+  AlvoPorTipo,
   Carta,
   CodigoCarta,
   CodigoProvocacao,
@@ -103,9 +105,50 @@ type DadosObjetivo = {
   objetivo: CodigoProvocacao;
   fusao: CodigoCarta | null;
   duracaoAlvoSegundos: number | null;
+  alvosPorTipo: AlvoPorTipo[];
   tipoEvitar: string | null;
   tipoAtividade: string | null;
 };
+
+type AlvosDaCarta = Pick<DadosObjetivo, "duracaoAlvoSegundos" | "alvosPorTipo">;
+
+/** O alvo próprio de um tipo de treino (decisão 0097), ou `undefined` quando vale o alvo geral. */
+export function getAlvoProprio(
+  alvos: AlvoPorTipo[],
+  tipo: string | null | undefined,
+): AlvoPorTipo | undefined {
+  return alvos.find((a) => a.tipos.includes(tipo as TipoAtividade));
+}
+
+/** A duração que a carta pede de um treino deste tipo: o alvo próprio do tipo ou o geral. */
+export function getAlvoDoTipo(
+  dados: AlvosDaCarta,
+  tipo: string | null | undefined,
+): number | null {
+  return (
+    getAlvoProprio(dados.alvosPorTipo, tipo)?.duracaoAlvoSegundos ??
+    dados.duracaoAlvoSegundos
+  );
+}
+
+/**
+ * A duração por extenso: "1h 20min ou mais (Yoga: 50 min)". Com o tipo já escolhido pela VOCÊ VAI
+ * DE…, só o alvo dele.
+ */
+function descreverDuracao(dados: DadosObjetivo): string | null {
+  if (!dados.duracaoAlvoSegundos) return null;
+  if (dados.tipoAtividade) {
+    const alvo = getAlvoDoTipo(dados, dados.tipoAtividade);
+    return `${formatarDuracao(alvo ?? dados.duracaoAlvoSegundos)} ou mais`;
+  }
+  const proprios = dados.alvosPorTipo
+    .map(
+      (a) => `${getRotuloMeta(a)}: ${formatarDuracao(a.duracaoAlvoSegundos)}`,
+    )
+    .join(", ");
+  const geral = `${formatarDuracao(dados.duracaoAlvoSegundos)} ou mais`;
+  return proprios ? `${geral} (${proprios})` : geral;
+}
 
 /** O objetivo por extenso, igual para a Jogada e para a prévia antes do arremesso. */
 function getObjetivoDe(dados: DadosObjetivo): string {
@@ -115,12 +158,11 @@ function getObjetivoDe(dados: DadosObjetivo): string {
   const escolhido = dados.tipoAtividade
     ? `de ${getNomeTipo(dados.tipoAtividade)}`
     : "do tipo escolhido";
+  const duracao = descreverDuracao(dados);
   if (dados.fusao) {
     const partes = partesDaFusao([dados.objetivo, dados.fusao], {
       escolhido,
-      duracao: dados.duracaoAlvoSegundos
-        ? `de ${formatarDuracao(dados.duracaoAlvoSegundos)} ou mais`
-        : null,
+      duracao: duracao ? `de ${duracao}` : null,
       tipo: outroTipo,
       dia: "no sábado ou no domingo",
       hora: "que termine até as 8h",
@@ -130,8 +172,8 @@ function getObjetivoDe(dados: DadosObjetivo): string {
   switch (dados.objetivo) {
     case "Mais10Min":
     case "Mais20Min":
-      return dados.duracaoAlvoSegundos
-        ? `Somar ${formatarDuracao(dados.duracaoAlvoSegundos)} ou mais num mesmo dia`
+      return duracao
+        ? `Somar ${duracao.replace(" ou mais", " ou mais num mesmo dia")}`
         : objetivoCurto[dados.objetivo];
     case "Variedade":
       return `Um treino ${outroTipo}`;
@@ -150,6 +192,7 @@ export function getObjetivo(jogada: Jogada): string {
     objetivo: jogada.objetivo,
     fusao: jogada.cartaFusao?.codigo ?? null,
     duracaoAlvoSegundos: jogada.duracaoAlvoSegundos,
+    alvosPorTipo: jogada.alvosPorTipo,
     tipoEvitar: jogada.tipoEvitar,
     tipoAtividade: jogada.tipoAtividade,
   });
@@ -202,6 +245,7 @@ export function getPrevia(
     objetivo: carta.codigo as CodigoProvocacao,
     fusao: fusao?.codigo ?? null,
     duracaoAlvoSegundos: previa.duracaoAlvoSegundos,
+    alvosPorTipo: previa.alvosPorTipo,
     tipoEvitar: previa.tipoEvitar,
     tipoAtividade: tipoAtividade ?? null,
   });

@@ -180,7 +180,7 @@ internal static class ResponderJogada
             return (null, ErrosJogo.DestinatarioForaDoJogo());
         }
 
-        // A duração-alvo é copiada; o tipo a evitar da VARIEDADE é o do último treino de quem vai cumprir que
+        // A duração-alvo e o desafio dela são copiados; o tipo a evitar da VARIEDADE é o do último treino de quem vai cumprir que
         // quem devolve já viu aprovado (decisão 0071).
         // Uma Fusão volta inteira, com as duas Provocações (decisão 0070).
         var temVariedade = jogada.Codigo == CodigoCarta.Variedade || jogada.CodigoFusao == CodigoCarta.Variedade;
@@ -190,7 +190,8 @@ internal static class ResponderJogada
                 ? await Jogadas.LoadTipoEvitarAsync(
                     connection, transaction, jogada.GrupoId, remetenteId, usuarioId, cancellationToken)
                 : null,
-            tipoAtividade);
+            tipoAtividade,
+            jogada.DesafioId);
 
         var agora = await Jogadas.LoadAgoraAsync(connection, transaction, jogada.GrupoId, cancellationToken);
         var (devolvidaId, _) = await Jogadas.InsertAsync(
@@ -299,7 +300,7 @@ internal static class ResponderJogada
             SELECT j.grupo_id, j.resposta IS NULL AND j.expira_em > now(), j.origem_id, j.carta_id,
                 {Jogadas.ObjetivoSql}, j.duracao_alvo_segundos,
                 j.enviada_em AT TIME ZONE g.fuso_horario, j.expira_em AT TIME ZONE g.fuso_horario,
-                j.carta_fusao_id, cf.codigo, j.tipo_atividade
+                j.carta_fusao_id, cf.codigo, j.tipo_atividade, j.desafio_id
             FROM jogadas j
             JOIN cartas c ON c.id = j.carta_id
             LEFT JOIN cartas cf ON cf.id = j.carta_fusao_id
@@ -322,7 +323,8 @@ internal static class ResponderJogada
             reader.GetDateTime(7),
             reader.IsDBNull(8) ? null : reader.GetGuid(8),
             reader.IsDBNull(9) ? null : reader.GetString(9),
-            reader.IsDBNull(10) ? null : reader.GetString(10));
+            reader.IsDBNull(10) ? null : reader.GetString(10),
+            reader.IsDBNull(11) ? null : reader.GetGuid(11));
     }
 
     private static async Task UpdateAsync(
@@ -345,7 +347,8 @@ internal static class ResponderJogada
                 codigo_objetivo = COALESCE($5, j.codigo_objetivo),
                 duracao_alvo_segundos = CASE WHEN $5 IS NULL THEN j.duracao_alvo_segundos ELSE $6 END,
                 tipo_evitar = CASE WHEN $5 IS NULL THEN j.tipo_evitar ELSE $7 END,
-                tipo_atividade = COALESCE($8, j.tipo_atividade)
+                tipo_atividade = COALESCE($8, j.tipo_atividade),
+                desafio_id = CASE WHEN $5 IS NULL THEN j.desafio_id ELSE $9 END
             FROM grupos g
             WHERE j.id = $1 AND g.id = j.grupo_id
             """, connection, transaction);
@@ -360,6 +363,7 @@ internal static class ResponderJogada
             NpgsqlDbType.Integer, (object?)mudanca.Parametros?.DuracaoAlvoSegundos ?? DBNull.Value);
         update.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)mudanca.Parametros?.TipoEvitar ?? DBNull.Value);
         update.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)mudanca.TipoAtividade ?? DBNull.Value);
+        update.Parameters.AddWithValue(NpgsqlDbType.Uuid, (object?)mudanca.Parametros?.DesafioId ?? DBNull.Value);
         await update.ExecuteNonQueryAsync(cancellationToken);
     }
 
@@ -376,7 +380,8 @@ internal static class ResponderJogada
         DateTime ExpiraLocal,
         Guid? CartaFusaoId,
         string? CodigoFusao,
-        string? TipoAtividade);
+        string? TipoAtividade,
+        Guid? DesafioId);
 
     /// <summary>O que a Resposta muda na Jogada. Nulo: fica como está.</summary>
     /// <param name="TipoAtividade">O tipo novo da CONTRAPROPOSTA (decisão 0093).</param>

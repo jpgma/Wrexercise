@@ -1,6 +1,6 @@
 # 0043 — Metas por tipo
 
-**Status:** DECIDIDA. Complementa os itens 1, 2 e 6 de `0040-meta-diaria.md`: um dia passa a contar por mais de uma condição. Itens 1, 2, 4 e 6 substituídos por `0045-metas-proporcionais.md`: as metas por tipo passaram a valer em proporção, e o mínimo delas pode ser maior que o do desafio.
+**Status:** DECIDIDA. Complementa os itens 1, 2 e 6 de `0040-meta-diaria.md`: um dia passa a contar por mais de uma condição. Itens 1, 2, 4 e 6 substituídos por `0045-metas-proporcionais.md`: as metas por tipo passaram a valer em proporção, e o mínimo delas pode ser maior que o do desafio. As Jogadas +10 MIN e +20 MIN passaram a usar as metas por tipo (`0097-cartas-de-duracao-e-minimo-por-tipo.md`).
 
 ## Contexto
 

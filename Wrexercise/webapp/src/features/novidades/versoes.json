@@ -1,5 +1,13 @@
 [
   {
+    "versao": "1.14.0",
+    "data": "2026-12-14",
+    "novidades": [
+      "+10 MIN e +20 MIN agora seguem o mínimo do tipo do seu treino 🎯",
+      "A carta mostra o alvo de cada tipo com mínimo próprio no desafio"
+    ]
+  },
+  {
     "versao": "1.13.1",
     "data": "2026-12-05",
     "novidades": [

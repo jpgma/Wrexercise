@@ -1037,6 +1037,128 @@ public sealed class JogadasRoutesTests : IAsyncLifetime
             "SEM_DESAFIO_ATIVO");
     }
 
+    [Fact]
+    public async Task Mais20Min_ComMinimoPorTipo_PedeOAlvoDoTipoDoTreino()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        await IniciarDesafioComYogaAsync(ana, grupoId);
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Mais20Min);
+
+        // Decisão 0097: 1h + 20 min no geral, e 30 min + 20 min na Yoga.
+        var previa = await GetPreviaAsync(ana, grupoId, bia.Id, carta.Id);
+        Assert.Equal(4800, previa.DuracaoAlvoSegundos);
+        var alvoDaPrevia = Assert.Single(previa.AlvosPorTipo);
+        Assert.Equal([TipoAtividade.Yoga], alvoDaPrevia.Tipos);
+        Assert.Equal(3000, alvoDaPrevia.DuracaoAlvoSegundos);
+
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+        Assert.Equal(3000, Assert.Single(Assert.Single(await GetJogadasAsync(bia, grupoId)).AlvosPorTipo!).DuracaoAlvoSegundos);
+        Assert.Equal(HttpStatusCode.NoContent, (await PutRespostaAsync(bia, jogadaId, "Aceita")).StatusCode);
+
+        // 1h de Yoga passa dos 50 min da Yoga, sem chegar a 1h20 do alvo geral.
+        var atividade = await PostAtividadeAsync(bia, grupoId, TipoAtividade.Yoga);
+        Assert.Equal(SituacaoJogada.AguardandoVerificacao, Assert.Single(await GetJogadasAsync(bia, grupoId)).Situacao);
+
+        (await ana.Client.PutAsJsonAsync(
+            $"/api/atividades/{atividade.Id}/reacao",
+            new ReacaoRequest(TipoReacao.Kudos),
+            AppJsonContext.Default.ReacaoRequest,
+            Token)).EnsureSuccessStatusCode();
+
+        Assert.Equal(SituacaoJogada.Concluida, Assert.Single(await GetJogadasAsync(bia, grupoId)).Situacao);
+        Assert.Equal(1, await ContarNotificacoesAsync(ana, "JogadaConcluida"));
+    }
+
+    [Fact]
+    public async Task Mais20Min_ComMinimoPorTipo_TipoSemMinimoSegueOAlvoGeral()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        await IniciarDesafioComYogaAsync(ana, grupoId);
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Mais20Min);
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+        Assert.Equal(HttpStatusCode.NoContent, (await PutRespostaAsync(bia, jogadaId, "Aceita")).StatusCode);
+
+        // 1h de Corrida não chega a 1h20: o dia ainda pode somar, e a carta continua valendo.
+        await PostAtividadeAsync(bia, grupoId, TipoAtividade.Corrida);
+
+        Assert.Equal(SituacaoJogada.Aceita, Assert.Single(await GetJogadasAsync(bia, grupoId)).Situacao);
+    }
+
+    [Fact]
+    public async Task Mais20Min_SemDesafioGravado_SegueOAlvoUnico()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        await IniciarDesafioComYogaAsync(ana, grupoId);
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Mais20Min);
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+        // Uma Jogada de antes da decisão 0097.
+        await _host.ExecuteAsync($"UPDATE jogadas SET desafio_id = NULL WHERE id = '{jogadaId}'");
+        Assert.Equal(HttpStatusCode.NoContent, (await PutRespostaAsync(bia, jogadaId, "Aceita")).StatusCode);
+
+        await PostAtividadeAsync(bia, grupoId, TipoAtividade.Yoga);
+
+        var jogada = Assert.Single(await GetJogadasAsync(bia, grupoId));
+        Assert.Empty(jogada.AlvosPorTipo!);
+        Assert.Equal(SituacaoJogada.Aceita, jogada.Situacao);
+    }
+
+    [Fact]
+    public async Task DesafioDuplo_CartaDeDuracao_DevolveOsAlvosPorTipo()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        await IniciarDesafioComYogaAsync(ana, grupoId);
+        await JogoTestes.DarEnergiaAsync(_host, bia, grupoId, 4);
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Mais10Min);
+        var duplo = await JogoTestes.ComprarAsync(bia, CodigoCarta.DesafioDuplo);
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await PutRespostaAsync(bia, jogadaId, "Aceita", duplo.Id)).StatusCode);
+
+        var devolvida = Assert.Single(await GetJogadasAsync(ana, grupoId), j => j.Recebida);
+        Assert.Equal(4200, devolvida.DuracaoAlvoSegundos);
+        Assert.Equal(2400, Assert.Single(devolvida.AlvosPorTipo!).DuracaoAlvoSegundos);
+    }
+
+    [Fact]
+    public async Task MudancaDePlanos_ParaCartaDeDuracao_FixaOsAlvosPorTipo()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        await IniciarDesafioComYogaAsync(ana, grupoId);
+        await JogoTestes.DarEnergiaAsync(_host, bia, grupoId, 3);
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Variedade);
+        var mudanca = await JogoTestes.ComprarAsync(bia, CodigoCarta.MudancaDePlanos);
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+        Assert.Empty(Assert.Single(await GetJogadasAsync(bia, grupoId)).AlvosPorTipo!);
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            (await PutRespostaAsync(bia, jogadaId, "Aceita", mudanca.Id, CodigoCarta.Mais10Min)).StatusCode);
+
+        var trocada = Assert.Single(await GetJogadasAsync(bia, grupoId));
+        Assert.Equal(4200, trocada.DuracaoAlvoSegundos);
+        Assert.Equal(2400, Assert.Single(trocada.AlvosPorTipo!).DuracaoAlvoSegundos);
+    }
+
+    /// <summary>Um desafio ativo de 1h por dia, com mínimo de 30 min para a Yoga (decisão 0045).</summary>
+    private async Task IniciarDesafioComYogaAsync(TestUsuario criador, Guid grupoId)
+    {
+        var desafioId = Guid.NewGuid();
+        await _host.ExecuteAsync($"""
+            INSERT INTO desafios (
+                id, grupo_id, criador_id, nome, data_inicio, data_fim, duracao_minima_segundos, sessoes_por_semana)
+            SELECT '{desafioId}', g.id, '{criador.Id}', 'Competição',
+                date_trunc('week', now() AT TIME ZONE g.fuso_horario)::date - 7,
+                date_trunc('week', now() AT TIME ZONE g.fuso_horario)::date + 20,
+                3600, 3
+            FROM grupos g
+            WHERE g.id = '{grupoId}'
+            """);
+        await _host.ExecuteAsync($"""
+            INSERT INTO metas_tipo_desafio (desafio_id, ordem, tipos, duracao_minima_segundos)
+            VALUES ('{desafioId}', 0, ARRAY['{TipoAtividade.Yoga}'], 1800)
+            """);
+    }
+
     /// <summary>Ana e Bia no modo Jogo, num grupo só delas; Ana com Energia para algumas cartas.</summary>
     private async Task<(TestUsuario Ana, TestUsuario Bia, Guid GrupoId)> CriarParAsync()
     {

@@ -99,6 +99,18 @@ export type Jogada = {
   devolucao: number;
   /** O tipo exigido pela VOCÊ VAI DE…, sozinha ou numa Fusão (decisão 0093), ou `null`. */
   tipoAtividade: string | null;
+  /** Em +10 MIN e +20 MIN: os alvos dos tipos com mínimo próprio no desafio (decisão 0097). */
+  alvosPorTipo: AlvoPorTipo[];
+};
+
+/**
+ * O que +10 MIN e +20 MIN pedem de um tipo com mínimo próprio: o mínimo do tipo mais os minutos da
+ * carta (decisão 0097). Os outros tipos seguem o `duracaoAlvoSegundos` geral.
+ */
+export type AlvoPorTipo = {
+  nome: string | null;
+  tipos: TipoAtividade[];
+  duracaoAlvoSegundos: number;
 };
 
 /** Uma carta recebida que espera resposta, em qualquer grupo: a Chegada (decisão 0076). */
@@ -181,6 +193,7 @@ export type PreviaJogada = {
   expiraEm: string;
   recompensaDestinatario: number;
   recompensaRemetente: number;
+  alvosPorTipo: AlvoPorTipo[];
 };
 
 /**

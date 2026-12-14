@@ -99,6 +99,10 @@ internal sealed record JogadaEstado(
 /// quando a carta chegou (decisão 0096).
 /// </param>
 /// <param name="VerificadaEm">O <c>verified_at</c>: marca quando a carta foi cumprida (decisão 0089).</param>
+/// <param name="MinimoTipoSegundos">
+/// O mínimo do tipo deste treino no desafio da Jogada (decisão 0097): o da meta por tipo ou, sem meta, o do desafio.
+/// Nulo nas Jogadas sem desafio gravado, que seguem com um alvo só.
+/// </param>
 internal sealed record AtividadeJogada(
     DateTime InicioLocal,
     string Tipo,
@@ -106,7 +110,8 @@ internal sealed record AtividadeJogada(
     bool Verificada,
     DateTimeOffset RegistradaEm = default,
     bool AntesDoAceite = false,
-    DateTimeOffset? VerificadaEm = null);
+    DateTimeOffset? VerificadaEm = null,
+    int? MinimoTipoSegundos = null);
 
 /// <summary>Se as atividades de uma Jogada cumprem o objetivo da carta.</summary>
 internal static class ObjetivoCarta
@@ -120,7 +125,8 @@ internal static class ObjetivoCarta
     public static bool IsProximoTreino(JogadaEstado jogada) => jogada.EnviadaEm >= InicioProximoTreino;
 
     /// <summary>
-    /// +10 MIN e +20 MIN somam as atividades de um mesmo dia (decisão 0040); as outras cartas pedem uma atividade.
+    /// +10 MIN e +20 MIN somam as atividades de um mesmo dia (decisão 0040), cada uma valendo a parte do alvo do
+    /// tipo dela (decisão 0097); as outras cartas pedem uma atividade.
     /// Numa Fusão, um mesmo treino cumpre os dois objetivos: a duração é a dessa atividade, sem somar o dia
     /// (decisão 0070). Na regra do próximo treino, só contam a vez e os treinos de antes do aceite
     /// (<see cref="GetVez"/>).
@@ -136,14 +142,37 @@ internal static class ObjetivoCarta
 
         if (SomaODia(jogada))
         {
-            return jogada.DuracaoAlvoSegundos is { } alvo
-                && queContam
-                    .GroupBy(a => DateOnly.FromDateTime(a.InicioLocal))
-                    .Any(dia => dia.Sum(a => a.DuracaoSegundos) >= alvo);
+            return queContam
+                .GroupBy(a => DateOnly.FromDateTime(a.InicioLocal))
+                .Any(dia => CompletaOAlvo(dia.Sum(a => GetParteDoAlvo(jogada, a))));
         }
 
         return queContam.Any(a => CumpreSozinha(jogada.Codigo, jogada, a));
     }
+
+    /// <summary>
+    /// A duração que a carta pede de um treino deste tipo (decisão 0097): o mínimo do tipo mais os minutos da carta
+    /// (os das duas, na Fusão). Sem o mínimo do tipo, o alvo único gravado na Jogada.
+    /// </summary>
+    public static int? GetAlvo(JogadaEstado jogada, AtividadeJogada atividade) =>
+        atividade.MinimoTipoSegundos is { } minimo
+            ? minimo + (GetMinutosExtras(jogada) * 60)
+            : jogada.DuracaoAlvoSegundos;
+
+    /// <summary>Os minutos a mais das cartas de duração da Jogada.</summary>
+    public static int GetMinutosExtras(JogadaEstado jogada) =>
+        CatalogoCartas.GetMinutosExtras(jogada.Codigo)
+        + (jogada.CodigoFusao is { } fusao ? CatalogoCartas.GetMinutosExtras(fusao) : 0);
+
+    /// <summary>A parte do alvo que o treino preenche: a duração dividida pelo alvo do tipo dele.</summary>
+    private static decimal GetParteDoAlvo(JogadaEstado jogada, AtividadeJogada atividade) =>
+        GetAlvo(jogada, atividade) is { } alvo ? (decimal)atividade.DuracaoSegundos / alvo : 0;
+
+    /// <summary>
+    /// As partes somam 100%, com o arredondamento de <c>ContagensAtividadeDesafio.CompletaODiaSql</c>: um resíduo
+    /// da divisão não perde o dia.
+    /// </summary>
+    private static bool CompletaOAlvo(decimal somaDasPartes) => Math.Round(somaDasPartes, 9) >= 1;
 
     /// <summary>Se uma atividade, sozinha, cumpre o objetivo.</summary>
     public static bool Cumpre(JogadaEstado jogada, AtividadeJogada atividade) =>
@@ -248,9 +277,9 @@ internal static class ObjetivoCarta
 
     private static bool CumpreSozinha(string codigo, JogadaEstado jogada, AtividadeJogada atividade) => codigo switch
     {
-        // Só na Fusão: o alvo já soma os minutos das duas cartas.
+        // Só na Fusão: o alvo do tipo já soma os minutos das duas cartas.
         CodigoCarta.Mais10Min or CodigoCarta.Mais20Min =>
-            jogada.DuracaoAlvoSegundos is { } alvo && atividade.DuracaoSegundos >= alvo,
+            GetAlvo(jogada, atividade) is { } alvo && atividade.DuracaoSegundos >= alvo,
         // Sem treino de referência no envio (decisão 0071), não há tipo a evitar: qualquer tipo vale.
         CodigoCarta.Variedade => atividade.Tipo != jogada.TipoEvitar,
         CodigoCarta.FimDeSemana => atividade.InicioLocal.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday,

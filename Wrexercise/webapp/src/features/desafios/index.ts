@@ -25,6 +25,7 @@ export {
   descreverMeta,
   formatarFaltaNoDia,
   formatarMeta,
+  getRotuloMeta,
 } from "./metas";
 export {
   canGerenciarDesafios,

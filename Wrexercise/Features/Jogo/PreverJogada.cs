@@ -9,12 +9,14 @@ namespace Wrexercise.Features.Jogo;
 /// <summary>O que uma carta da Mão vai pedir a um colega, antes do arremesso.</summary>
 /// <param name="DuracaoAlvoSegundos">A duração-alvo de +10 MIN e +20 MIN.</param>
 /// <param name="TipoEvitar">O tipo a evitar da VARIEDADE; nulo quando qualquer tipo vale.</param>
+/// <param name="AlvosPorTipo">Os alvos dos tipos com mínimo próprio, em +10 MIN e +20 MIN (decisão 0097).</param>
 internal sealed record PreviaJogadaResponse(
     int? DuracaoAlvoSegundos,
     string? TipoEvitar,
     DateTimeOffset ExpiraEm,
     int RecompensaDestinatario,
-    int RecompensaRemetente);
+    int RecompensaRemetente,
+    IReadOnlyList<AlvoPorTipoResponse> AlvosPorTipo);
 
 /// <summary>
 /// A prévia de uma Jogada: o objetivo, o prazo e as recompensas que o arremesso fixaria agora. Usa as mesmas
@@ -78,13 +80,22 @@ internal static class PreverJogada
             PrazoJogada.Calcular(provocacao.Codigo, fusao?.Codigo, agora.Local),
             cancellationToken);
 
+        var minutosExtras = CatalogoCartas.GetMinutosExtras(provocacao.Codigo)
+            + (fusao is null ? 0 : CatalogoCartas.GetMinutosExtras(fusao.Codigo));
+        var minimos = await Jogadas.LoadMinimosPorTipoAsync(
+            connection,
+            transaction,
+            parametros!.DesafioId is { } desafioId ? [desafioId] : [],
+            cancellationToken);
+
         return Results.Json(
             new PreviaJogadaResponse(
-                parametros!.DuracaoAlvoSegundos,
+                parametros.DuracaoAlvoSegundos,
                 parametros.TipoEvitar,
                 expiraEm,
                 CalculoEnergia.GetRecompensa(new RecompensaJogada(preco, ComoDestinatario: true, Fusao: fusao is not null)),
-                CalculoEnergia.GetRecompensa(new RecompensaJogada(preco, ComoDestinatario: false, Fusao: fusao is not null))),
+                CalculoEnergia.GetRecompensa(new RecompensaJogada(preco, ComoDestinatario: false, Fusao: fusao is not null)),
+                Jogadas.GetAlvosPorTipo(minimos, parametros.DesafioId, minutosExtras)),
             AppJsonContext.Default.PreviaJogadaResponse);
     }
 

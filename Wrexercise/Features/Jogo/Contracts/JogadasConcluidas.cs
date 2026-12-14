@@ -29,7 +29,8 @@ internal static class JogadasConcluidas
             SELECT j.id, j.remetente_id, j.destinatario_id, {Jogadas.ObjetivoSql}, j.enviada_em, j.expira_em, j.resposta,
                 j.respondida_em, j.duracao_alvo_segundos, j.tipo_evitar,
                 o.id, o.started_at AT TIME ZONE g.fuso_horario, o.tipo, o.duracao_segundos, cf.codigo,
-                o.situacao_verificacao = 'Verificada', o.created_at, {Jogadas.AntesDoAceiteSql("o")}, j.tipo_atividade
+                o.situacao_verificacao = 'Verificada', o.created_at, {Jogadas.AntesDoAceiteSql("o")}, j.tipo_atividade,
+                {Jogadas.MinimoDoTipoSql}
             FROM atividades x
             JOIN jogadas j ON j.destinatario_id = x.usuario_id AND j.grupo_id = x.grupo_id
                 AND j.resposta = 'Aceita'
@@ -40,6 +41,7 @@ internal static class JogadasConcluidas
             JOIN atividades o ON o.usuario_id = j.destinatario_id AND o.grupo_id = j.grupo_id
                 AND o.situacao_verificacao NOT IN ('Rejeitada', 'Anulada', 'EmAndamento')
                 AND {Jogadas.NaJanelaDaJogadaSql("o")}
+            {Jogadas.JoinMinimoDoTipoSql("o")}
             WHERE x.id = $1 AND x.situacao_verificacao = 'Verificada'
             ORDER BY o.created_at, o.id
             """, connection, transaction))
@@ -76,7 +78,8 @@ internal static class JogadasConcluidas
                         reader.GetInt32(13),
                         reader.GetBoolean(15),
                         TimestampLeitura.FromReader(reader, 16),
-                        reader.GetBoolean(17))));
+                        reader.GetBoolean(17),
+                        MinimoTipoSegundos: reader.IsDBNull(19) ? null : reader.GetInt32(19))));
             }
         }
 

@@ -33,6 +33,11 @@ internal static class ListarJogadas
             .ToList();
 
         var nomes = await LoadNomesAsync(connection, grupoId, cancellationToken);
+        var minimos = await Jogadas.LoadMinimosPorTipoAsync(
+            connection,
+            null,
+            [.. jogadas.Select(x => x.Jogada.DesafioId).OfType<Guid>().Distinct()],
+            cancellationToken);
 
         // As trocas para +10 MIN e +20 MIN só valem com um desafio ativo no grupo.
         var temDesafioAtivo = jogadas.Any(x => x.Jogada.DestinatarioId == usuarioId
@@ -74,7 +79,8 @@ internal static class ListarJogadas
                 x.Jogada.Estado.RespondidaEm,
                 x.Jogada.DestinatarioId == usuarioId && x.Jogada.JaCumpre,
                 x.Jogada.RemetenteId == usuarioId ? x.Jogada.Devolucao : 0,
-                x.Jogada.Estado.TipoAtividade))
+                x.Jogada.Estado.TipoAtividade,
+                Jogadas.GetAlvosPorTipo(minimos, x.Jogada.DesafioId, ObjetivoCarta.GetMinutosExtras(x.Jogada.Estado))))
             .ToList();
 
         return Results.Json(new JogadasResponse(resposta), AppJsonContext.Default.JogadasResponse);

@@ -3,7 +3,8 @@ import {
   tipoAtividadeLabels,
   type TipoAtividade,
 } from "@/features/atividades";
-import { primeiroNome } from "./textosCartas";
+import { getRotuloMeta } from "@/features/desafios";
+import { getAlvoDoTipo, getAlvoProprio, primeiroNome } from "./textosCartas";
 import type { CodigoCarta, Jogada } from "./useCartas";
 
 /** O treino que a pessoa está preenchendo no formulário. */
@@ -20,6 +21,22 @@ type TreinoPrevisto = {
 
 /** `falha`: postar esse treino faz a carta falhar, com FADIGA (decisão 0075). */
 export type AvisoCarta = { cumpre: boolean; falha: boolean; texto: string };
+
+/**
+ * O alvo de duração da carta para o tipo do treino (decisão 0097), por extenso: "50 min de Yoga" ou,
+ * sem mínimo próprio do tipo, "1h 20min".
+ */
+function descreverAlvo(jogada: Jogada, tipo: string | undefined) {
+  const segundos = getAlvoDoTipo(jogada, tipo);
+  if (!segundos) return null;
+  const proprio = getAlvoProprio(jogada.alvosPorTipo, tipo);
+  return {
+    segundos,
+    texto: proprio
+      ? `${formatarDuracao(segundos)} de ${getRotuloMeta(proprio)}`
+      : formatarDuracao(segundos),
+  };
+}
 
 /** O treino termina até as 08:00 do dia em que começou (decisão 0075). */
 function terminaAte8(treino: TreinoPrevisto): boolean {
@@ -133,15 +150,16 @@ export function getAvisoCarta(
   if (codigos.includes("AntesDas8") && !terminaAte8(treino))
     return naoCumpre("não termina até as 8h");
 
-  const alvo = jogada.duracaoAlvoSegundos;
-  if (alvo && treino.duracaoSegundos < alvo) {
-    // Na Fusão vale só este treino; fora dela, o servidor soma os treinos do dia dele.
+  const alvo = descreverAlvo(jogada, treino.tipo);
+  if (alvo && treino.duracaoSegundos < alvo.segundos) {
+    // Na Fusão vale só este treino; fora dela, o servidor soma os treinos do dia dele, cada um na
+    // proporção do alvo do tipo dele.
     return jogada.cartaFusao
-      ? naoCumpre(`precisa de ${formatarDuracao(alvo)} ou mais`)
+      ? naoCumpre(`precisa de ${alvo.texto} ou mais`)
       : {
           cumpre: true,
           falha: false,
-          texto: `Conta pra carta de ${nome}: até o fim desse dia, os treinos precisam somar ${formatarDuracao(alvo)}.`,
+          texto: `Conta pra carta de ${nome}: até o fim desse dia, os treinos precisam somar ${alvo.texto}.`,
         };
   }
   return {
@@ -177,12 +195,12 @@ export function getAvisoCartaAoComecar(
   if (jogada.cartaFusao) codigos.push(jogada.cartaFusao.codigo);
   const lembretes: string[] = [];
   if (codigos.includes("AntesDas8")) lembretes.push("termine até as 8h");
-  const alvo = jogada.duracaoAlvoSegundos;
+  const alvo = descreverAlvo(jogada, treino.tipo);
   if (alvo) {
     lembretes.push(
       jogada.cartaFusao
-        ? `treine ${formatarDuracao(alvo)} ou mais`
-        : `até o fim do dia, os treinos precisam somar ${formatarDuracao(alvo)}`,
+        ? `treine ${alvo.texto} ou mais`
+        : `até o fim do dia, os treinos precisam somar ${alvo.texto}`,
     );
   }
   return {

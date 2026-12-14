@@ -119,6 +119,13 @@ internal sealed record RivaisResponse(
     int Vitorias,
     IReadOnlyList<RivalResponse> Rivais);
 
+/// <summary>
+/// O que +10 MIN e +20 MIN pedem dos tipos com mínimo próprio no desafio (decisão 0097): o mínimo da meta por tipo
+/// mais os minutos da carta. Os outros tipos seguem a duração-alvo geral.
+/// </summary>
+/// <param name="Nome">O nome que o criador deu à meta por tipo, ou <c>null</c>.</param>
+internal sealed record AlvoPorTipoResponse(string? Nome, IReadOnlyList<string> Tipos, int DuracaoAlvoSegundos);
+
 /// <param name="Objetivo">O código do objetivo em vigor: o da carta ou o trocado pela MUDANÇA DE PLANOS.</param>
 /// <param name="CartaResposta">A Resposta usada no aceite, se houver.</param>
 /// <param name="DesafioDuplo">Se a Jogada foi devolvida por um DESAFIO DUPLO.</param>
@@ -135,6 +142,7 @@ internal sealed record RivaisResponse(
 /// <param name="Devolucao">
 /// Para quem enviou: a Energia que voltou da carta recusada, não cumprida ou expirada (decisão 0087). Senão, 0.
 /// </param>
+/// <param name="AlvosPorTipo">Os alvos dos tipos com mínimo próprio, em +10 MIN e +20 MIN (decisão 0097).</param>
 internal sealed record JogadaResponse(
     Guid Id,
     Guid GrupoId,
@@ -159,7 +167,8 @@ internal sealed record JogadaResponse(
     DateTimeOffset? RespondidaEm,
     bool JaCumpre,
     int Devolucao = 0,
-    string? TipoAtividade = null);
+    string? TipoAtividade = null,
+    IReadOnlyList<AlvoPorTipoResponse>? AlvosPorTipo = null);
 
 internal sealed record JogadasResponse(IReadOnlyList<JogadaResponse> Jogadas);
 

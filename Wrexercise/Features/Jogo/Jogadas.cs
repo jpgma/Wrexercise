@@ -30,7 +30,8 @@ internal sealed record JogadaCarregada(
     int PrecoFusao = 0,
     DateTimeOffset? FalhouEm = null,
     bool JaCumpre = false,
-    DateTimeOffset? ConcluidaEm = null)
+    DateTimeOffset? ConcluidaEm = null,
+    Guid? DesafioId = null)
 {
     public JogadaLimite ToLimite() =>
         new(RemetenteId, DestinatarioId, Estado.EnviadaEm, Situacao, Estado.RespondidaEm);
@@ -80,10 +81,14 @@ internal sealed record JogadaCarregada(
 }
 
 /// <summary>
-/// O que fica fixado no objetivo de uma Jogada: a duração-alvo, o tipo a evitar e o tipo exigido pela VOCÊ VAI DE…
-/// (decisão 0093).
+/// O que fica fixado no objetivo de uma Jogada: a duração-alvo, o tipo a evitar, o tipo exigido pela VOCÊ VAI DE…
+/// (decisão 0093) e, nas cartas de duração, o desafio de onde saem os mínimos por tipo (decisão 0097).
 /// </summary>
-internal sealed record ParametrosObjetivo(int? DuracaoAlvoSegundos, string? TipoEvitar, string? TipoAtividade = null);
+internal sealed record ParametrosObjetivo(
+    int? DuracaoAlvoSegundos,
+    string? TipoEvitar,
+    string? TipoAtividade = null,
+    Guid? DesafioId = null);
 
 /// <param name="OrigemId">A Jogada original, na devolução do DESAFIO DUPLO.</param>
 /// <param name="ExpiraLocal">O prazo no horário local do grupo.</param>
@@ -137,14 +142,15 @@ internal static class Jogadas
         var linhas = new List<(Guid Id, Guid GrupoId, Guid RemetenteId, Guid DestinatarioId, Guid CartaId,
             string CodigoCarta, int Preco, Guid? CartaRespostaId, string? CodigoResposta, Guid? OrigemId,
             JogadaEstado Estado, DateTimeOffset? VistaEm, DateTimeOffset? ResultadoVistoEm,
-            Guid? CartaFusaoId, int PrecoFusao, DateTime AgoraLocal)>();
+            Guid? CartaFusaoId, int PrecoFusao, DateTime AgoraLocal, Guid? DesafioId)>();
         DateTimeOffset agora;
 
         await using (var command = new NpgsqlCommand($"""
             SELECT j.id, j.grupo_id, j.remetente_id, j.destinatario_id, j.carta_id, c.preco, {ObjetivoSql},
                 j.enviada_em, j.expira_em, j.resposta, j.respondida_em, j.duracao_alvo_segundos, j.tipo_evitar,
                 j.vista_em, j.resultado_visto_em, now(), c.codigo, j.carta_resposta_id, cr.codigo, j.origem_id,
-                j.carta_fusao_id, cf.codigo, cf.preco, now() AT TIME ZONE g.fuso_horario, j.tipo_atividade
+                j.carta_fusao_id, cf.codigo, cf.preco, now() AT TIME ZONE g.fuso_horario, j.tipo_atividade,
+                j.desafio_id
             FROM jogadas j
             JOIN grupos g ON g.id = j.grupo_id
             JOIN cartas c ON c.id = j.carta_id
@@ -186,7 +192,8 @@ internal static class Jogadas
                     reader.IsDBNull(14) ? null : TimestampLeitura.FromReader(reader, 14),
                     reader.IsDBNull(20) ? null : reader.GetGuid(20),
                     reader.IsDBNull(22) ? 0 : reader.GetInt32(22),
-                    reader.GetDateTime(23)));
+                    reader.GetDateTime(23),
+                    reader.IsDBNull(25) ? null : reader.GetGuid(25)));
             }
         }
 
@@ -216,7 +223,8 @@ internal static class Jogadas
                     l.PrecoFusao,
                     falhouEm,
                     situacao == SituacaoJogada.Enviada && ObjetivoCarta.JaCumpre(l.Estado, candidatas),
-                    situacao == SituacaoJogada.Concluida ? GetConcluidaEm(l.Estado, candidatas) : null);
+                    situacao == SituacaoJogada.Concluida ? GetConcluidaEm(l.Estado, candidatas) : null,
+                    l.DesafioId);
             })
             .ToList();
     }
@@ -234,7 +242,8 @@ internal static class Jogadas
     /// As atividades que podem cumprir cada Jogada aceita ou ainda sem resposta: não rejeitadas nem anuladas, do
     /// destinatário, no grupo da Jogada e com início entre o envio e o prazo (ou ao vivo e em andamento quando a
     /// carta chegou, <see cref="NaJanelaDaJogadaSql"/>), na ordem em que foram registradas.
-    /// Cada uma diz se começou antes do aceite (decisão 0076). O objetivo é conferido em <see cref="ObjetivoCarta"/>.
+    /// Cada uma diz se começou antes do aceite (decisão 0076) e traz o mínimo do tipo dela no desafio da Jogada
+    /// (decisão 0097). O objetivo é conferido em <see cref="ObjetivoCarta"/>.
     /// </summary>
     public static async Task<Dictionary<Guid, List<AtividadeJogada>>> LoadAtividadesAsync(
         NpgsqlConnection connection,
@@ -245,10 +254,12 @@ internal static class Jogadas
     {
         await using var command = new NpgsqlCommand($"""
             SELECT j.id, a.started_at AT TIME ZONE g.fuso_horario, a.tipo, a.duracao_segundos,
-                a.situacao_verificacao = 'Verificada', a.created_at, {AntesDoAceiteSql("a")}, a.verified_at
+                a.situacao_verificacao = 'Verificada', a.created_at, {AntesDoAceiteSql("a")}, a.verified_at,
+                {MinimoDoTipoSql}
             FROM jogadas j
             JOIN grupos g ON g.id = j.grupo_id
             JOIN atividades a ON a.usuario_id = j.destinatario_id AND a.grupo_id = j.grupo_id
+            {JoinMinimoDoTipoSql("a")}
             WHERE ($1 IN (j.remetente_id, j.destinatario_id) OR $2 IN (j.remetente_id, j.destinatario_id))
               AND (j.resposta = 'Aceita' OR (j.resposta IS NULL AND j.expira_em > now()))
               AND a.situacao_verificacao NOT IN ('Rejeitada', 'Anulada', 'EmAndamento')
@@ -275,7 +286,8 @@ internal static class Jogadas
                 reader.GetBoolean(4),
                 TimestampLeitura.FromReader(reader, 5),
                 reader.GetBoolean(6),
-                reader.IsDBNull(7) ? null : TimestampLeitura.FromReader(reader, 7)));
+                reader.IsDBNull(7) ? null : TimestampLeitura.FromReader(reader, 7),
+                reader.IsDBNull(8) ? null : reader.GetInt32(8)));
         }
 
         return atividades;
@@ -302,7 +314,7 @@ internal static class Jogadas
     /// Fixa o objetivo para quem vai cumpri-lo (decisão 0035): +10 MIN e +20 MIN guardam a duração mínima do
     /// desafio <c>Ativo</c> mais os minutos da carta; a VARIEDADE guarda o tipo do último treino do destinatário
     /// que o observador já viu aprovado (decisão 0071). Numa Fusão, os minutos das duas cartas se somam
-    /// (decisão 0070).
+    /// (decisão 0070). O desafio fica gravado: o alvo de cada treino sai do mínimo do tipo dele (decisão 0097).
     /// </summary>
     /// <param name="observadorId">Quem joga a carta: o seu "dar moral" também faz um treino contar na VARIEDADE.</param>
     /// <param name="codigoFusao">A segunda Provocação, numa Fusão.</param>
@@ -318,33 +330,107 @@ internal static class Jogadas
         string? codigoFusao = null)
     {
         int? duracaoAlvo = null;
+        Guid? desafioId = null;
         var minutos = CatalogoCartas.GetMinutosExtras(codigo)
             + (codigoFusao is null ? 0 : CatalogoCartas.GetMinutosExtras(codigoFusao));
         if (minutos > 0)
         {
-            duracaoAlvo = await LoadDuracaoMinimaAtivaAsync(connection, grupoId, cancellationToken) + (minutos * 60);
-            if (duracaoAlvo is null)
+            if (await LoadDesafioAtivoAsync(connection, grupoId, cancellationToken) is not { } desafio)
             {
                 return (null, SemDesafioAtivo());
             }
+
+            duracaoAlvo = desafio.DuracaoMinimaSegundos + (minutos * 60);
+            desafioId = desafio.Id;
         }
 
         var tipoEvitar = codigo == CodigoCarta.Variedade || codigoFusao == CodigoCarta.Variedade
             ? await LoadTipoEvitarAsync(connection, transaction, grupoId, destinatarioId, observadorId, cancellationToken)
             : null;
 
-        return (new ParametrosObjetivo(duracaoAlvo, tipoEvitar), null);
+        return (new ParametrosObjetivo(duracaoAlvo, tipoEvitar, DesafioId: desafioId), null);
     }
 
     /// <summary>A duração mínima do desafio em destaque, se ele estiver <c>Ativo</c>.</summary>
     public static async Task<int?> LoadDuracaoMinimaAtivaAsync(
         NpgsqlConnection connection,
         Guid grupoId,
+        CancellationToken cancellationToken) =>
+        (await LoadDesafioAtivoAsync(connection, grupoId, cancellationToken))?.DuracaoMinimaSegundos;
+
+    /// <summary>O desafio em destaque, se ele estiver <c>Ativo</c>.</summary>
+    private static async Task<DesafioDestaque?> LoadDesafioAtivoAsync(
+        NpgsqlConnection connection,
+        Guid grupoId,
         CancellationToken cancellationToken)
     {
         var desafio = await DesafioDestaqueGrupo.LoadAsync(connection, grupoId, cancellationToken);
-        return desafio is not null && desafio.Situacao == SituacaoDesafio.Ativo ? desafio.DuracaoMinimaSegundos : null;
+        return desafio is not null && desafio.Situacao == SituacaoDesafio.Ativo ? desafio : null;
     }
+
+    /// <summary>
+    /// O mínimo do tipo de uma atividade no desafio da Jogada <c>j</c> (decisão 0097), depois de
+    /// <see cref="JoinMinimoDoTipoSql"/>: o da meta por tipo ou, sem meta, o do desafio. Nulo sem desafio gravado.
+    /// </summary>
+    public const string MinimoDoTipoSql = "coalesce(mt.duracao_minima_segundos, dj.duracao_minima_segundos)";
+
+    /// <summary>Junta o desafio da Jogada <c>j</c> e a meta por tipo que inclui o tipo da atividade.</summary>
+    public static string JoinMinimoDoTipoSql(string alias) =>
+        $"""
+        LEFT JOIN desafios dj ON dj.id = j.desafio_id
+        {ContagensAtividadeDesafio.JoinMetaDoTipoSql("j.desafio_id", $"{alias}.tipo")}
+        """;
+
+    /// <summary>
+    /// Os alvos por tipo das cartas de duração (decisão 0097), para a interface: o mínimo de cada meta por tipo do
+    /// desafio mais os minutos das cartas, na ordem de criação das metas. Sem desafio ou sem metas, nenhum.
+    /// </summary>
+    public static async Task<Dictionary<Guid, List<AlvoPorTipoResponse>>> LoadMinimosPorTipoAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction? transaction,
+        Guid[] desafioIds,
+        CancellationToken cancellationToken)
+    {
+        var minimos = new Dictionary<Guid, List<AlvoPorTipoResponse>>();
+        if (desafioIds.Length == 0)
+        {
+            return minimos;
+        }
+
+        await using var command = new NpgsqlCommand("""
+            SELECT desafio_id, nome, tipos, duracao_minima_segundos
+            FROM metas_tipo_desafio
+            WHERE desafio_id = ANY($1)
+            ORDER BY desafio_id, ordem
+            """, connection, transaction);
+        command.Parameters.AddWithValue(desafioIds);
+
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var desafioId = reader.GetGuid(0);
+            if (!minimos.TryGetValue(desafioId, out var lista))
+            {
+                minimos[desafioId] = lista = [];
+            }
+
+            lista.Add(new AlvoPorTipoResponse(
+                reader.IsDBNull(1) ? null : reader.GetString(1),
+                reader.GetFieldValue<string[]>(2),
+                reader.GetInt32(3)));
+        }
+
+        return minimos;
+    }
+
+    /// <summary>Os alvos por tipo de uma Jogada: os mínimos do desafio dela mais os minutos das cartas.</summary>
+    public static IReadOnlyList<AlvoPorTipoResponse> GetAlvosPorTipo(
+        Dictionary<Guid, List<AlvoPorTipoResponse>> minimos,
+        Guid? desafioId,
+        int minutosExtras) =>
+        desafioId is { } id && minutosExtras > 0 && minimos.TryGetValue(id, out var lista)
+            ? [.. lista.Select(m => m with { DuracaoAlvoSegundos = m.DuracaoAlvoSegundos + (minutosExtras * 60) })]
+            : [];
 
     public static IResult SemDesafioAtivo() => ApiProblem.Create(
         StatusCodes.Status409Conflict,
@@ -383,8 +469,8 @@ internal static class Jogadas
         await using var insert = new NpgsqlCommand("""
             INSERT INTO jogadas (
                 grupo_id, remetente_id, destinatario_id, carta_id, origem_id, enviada_em, expira_em,
-                duracao_alvo_segundos, tipo_evitar, carta_fusao_id, tipo_atividade)
-            SELECT g.id, $2, $3, $4, $5, $6, $7 AT TIME ZONE g.fuso_horario, $8, $9, $10, $11
+                duracao_alvo_segundos, tipo_evitar, carta_fusao_id, tipo_atividade, desafio_id)
+            SELECT g.id, $2, $3, $4, $5, $6, $7 AT TIME ZONE g.fuso_horario, $8, $9, $10, $11, $12
             FROM grupos g
             WHERE g.id = $1
             RETURNING id, expira_em
@@ -401,6 +487,7 @@ internal static class Jogadas
         insert.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)jogada.Parametros.TipoEvitar ?? DBNull.Value);
         insert.Parameters.AddWithValue(NpgsqlDbType.Uuid, (object?)jogada.CartaFusaoId ?? DBNull.Value);
         insert.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)jogada.Parametros.TipoAtividade ?? DBNull.Value);
+        insert.Parameters.AddWithValue(NpgsqlDbType.Uuid, (object?)jogada.Parametros.DesafioId ?? DBNull.Value);
         await using var reader = await insert.ExecuteReaderAsync(cancellationToken);
         await reader.ReadAsync(cancellationToken);
         return (reader.GetGuid(0), TimestampLeitura.FromReader(reader, 1));

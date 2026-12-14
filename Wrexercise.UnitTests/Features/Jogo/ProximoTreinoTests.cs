@@ -44,6 +44,101 @@ public class ProximoTreinoTests
 
     private static DateTimeOffset Em(int dia, int hora) => new(2026, 11, dia, hora, 0, 0, Fuso);
 
+    // Decisão 0097: desafio de 1h, Yoga com mínimo de 30 min e Ciclismo com 1h30.
+    private const int MinimoGeral = 3600;
+    private const int MinimoYoga = 1800;
+    private const int MinimoCiclismo = 5400;
+
+    private static AtividadeJogada Yoga(int minutos, int registro = 1) =>
+        Atividade("Yoga", duracao: minutos * 60, registro: registro) with { MinimoTipoSegundos = MinimoYoga };
+
+    private static AtividadeJogada Musculacao(int minutos, int registro = 1) =>
+        Atividade(duracao: minutos * 60, registro: registro) with { MinimoTipoSegundos = MinimoGeral };
+
+    private static AtividadeJogada Ciclismo(int minutos, int registro = 1) =>
+        Atividade("Ciclismo", duracao: minutos * 60, registro: registro) with { MinimoTipoSegundos = MinimoCiclismo };
+
+    [Theory]
+    [InlineData(50, SituacaoJogada.Concluida)]
+    [InlineData(49, SituacaoJogada.Aceita)]
+    public void Mais20Min_TipoComMinimoMenor_PedeOMinimoDoTipoMais20(int minutos, string esperada) =>
+        Assert.Equal(
+            esperada,
+            SituacaoJogada.Calcular(Jogada(CodigoCarta.Mais20Min, alvo: 4800), [Yoga(minutos)], Em(24, 13)));
+
+    [Theory]
+    [InlineData(100, SituacaoJogada.Concluida)]
+    [InlineData(80, SituacaoJogada.Aceita)]
+    public void Mais10Min_TipoComMinimoMaior_PedeOMinimoDoTipoMais10(int minutos, string esperada) =>
+        Assert.Equal(
+            esperada,
+            SituacaoJogada.Calcular(Jogada(CodigoCarta.Mais10Min, alvo: 4200), [Ciclismo(minutos)], Em(24, 13)));
+
+    [Fact]
+    public void Mais20Min_DiaMisto_SomaAsPartesDeCadaTipo()
+    {
+        var jogada = Jogada(CodigoCarta.Mais20Min, alvo: 4800);
+
+        // 25 de 50 min de Yoga (50%) + 40 de 80 min de musculação (50%).
+        Assert.Equal(
+            SituacaoJogada.Concluida,
+            SituacaoJogada.Calcular(jogada, [Yoga(25), Musculacao(40, registro: 2)], Em(24, 13)));
+        Assert.Equal(
+            SituacaoJogada.Aceita,
+            SituacaoJogada.Calcular(jogada, [Yoga(25), Musculacao(39, registro: 2)], Em(24, 13)));
+    }
+
+    [Fact]
+    public void Mais20Min_PartesQueNaoFechamNaDivisao_ContamComoODiaDoDesafio()
+    {
+        // Três treinos de um terço do alvo: o resíduo da divisão não perde o dia.
+        var terco = Atividade(duracao: 1000) with { MinimoTipoSegundos = 1800 };
+
+        Assert.Equal(
+            SituacaoJogada.Concluida,
+            SituacaoJogada.Calcular(
+                Jogada(CodigoCarta.Mais20Min, alvo: 4800),
+                [terco, terco with { RegistradaEm = Aceite.AddHours(2) }, terco with { RegistradaEm = Aceite.AddHours(3) }],
+                Em(24, 13)));
+    }
+
+    [Fact]
+    public void Mais20Min_ComMinimoPorTipo_FalhaNoFimDoDiaSemASoma()
+    {
+        var (situacao, falhouEm) = SituacaoJogada.Avaliar(
+            Jogada(CodigoCarta.Mais20Min, alvo: 4800),
+            [Yoga(49)],
+            Em(25, 1),
+            new DateTime(2026, 11, 25, 1, 0, 0));
+
+        Assert.Equal(SituacaoJogada.Falhou, situacao);
+        Assert.Equal(Em(25, 0), falhouEm);
+    }
+
+    [Fact]
+    public void Fusao_CartasDeDuracao_PedemOMinimoDoTipoMaisOsMinutosDasDuas()
+    {
+        var jogada = Jogada(CodigoCarta.Mais10Min, alvo: 5400, fusao: CodigoCarta.Mais20Min);
+
+        // Yoga: 30 + 30 min. Na Fusão vale um treino só, sem somar o dia.
+        Assert.Equal(SituacaoJogada.Concluida, SituacaoJogada.Calcular(jogada, [Yoga(60)], Em(24, 13)));
+        Assert.Equal(SituacaoJogada.Falhou, SituacaoJogada.Calcular(jogada, [Yoga(59)], Em(24, 13)));
+        Assert.Equal(SituacaoJogada.Falhou, SituacaoJogada.Calcular(jogada, [Musculacao(89)], Em(24, 13)));
+    }
+
+    [Fact]
+    public void Mais20Min_SemMinimoDoTipo_SegueOAlvoUnico()
+    {
+        var jogada = Jogada(CodigoCarta.Mais20Min, alvo: 4800);
+
+        Assert.Equal(
+            SituacaoJogada.Aceita,
+            SituacaoJogada.Calcular(jogada, [Atividade("Yoga", duracao: 3000)], Em(24, 13)));
+        Assert.Equal(
+            SituacaoJogada.Concluida,
+            SituacaoJogada.Calcular(jogada, [Atividade("Yoga", duracao: 4800)], Em(24, 13)));
+    }
+
     [Fact]
     public void ProximoTreinoCumpre_Concluida() =>
         Assert.Equal(

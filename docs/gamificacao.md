@@ -330,8 +330,8 @@ O catálogo fica no código, sem tabela. Cada carta tem nome, tipo, preço e efe
 
 | Carta | Tipo | Preço | Efeito |
 |---|---|---:|---|
-| +10 MIN | `Provocacao` | 30 | Somar num mesmo dia pelo menos a duração mínima do desafio + 10 minutos. |
-| +20 MIN | `Provocacao` | 45 | Somar num mesmo dia pelo menos a duração mínima do desafio + 20 minutos. |
+| +10 MIN | `Provocacao` | 30 | Somar num mesmo dia pelo menos o mínimo do tipo do treino + 10 minutos (`decisoes/0097-cartas-de-duracao-e-minimo-por-tipo.md`). |
+| +20 MIN | `Provocacao` | 45 | Somar num mesmo dia pelo menos o mínimo do tipo do treino + 20 minutos. |
 | VARIEDADE | `Provocacao` | 35 | Uma atividade de tipo diferente do treino de referência do destinatário neste grupo, no momento do envio: o mais recente entre os já verificados e os que quem joga aprovou com "Dar moral" (`decisoes/0071-referencia-da-variedade.md`). |
 | FIM DE SEMANA | `Provocacao` | 35 | Uma atividade que comece no sábado ou no domingo. |
 | ANTES DAS 8 | `Provocacao` | 40 | Uma atividade que termine até as 08:00 do dia em que começou (`decisoes/0075-proximo-treino-e-antes-das-8.md`). |
@@ -420,6 +420,7 @@ O catálogo fica no código, sem tabela. Cada carta tem nome, tipo, preço e efe
 - **Janela:** os treinos do destinatário no grupo da Jogada, não `Rejeitada` nem `Anulada`, com `started_at` entre `enviada_em` e `expira_em`. A Jogada precisa ter sido aceita antes de `expira_em`.
 - **Janela da carta** (`decisoes/0086-janela-da-carta-e-responder-depois.md`): só entra o treino que começa dentro da janela da carta. Em ANTES DAS 8, o treino começa antes das 08:00 (fuso do grupo) e precisa terminar até as 08:00 do mesmo dia; se não terminar, a Jogada falha. Em FIM DE SEMANA, o treino começa no sábado ou no domingo; por isso essa carta nunca falha, só vence ou expira. Em +10 MIN, +20 MIN, VARIEDADE e VOCÊ VAI DE…, todos os treinos estão na janela. Na Fusão, o treino precisa estar na janela das duas cartas. Treino fora da janela não conta nem faz a Jogada falhar. Exemplo: aceite na segunda às 17h. Academia na segunda às 19h: não conta. Terça, das 06h30 às 07h30: vale. Terça, das 07h30 às 08h30: falha.
 - **Próximo treino** (a vez): o primeiro treino registrado (`created_at`) entre os que começam depois de `respondida_em` (o aceite) e dentro da janela da carta. Em +10 MIN e +20 MIN fora da Fusão, a vez é o dia desse treino, no fuso do grupo: os treinos desse dia somam.
+- **Alvo por tipo** (`decisoes/0097-cartas-de-duracao-e-minimo-por-tipo.md`): em +10 MIN e +20 MIN, o alvo de um treino é o mínimo do tipo dele no desafio da Jogada (`jogadas.desafio_id`; o da meta por tipo ou, sem meta, a duração mínima do desafio) mais os minutos da carta. Cada treino do dia preenche `duracao_segundos / alvo do tipo`, e o dia cumpre quando as partes somam 1 (arredondadas a 9 casas, como na meta diária). Exemplo, com 60 min no geral e Yoga a 30 min, na +20 MIN: 50 min de Yoga cumprem, e 25 min de Yoga + 40 min de musculação também. A Jogada sem desafio gravado segue o alvo único de `duracao_alvo_segundos`.
 - **Treino antes do aceite** (`decisoes/0076-chegada-da-carta-e-treino-antes-do-aceite.md`): um treino que começou entre `enviada_em` e `respondida_em` conta se cumpre o objetivo e nunca faz a Jogada falhar. Também o treino ao vivo que começou antes de `enviada_em` e terminou depois (`decisoes/0096-treino-ao-vivo-quando-a-carta-chega.md`). Nas cartas de duração, ele soma com o dia da vez, e um dia de antes do aceite também cumpre sozinho. Ele salva a Jogada mesmo depois de uma falha da vez.
 - **Atividade que conta:** a vez ou um treino antes do aceite, quando cumpre o objetivo da carta.
 - A vez que não cumpre faz a Jogada `Falhou` na hora, mesmo antes da verificação. Nas cartas de duração, o dia falha quando acaba sem a soma; se o prazo acaba antes, a Jogada fica `Expirada`. Um treino que depois é rejeitado, anulado ou apagado sai da conta, e a vez passa ao seguinte.
@@ -440,8 +441,8 @@ Duas Provocações diferentes jogadas juntas, numa Jogada só (`decisoes/0070-fu
 
 - **Pares:** quaisquer duas Provocações de códigos diferentes, menos VOCÊ VAI DE… com VARIEDADE, que se contradizem: 14 pares ao todo. Duas cartas iguais e cartas de Resposta não se fundem (`FUSAO_INVALIDA`).
 - **Objetivo:** um mesmo treino cumpre os dois objetivos. Duas atividades, cada uma cumprindo um, não concluem a Fusão. O treino também precisa estar na janela das duas cartas (§6.4).
-  - A duração de +10 MIN e +20 MIN, numa Fusão, é a dessa atividade: não se somam as atividades do dia.
-  - +10 MIN com +20 MIN pede a duração mínima do desafio + 30 minutos.
+  - A duração de +10 MIN e +20 MIN, numa Fusão, é a dessa atividade: não se somam as atividades do dia. Ela precisa durar pelo menos o alvo do tipo dela (`decisoes/0097-cartas-de-duracao-e-minimo-por-tipo.md`).
+  - +10 MIN com +20 MIN pede o mínimo do tipo do treino + 30 minutos.
   - A duração-alvo e o tipo a evitar são fixados no envio, como nas outras Jogadas (§6.1).
 - **Tudo ou nada:** cumprir só um dos objetivos não rende nada. O próximo treino depois do aceite precisa cumprir os dois (§6.4). Recusar, deixar expirar ou não cumprir os dois dá FADIGA a quem recebeu (§5.4), e quem enviou perde as duas cartas (§6.2), com a devolução da soma (metade, ou tudo na recusa; §6.4).
 - **Recompensa:** quem cumpre ganha a soma dos dois preços mais 20% da soma, arredondado para baixo. Quem enviou recebe a soma de volta, sem o bônus. VARIEDADE (35) + ANTES DAS 8 (40): 90 EN e 75 EN.

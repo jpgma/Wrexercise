@@ -1,6 +1,6 @@
 # 0045 — Metas por tipo proporcionais
 
-**Status:** DECIDIDA. Substitui os itens 1, 2, 4 e 6 de `0043-metas-por-tipo.md`; os itens 3, 5 e 7 continuam valendo, com o texto ajustado abaixo.
+**Status:** DECIDIDA. Substitui os itens 1, 2, 4 e 6 de `0043-metas-por-tipo.md`; os itens 3, 5 e 7 continuam valendo, com o texto ajustado abaixo. As Jogadas +10 MIN e +20 MIN passaram a usar os mínimos por tipo (`0097-cartas-de-duracao-e-minimo-por-tipo.md`).
 
 ## Contexto
 

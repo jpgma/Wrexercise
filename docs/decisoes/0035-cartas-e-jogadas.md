@@ -23,7 +23,7 @@ Ao implementar a G3, alguns pontos de `gamificacao.md` §6 ficaram em aberto ou 
 ## Decisão
 
 1. A parte de quem enviou é **0,5 × o preço, arredondada para baixo**: 15, 22, 17, 17 e 20 EN para +10 MIN, +20 MIN, VARIEDADE, FIM DE SEMANA e ANTES DAS 8.
-2. **Fixado no envio:** +10 MIN e +20 MIN guardam a duração-alvo (`duracao_alvo_segundos`), que é a duração mínima do desafio `Ativo` mais 10 ou 20 minutos. A VARIEDADE guarda o tipo a evitar (`tipo_evitar`): o tipo da última atividade `Verificada` do destinatário **no grupo da Jogada**. Sem atividade verificada, qualquer tipo vale.
+2. **Fixado no envio:** +10 MIN e +20 MIN guardam a duração-alvo (`duracao_alvo_segundos`), que é a duração mínima do desafio `Ativo` mais 10 ou 20 minutos (desde a `0097-cartas-de-duracao-e-minimo-por-tipo.md`, guardam também o desafio, e o alvo de cada treino sai do mínimo do tipo dele). A VARIEDADE guarda o tipo a evitar (`tipo_evitar`): o tipo da última atividade `Verificada` do destinatário **no grupo da Jogada**. Sem atividade verificada, qualquer tipo vale.
 3. **Prazos**, no horário local do grupo:
    - padrão: 48 horas depois do envio;
    - FIM DE SEMANA: até o fim do primeiro domingo depois do dia do envio. Enviada num domingo, vale até o domingo seguinte;
