@@ -5,7 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-const backend = "http://localhost:8080";
+// WX_BACKEND aponta o proxy para outro backend, como a pilha do run.bat (http://localhost).
+const backend = process.env.WX_BACKEND ?? "http://localhost:8080";
 
 /**
  * Gera o sw.js com a lista de pré-cache e a versão do build. Ver sw.js.
