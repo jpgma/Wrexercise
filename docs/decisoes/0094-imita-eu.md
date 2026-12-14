@@ -1,6 +1,6 @@
 # 0094 — IMITA EU!: a carta Global da pose
 
-**Status:** DECIDIDA. Acrescenta a segunda carta `Global` a `gamificacao.md` §6 e reusa a Convocação da `0091-cartas-globais-todo-mundo.md`. Muda a `0092-feature-flags.md`: a flag `TodoMundo` passa a esconder só o TODO MUNDO.
+**Status:** DECIDIDA. A regra "todo treino precisa da pose" foi trocada por "todo dia de treino precisa da pose" na `0098-imita-eu-pose-por-dia.md`. Acrescenta a segunda carta `Global` a `gamificacao.md` §6 e reusa a Convocação da `0091-cartas-globais-todo-mundo.md`. Muda a `0092-feature-flags.md`: a flag `TodoMundo` passa a esconder só o TODO MUNDO.
 
 ## Contexto
 

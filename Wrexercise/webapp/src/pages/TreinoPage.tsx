@@ -957,6 +957,7 @@ function TreinoTerminado({
         <HoraDaPose
           grupoId={grupoId}
           atividadeId={atividade.id}
+          inicio={new Date(atividade.startedAt)}
           onFechar={() => setHoraDaPose(false)}
         />
       )}

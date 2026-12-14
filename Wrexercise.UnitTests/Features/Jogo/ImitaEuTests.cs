@@ -3,8 +3,8 @@ using Wrexercise.Features.Jogo;
 namespace Wrexercise.UnitTests.Features.Jogo;
 
 /// <summary>
-/// O IMITA EU! na Convocação (decisão 0094): todo treino de quem participa precisa da pose aprovada, a pose recusada
-/// pode ser refeita uma vez, e o álbum e a melhor pose encerram.
+/// O IMITA EU! na Convocação (decisões 0094 e 0098): cada dia de treino de quem participa precisa da pose aprovada,
+/// a pose recusada pode ser refeita uma vez, e o álbum e a melhor pose encerram.
 /// </summary>
 public class ImitaEuTests
 {
@@ -13,7 +13,9 @@ public class ImitaEuTests
     private static readonly Guid Caio = Guid.NewGuid();
     private static readonly Guid Duda = Guid.NewGuid();
 
-    private static readonly DateTimeOffset Criada = Fadiga.InicioRegras2.AddDays(2);
+    /// <summary>Às 08:00 (UTC, o fuso do grupo nos testes): o dia da criação acaba em <c>Hora(16)</c>.</summary>
+    private static readonly DateTimeOffset Criada =
+        new(Fadiga.InicioRegras2.AddDays(2).UtcDateTime.Date.AddHours(8), TimeSpan.Zero);
 
     private static readonly DateTimeOffset Prazo = Criada + SituacaoConvocacao.Duracao;
 
@@ -27,7 +29,8 @@ public class ImitaEuTests
     /// <summary>Um treino terminado e registrado na mesma hora.</summary>
     private static AtividadeConvocacao Treino(Guid usuario, double horas, string situacao = "Verificada") =>
         new(usuario, situacao, situacao == "Verificada" ? Hora(horas) : null, null, Guid.NewGuid(), Hora(horas),
-            Hora(horas));
+            Hora(horas), DateOnly.FromDateTime(Hora(horas).UtcDateTime),
+            new DateTimeOffset(Hora(horas).UtcDateTime.Date.AddDays(1), TimeSpan.Zero));
 
     /// <summary>Uma pose com 1 revisor: o voto, uma hora depois do envio, decide.</summary>
     private static FotoPose Pose(AtividadeConvocacao treino, bool? vale, double? enviada = null)
@@ -49,7 +52,8 @@ public class ImitaEuTests
         participantes.AddRange(outros);
         return SituacaoConvocacao.Avaliar(
             new ConvocacaoFatos(Guid.NewGuid(), Guid.NewGuid(), Anfitriao, Guid.NewGuid(), CodigoCarta.ImitaEu,
-                120, null, Criada, Prazo, participantes, treinos, poses, votos ?? []),
+                120, null, Criada, Prazo, participantes, treinos, poses, votos ?? [],
+                DateOnly.FromDateTime(Criada.UtcDateTime)),
             agora);
     }
 
@@ -74,20 +78,88 @@ public class ImitaEuTests
     }
 
     [Fact]
-    public void TreinoSemPose_FalhaQuandoOPrazoDaFotoAcaba()
+    public void DiaSemPose_FalhaQuandoODiaAcaba()
     {
         var feito = Treino(Bia, 1);
-        var semPose = Treino(Bia, 5);
-        var ainda = Avaliar([P(Bia)], [feito, semPose], [Pose(feito, true)], Hora(5.4));
+        var semPose = Treino(Bia, 30);
+        var ainda = Avaliar([P(Bia)], [feito, semPose], [Pose(feito, true)], Hora(30.4));
         Assert.Equal(SituacaoConvocacao.Participando, Situacao(ainda, Bia));
         Assert.Equal(AvaliacaoPose.SemPose, TreinoDe(ainda, semPose).Situacao);
-        Assert.Equal(Hora(5.5), TreinoDe(ainda, semPose).PrazoEm);
+        Assert.Equal(Hora(30.5), TreinoDe(ainda, semPose).PrazoEm);
 
-        var c = Avaliar([P(Bia)], [feito, semPose], [Pose(feito, true)], Hora(6));
+        // A pose desse treino não veio, mas outro treino do dia ainda pode trazê-la.
+        var aberto = Avaliar([P(Bia)], [feito, semPose], [Pose(feito, true)], Hora(31));
+        Assert.Equal(SituacaoConvocacao.Participando, Situacao(aberto, Bia));
+        Assert.Equal(AvaliacaoPose.PoseFaltou, TreinoDe(aberto, semPose).Situacao);
+        Assert.Equal(Hora(40), TreinoDe(aberto, semPose).PrazoEm);
+
+        var c = Avaliar([P(Bia)], [feito, semPose], [Pose(feito, true)], Hora(41));
         Assert.Equal(SituacaoConvocacao.Falhou, Situacao(c, Bia));
-        Assert.Equal(Hora(5.5) + AvaliacaoPose.FolgaEnvio, c.Get(Bia)!.Em);
+        Assert.Equal(Hora(40), c.Get(Bia)!.Em);
         Assert.Equal(MotivoFadiga.Falha, c.GetGatilho(Bia)!.Motivo);
         Assert.Equal(AvaliacaoPose.PoseFaltou, TreinoDe(c, semPose).Situacao);
+        Assert.Null(TreinoDe(c, semPose).PrazoEm);
+    }
+
+    [Fact]
+    public void DoisTreinosNoDia_UmaPoseBasta()
+    {
+        var semPose = Treino(Bia, 1);
+        var comPose = Treino(Bia, 5);
+        var c = Avaliar([P(Bia)], [semPose, comPose], [Pose(comPose, null)], Hora(6));
+        Assert.Equal(AvaliacaoPose.DiaComPose, TreinoDe(c, semPose).Situacao);
+        Assert.Equal(AvaliacaoPose.Pendente, TreinoDe(c, comPose).Situacao);
+
+        c = Avaliar([P(Bia)], [semPose, comPose], [Pose(comPose, true)], Prazo.AddHours(1));
+        Assert.Equal(SituacaoConvocacao.Concluida, Situacao(c, Bia));
+        Assert.Equal(comPose.AtividadeId, Assert.Single(c.Album!).Foto.AtividadeId);
+    }
+
+    [Fact]
+    public void PoseRecusadaDuasVezes_OutroTreinoDoDiaSalva()
+    {
+        var recusado = Treino(Bia, 1);
+        var outro = Treino(Bia, 12);
+        IReadOnlyList<FotoPose> poses = [Pose(recusado, false), Pose(recusado, false, 4), Pose(outro, true)];
+        var c = Avaliar([P(Bia)], [recusado, outro], poses, Prazo.AddHours(1));
+        Assert.Equal(AvaliacaoPose.Recusada, TreinoDe(c, recusado).Situacao);
+        Assert.Equal(SituacaoConvocacao.Concluida, Situacao(c, Bia));
+    }
+
+    [Fact]
+    public void TreinoRegistradoDepoisDaFalhaDoDia_NaoDesfazAFalha()
+    {
+        var semPose = Treino(Bia, 1);
+        // Registrado no dia seguinte, para o dia que já falhou.
+        var tarde = Treino(Bia, 10) with { SubmittedAt = Hora(20) };
+        var c = Avaliar([P(Bia)], [semPose, tarde], [], Hora(20.1));
+        Assert.Equal(SituacaoConvocacao.Falhou, Situacao(c, Bia));
+        Assert.Equal(Hora(16), c.Get(Bia)!.Em);
+        Assert.DoesNotContain(c.Treinos!, t => t.AtividadeId == tarde.AtividadeId);
+    }
+
+    [Fact]
+    public void Anfitriao_NoDiaEmQueConvocou_AReferenciaEAPose()
+    {
+        var noDia = Treino(Anfitriao, 2);
+        var c = Avaliar([], [noDia], [], Hora(5));
+        Assert.Equal(AvaliacaoPose.DiaComPose, TreinoDe(c, noDia).Situacao);
+        Assert.Equal(SituacaoConvocacao.Participando, Situacao(c, Anfitriao));
+
+        // Só com esse treino, verificado, o anfitrião cumpre; a referência não entra no álbum.
+        c = Avaliar([], [noDia], [], Prazo.AddHours(1));
+        Assert.Equal(SituacaoConvocacao.Concluida, Situacao(c, Anfitriao));
+        Assert.Empty(c.Album!);
+
+        // Nos outros dias, a pose de novo.
+        var depois = Treino(Anfitriao, 30);
+        c = Avaliar([], [noDia, depois], [], Hora(41));
+        Assert.Equal(SituacaoConvocacao.Falhou, Situacao(c, Anfitriao));
+
+        // Para os outros, o dia da criação é um dia comum.
+        var bia = Treino(Bia, 2);
+        c = Avaliar([P(Bia)], [bia], [], Hora(17));
+        Assert.Equal(SituacaoConvocacao.Falhou, Situacao(c, Bia));
     }
 
     [Fact]
@@ -114,13 +186,17 @@ public class ImitaEuTests
     }
 
     [Fact]
-    public void PoseRecusadaDuasVezes_FalhaNaSegundaRecusa()
+    public void PoseRecusadaDuasVezes_FalhaQuandoODiaAcaba()
     {
         var treino = Treino(Bia, 1);
-        var c = Avaliar([P(Bia)], [treino], [Pose(treino, false), Pose(treino, false, 10)], Hora(12));
-        Assert.Equal(SituacaoConvocacao.Falhou, Situacao(c, Bia));
-        Assert.Equal(Hora(11), c.Get(Bia)!.Em);
+        IReadOnlyList<FotoPose> poses = [Pose(treino, false), Pose(treino, false, 10)];
+        var c = Avaliar([P(Bia)], [treino], poses, Hora(12));
+        Assert.Equal(SituacaoConvocacao.Participando, Situacao(c, Bia));
         Assert.Equal(AvaliacaoPose.Recusada, TreinoDe(c, treino).Situacao);
+
+        c = Avaliar([P(Bia)], [treino], poses, Hora(17));
+        Assert.Equal(SituacaoConvocacao.Falhou, Situacao(c, Bia));
+        Assert.Equal(Hora(16), c.Get(Bia)!.Em);
     }
 
     [Fact]

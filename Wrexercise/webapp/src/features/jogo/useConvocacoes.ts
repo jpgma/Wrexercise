@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { EvidenciaPreparada, TipoAtividade } from "@/features/atividades";
-import { shouldRetry } from "@/features/grupos";
+import { shouldRetry, useGrupo } from "@/features/grupos";
 import { getJson, postFormData, postJson, putJson } from "@/services/api";
 
 /** A Convocação, como um todo (decisão 0091). */
@@ -42,11 +42,18 @@ type PoseConvocacao = {
 };
 
 /**
- * A pose de cada treino de quem participa do IMITA EU!: `SemPose` (falta mandar, até `prazoEm`), `PoseFaltou`,
- * `Pendente`, `Aprovada`, `Refazer` (recusada, dá para refazer até `prazoEm`) ou `Recusada`.
+ * A pose de cada treino de quem participa do IMITA EU!: `SemPose` (falta mandar, até `prazoEm`), `PoseFaltou`
+ * (com `prazoEm`, outro treino do dia ainda pode trazer a pose até lá), `Pendente`, `Aprovada`, `Refazer`
+ * (recusada, dá para refazer até `prazoEm`), `Recusada` ou `DiaComPose` (sem foto, mas o dia já tem a pose).
  */
 export type SituacaoTreinoPose =
-  "SemPose" | "PoseFaltou" | "Pendente" | "Aprovada" | "Refazer" | "Recusada";
+  | "SemPose"
+  | "PoseFaltou"
+  | "Pendente"
+  | "Aprovada"
+  | "Refazer"
+  | "Recusada"
+  | "DiaComPose";
 
 type TreinoPose = {
   atividadeId: string;
@@ -106,6 +113,8 @@ export type Convocacao = {
   treinos: TreinoPose[] | null;
   /** IMITA EU!: a foto de quem vê que vai para o álbum. */
   minhaFotoAlbum: string | null;
+  /** IMITA EU!: os dias (`AAAA-MM-DD`, no fuso do grupo) em que quem vê já tem a pose (decisão 0098). */
+  diasComPose: string[] | null;
 };
 
 /** A foto de uma evidência, em miniatura ou inteira. */
@@ -318,6 +327,29 @@ export function useImitaEuAberto(grupoId: string, inicio?: Date) {
       destaque.minhaSituacao === "Participando")
     ? destaque
     : null;
+}
+
+/** O dia (`AAAA-MM-DD`) de um instante no fuso do grupo. */
+const getDiaNoFuso = (instante: Date, fusoHorario: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: fusoHorario,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instante);
+
+/**
+ * Se o dia do treino já tem a pose do IMITA EU! de quem vê (decisão 0098): basta uma pose por dia de treino, e
+ * no dia em que convocou o anfitrião já tem a dele. `undefined` enquanto carrega.
+ */
+export function useDiaJaTemPose(grupoId: string, inicio?: Date) {
+  const convocacao = useImitaEuAberto(grupoId, inicio);
+  const fuso = useGrupo(grupoId).data?.fusoHorario;
+  if (convocacao === null) return false;
+  if (!convocacao || !fuso) return undefined;
+  const instante =
+    inicio && !Number.isNaN(inicio.getTime()) ? inicio : new Date();
+  return (convocacao.diasComPose ?? []).includes(getDiaNoFuso(instante, fuso));
 }
 
 export function useResponderConvocacao(grupoId: string, convocacaoId: string) {

@@ -79,7 +79,7 @@ export function getTextoNotificacao({
       return "Seu treino do Movr acabou. Põe as fotos e termine aqui 📸";
     case "Convocacao": {
       if (situacao === "ImitaEu")
-        return `${primeiroNome(atorNome)} jogou o IMITA EU!: imita a pose em todo treino 📸 Tô dentro?`;
+        return `${primeiroNome(atorNome)} jogou o IMITA EU!: imita a pose em todo dia de treino 📸 Tô dentro?`;
       const treino = tipoAtividadeLabels[situacao as TipoAtividade];
       return treino
         ? `${primeiroNome(atorNome)} jogou o TODO MUNDO: essa semana todo mundo vai de ${treino}! Tô dentro?`
@@ -87,7 +87,7 @@ export function getTextoNotificacao({
     }
     case "PoseRecusada":
       return situacao === "Falhou"
-        ? "Sua pose foi recusada de novo: o IMITA EU! não deu 😕"
+        ? "Sua pose foi recusada de novo: nesse treino não dá mais 😕"
         : "Sua pose do IMITA EU! foi recusada. Refaz em até 24 h 📸";
   }
 }

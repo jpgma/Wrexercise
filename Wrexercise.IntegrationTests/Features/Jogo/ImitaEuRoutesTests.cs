@@ -129,7 +129,7 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TreinoSemPose_FazFalharDepoisDoPrazo()
+    public async Task DiaSemPose_FazFalharQuandoODiaAcaba()
     {
         var (ana, bia, grupoId) = await CriarGrupoAsync();
         var convocacao = await ConvocarAsync(ana, grupoId, (await JogoTestes.ComprarAsync(ana, CodigoCarta.ImitaEu)).Id);
@@ -148,15 +148,105 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
         Assert.Equal(AvaliacaoPose.SemPose, semPose.Situacao);
         Assert.NotNull(semPose.PrazoEm);
 
-        // Passados os 30 minutos (e a folga), a pose faltou: o IMITA EU! falha.
+        // Passados os 30 minutos (e a folga), a pose desse treino não veio. Enquanto o dia não acaba, outro
+        // treino ainda pode trazê-la (o prazo é o fim do dia); o teste pode rodar perto da meia-noite.
         await RegistradoHaAsync(treino, TimeSpan.FromHours(1));
+        var faltou = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        var semChance = Assert.Single(faltou.Treinos!, t => t.AtividadeId == treino);
+        Assert.Equal(AvaliacaoPose.PoseFaltou, semChance.Situacao);
+        Assert.Equal(semChance.PrazoEm is null, faltou.MinhaSituacao == SituacaoConvocacao.Falhou);
+
+        // O dia acaba sem pose: o IMITA EU! falha.
+        await _host.ExecuteAsync($"""
+            UPDATE convocacoes SET created_at = created_at - interval '2 days' WHERE id = '{convocacao.Id}';
+            UPDATE participantes_convocacao SET decidida_em = decidida_em - interval '2 days'
+                WHERE convocacao_id = '{convocacao.Id}';
+            UPDATE atividades SET started_at = started_at - interval '1 day',
+                submitted_at = submitted_at - interval '1 day' WHERE id = '{treino}';
+            """);
         var falhou = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
         Assert.Equal(SituacaoConvocacao.Falhou, falhou.MinhaSituacao);
-        Assert.Equal(AvaliacaoPose.PoseFaltou, Assert.Single(falhou.Treinos!, t => t.AtividadeId == treino).Situacao);
+        var perdido = Assert.Single(falhou.Treinos!, t => t.AtividadeId == treino);
+        Assert.Equal(AvaliacaoPose.PoseFaltou, perdido.Situacao);
+        Assert.Null(perdido.PrazoEm);
         await ApiTestHost.AssertProblemAsync(
             await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, treino)),
             HttpStatusCode.Conflict,
             "POSE_FORA_DO_PRAZO");
+    }
+
+    [Fact]
+    public async Task DoisTreinosNoDia_UmaPoseBasta()
+    {
+        var (ana, bia, grupoId) = await CriarGrupoAsync();
+        var convocacao = await ConvocarAsync(ana, grupoId, (await JogoTestes.ComprarAsync(ana, CodigoCarta.ImitaEu)).Id);
+        await ResponderAsync(bia, grupoId, convocacao.Id, SituacaoConvocacao.DecisaoAceita);
+        Assert.Empty((await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).DiasComPose!);
+        // O aceite fica antes do registro, que o teste põe no passado.
+        await _host.ExecuteAsync($"""
+            UPDATE participantes_convocacao SET decidida_em = now() - interval '2 hours'
+            WHERE convocacao_id = '{convocacao.Id}' AND usuario_id = '{bia.Id}'
+            """);
+
+        var comPose = await CriarTreinoAsync(bia, grupoId, DateTimeOffset.UtcNow.AddHours(-1));
+        var enviada = await PostPoseAsync(bia, grupoId, convocacao.Id, await AnexarFotoAsync(bia, comPose));
+        Assert.True(enviada.StatusCode == HttpStatusCode.Created, await enviada.Content.ReadAsStringAsync(Token));
+
+        // Outro treino no mesmo dia (o mesmo início, para o teste não depender da hora): não precisa de pose.
+        var semPose = await CriarTreinoAsync(bia, grupoId, DateTimeOffset.UtcNow.AddHours(-1));
+        await _host.ExecuteAsync($"""
+            UPDATE atividades SET started_at = (SELECT started_at FROM atividades WHERE id = '{comPose}')
+            WHERE id = '{semPose}'
+            """);
+        await RegistradoHaAsync(semPose, TimeSpan.FromHours(1));
+
+        var depois = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Participando, depois.MinhaSituacao);
+        Assert.Equal(AvaliacaoPose.DiaComPose, Assert.Single(depois.Treinos!, t => t.AtividadeId == semPose).Situacao);
+        Assert.Equal(AvaliacaoPose.Pendente, Assert.Single(depois.Treinos!, t => t.AtividadeId == comPose).Situacao);
+        Assert.Single(depois.DiasComPose!);
+    }
+
+    [Fact]
+    public async Task Anfitriao_NoDiaEmQueConvocou_NaoPrecisaDeOutraPose()
+    {
+        var (ana, bia, grupoId) = await CriarGrupoAsync();
+        var convocacao = await ConvocarAsync(ana, grupoId, (await JogoTestes.ComprarAsync(ana, CodigoCarta.ImitaEu)).Id);
+
+        // O dia da criação já aparece com a pose para a anfitriã, antes de qualquer treino; para a Bia, não.
+        Assert.Single((await GetConvocacaoAsync(ana, grupoId, convocacao.Id)).DiasComPose!);
+        Assert.Empty((await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).DiasComPose!);
+
+        // Ana treina no dia em que convocou (a criação vai para o começo do dia do treino, para o teste não
+        // depender da hora) e não manda a pose: a foto de referência vale.
+        var treino = await CriarTreinoAsync(ana, grupoId, DateTimeOffset.UtcNow.AddHours(-1));
+        await _host.ExecuteAsync($"""
+            UPDATE convocacoes c
+            SET created_at = date_trunc('day', a.started_at AT TIME ZONE g.fuso_horario) AT TIME ZONE g.fuso_horario
+            FROM atividades a JOIN grupos g ON g.id = a.grupo_id
+            WHERE c.id = '{convocacao.Id}' AND a.id = '{treino}'
+            """);
+        await RegistradoHaAsync(treino, TimeSpan.FromHours(1));
+        var noDia = await GetConvocacaoAsync(ana, grupoId, convocacao.Id);
+        Assert.Equal(SituacaoConvocacao.Participando, noDia.MinhaSituacao);
+        Assert.Equal(AvaliacaoPose.DiaComPose, Assert.Single(noDia.Treinos!).Situacao);
+
+        // Verificado o treino, ela cumpre no prazo, sem foto no álbum.
+        await ApiTestHost.AvaliarFilaAsync(bia, grupoId);
+        await _host.ExecuteAsync($"""
+            UPDATE convocacoes SET created_at = created_at - interval '8 days', expira_em = expira_em - interval '8 days'
+                WHERE id = '{convocacao.Id}';
+            UPDATE participantes_convocacao SET decidida_em = decidida_em - interval '8 days'
+                WHERE convocacao_id = '{convocacao.Id}';
+            UPDATE atividades SET verified_at = verified_at - interval '8 days',
+                submitted_at = submitted_at - interval '8 days', started_at = started_at - interval '8 days'
+                WHERE id = '{treino}';
+            """);
+        var fim = await GetConvocacaoAsync(ana, grupoId, convocacao.Id);
+        Assert.Equal("Verificada", await _host.ScalarAsync<string>(
+            $"SELECT situacao_verificacao FROM atividades WHERE id = '{treino}'"));
+        Assert.Equal(SituacaoConvocacao.Concluida, fim.MinhaSituacao);
+        Assert.Empty(fim.Album!);
     }
 
     [Fact]
@@ -182,7 +272,7 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
             HttpStatusCode.Conflict,
             "POSE_ENCERRADA");
 
-        // Pose aprovada num treino verificado: ainda participa, porque todo treino da semana precisa da pose.
+        // Pose aprovada num treino verificado: ainda participa, porque todo dia de treino da semana precisa da pose.
         var bia1 = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
         Assert.Equal(SituacaoConvocacao.Participando, bia1.MinhaSituacao);
         Assert.Equal(AvaliacaoPose.Aprovada, Assert.Single(bia1.Treinos!).Situacao);
@@ -217,9 +307,13 @@ public sealed class ImitaEuRoutesTests : IAsyncLifetime
         Assert.True(refeita.StatusCode == HttpStatusCode.Created, await refeita.Content.ReadAsStringAsync(Token));
         Assert.Equal(AvaliacaoPose.Pendente, Assert.Single((await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).Treinos!).Situacao);
 
-        // A segunda recusa faz o IMITA EU! falhar.
+        // A segunda recusa encerra a pose desse treino, e o IMITA EU! falha quando o dia acaba.
         var segunda = await PutVotoPoseAsync(ana, treino, false);
         Assert.True(segunda.IsSuccessStatusCode, await segunda.Content.ReadAsStringAsync(Token));
+        Assert.Equal(
+            AvaliacaoPose.Recusada,
+            Assert.Single((await GetConvocacaoAsync(bia, grupoId, convocacao.Id)).Treinos!).Situacao);
+        await MoverNoTempoAsync(convocacao.Id, dias: 1);
         var bia2 = await GetConvocacaoAsync(bia, grupoId, convocacao.Id);
         Assert.Equal(SituacaoConvocacao.Falhou, bia2.MinhaSituacao);
         Assert.Equal(AvaliacaoPose.Recusada, Assert.Single(bia2.Treinos!).Situacao);

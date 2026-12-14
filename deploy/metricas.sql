@@ -236,7 +236,8 @@ where created_at >= now() - make_interval(days => :dias);
 -- resultado de cada convidado é aproximado (o exato é calculado no app, SituacaoConvocacao): quem saiu do grupo
 -- conta pela decisão, e "falhou" inclui o treino que ainda espera verificação depois do prazo. No IMITA EU!, a
 -- avaliação da pose não entra: conclui, depois do prazo, quem tem um treino verificado com foto da pose e nenhum
--- treino do aceite ao prazo sem foto da pose.
+-- treino do aceite ao prazo sem foto da pose. Desde o ADR 0098 basta uma pose por dia de treino, e a consulta
+-- ainda olha treino a treino: quem treinou duas vezes num dia com uma pose só aparece aqui como "falhou".
 select '== Convocações (ADR 0091) ==';
 
 -- Uma linha por Convocação. Devolução: a parte (preço / outros) inteira de quem concluiu ou recusou, metade de

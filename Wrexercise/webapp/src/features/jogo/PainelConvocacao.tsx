@@ -34,21 +34,21 @@ export function getResumoConvocacao(c: Convocacao): string {
 }
 
 /**
- * A frase da carta: "Essa semana todo mundo vai de Ciclismo!" ou "Imita a pose da Ana em todo treino!". Quem
+ * A frase da carta: "Essa semana todo mundo vai de Ciclismo!" ou "Imita a pose da Ana em todo dia de treino!". Quem
  * convocou o IMITA EU! refaz a própria pose.
  */
 export const fraseConvocacao = (c: Convocacao, usuarioId?: string) =>
   c.tipoAtividade
     ? `Essa semana todo mundo vai de ${tipoAtividadeLabels[c.tipoAtividade]}!`
     : c.anfitriaoId === usuarioId
-      ? "Faz a sua pose de novo em todo treino!"
-      : `Imita a pose de ${primeiroNome(c.anfitriaoNome)} em todo treino!`;
+      ? "Faz a sua pose de novo em todo dia de treino!"
+      : `Imita a pose de ${primeiroNome(c.anfitriaoNome)} em todo dia de treino!`;
 
 /** O que a carta pede, em poucas palavras: "um treino de Ciclismo". */
 const objetivoConvocacao = (c: Convocacao) =>
   c.tipoAtividade
     ? `um treino de ${tipoAtividadeLabels[c.tipoAtividade]}`
-    : "a pose em todo treino";
+    : "a pose em todo dia de treino";
 
 /**
  * O símbolo da Convocação: o tipo de treino do TODO MUNDO, ou a pose do IMITA EU!, que abre grande ao tocar.
@@ -268,7 +268,7 @@ export function MinhaParte({
           <p className="text-xs">
             {anfitriao ? "Você convocou: vale pra você também. " : ""}
             {pose
-              ? "Todo treino precisa da pose, até 30 min depois do registro. Aprovadas, +30 EN no fim."
+              ? "Todo dia de treino precisa da pose, até 30 min depois de um treino. Aprovadas, +30 EN no fim."
               : `Faça ${objetivo}.`}{" "}
             Recompensa: <strong>+30 EN</strong>
           </p>

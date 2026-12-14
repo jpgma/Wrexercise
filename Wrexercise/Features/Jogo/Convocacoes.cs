@@ -71,14 +71,15 @@ internal static class Convocacoes
             """;
 
         var convocacoes = new List<(Guid Id, Guid GrupoId, Guid AnfitriaoId, Guid CartaId, string Codigo, int Preco, string? Tipo,
-            DateTimeOffset CriadaEm, DateTimeOffset ExpiraEm)>();
+            DateTimeOffset CriadaEm, DateTimeOffset ExpiraEm, DateOnly DiaCriacao)>();
         DateTimeOffset agora;
         await using (var command = new NpgsqlCommand($"""
             {alvo}
             SELECT c.id, c.grupo_id, c.anfitriao_id, c.carta_id, ca.codigo, ca.preco, c.tipo_atividade, c.created_at,
-                c.expira_em
+                c.expira_em, (c.created_at AT TIME ZONE g.fuso_horario)::date
             FROM convocacoes c
             JOIN cartas ca ON ca.id = c.carta_id
+            JOIN grupos g ON g.id = c.grupo_id
             WHERE c.id IN (SELECT id FROM alvo)
             ORDER BY c.created_at DESC, c.id
             """, connection, transaction))
@@ -96,7 +97,8 @@ internal static class Convocacoes
                     reader.GetInt32(5),
                     reader.IsDBNull(6) ? null : reader.GetString(6),
                     TimestampLeitura.FromReader(reader, 7),
-                    TimestampLeitura.FromReader(reader, 8)));
+                    TimestampLeitura.FromReader(reader, 8),
+                    reader.GetFieldValue<DateOnly>(9)));
             }
         }
 
@@ -144,9 +146,12 @@ internal static class Convocacoes
             SELECT p.convocacao_id, a.usuario_id, a.situacao_verificacao, a.verified_at,
                 (SELECT max(h.created_at) FROM historico_revisao h
                  WHERE h.atividade_id = a.id AND h.decisao = 'Rejeitada'),
-                a.id, a.submitted_at, a.started_at + make_interval(secs => a.duracao_segundos)
+                a.id, a.submitted_at, a.started_at + make_interval(secs => a.duracao_segundos),
+                (a.started_at AT TIME ZONE g.fuso_horario)::date,
+                ((a.started_at AT TIME ZONE g.fuso_horario)::date + 1)::timestamp AT TIME ZONE g.fuso_horario
             FROM participantes_convocacao p
             JOIN convocacoes c ON c.id = p.convocacao_id
+            JOIN grupos g ON g.id = c.grupo_id
             JOIN atividades a ON a.usuario_id = p.usuario_id AND a.grupo_id = c.grupo_id
                 AND (c.tipo_atividade IS NULL OR a.tipo = c.tipo_atividade)
                 AND a.started_at >= c.created_at AND a.started_at < c.expira_em
@@ -165,7 +170,9 @@ internal static class Convocacoes
                     reader.IsDBNull(4) ? null : TimestampLeitura.FromReader(reader, 4),
                     reader.GetGuid(5),
                     TimestampLeitura.FromReader(reader, 6),
-                    TimestampLeitura.FromReader(reader, 7))));
+                    TimestampLeitura.FromReader(reader, 7),
+                    reader.GetFieldValue<DateOnly>(8),
+                    TimestampLeitura.FromReader(reader, 9))));
             }
         }
 
@@ -195,7 +202,8 @@ internal static class Convocacoes
                         : null,
                     c.Codigo == CodigoCarta.ImitaEu
                         ? votosMelhorPose.Where(v => v.ConvocacaoId == c.Id).Select(v => v.Voto).ToList()
-                        : null),
+                        : null,
+                    c.Codigo == CodigoCarta.ImitaEu ? c.DiaCriacao : null),
                 agora))
             .ToList();
     }
@@ -348,6 +356,15 @@ internal static class Convocacoes
                 .ToList(),
             convocacao.Treinos is { } treinos && minha is not null
                 ? MelhorPose.GetFotoAlbum(treinos, minha.Participante)?.EvidenciaId
+                : null,
+            convocacao.Dias is { } dias && minha is not null
+                ? dias
+                    .Where(d => d.UsuarioId == usuarioId && d.Coberto)
+                    .Select(d => d.Dia)
+                    .Concat(anfitriao && fatos.DiaReferencia is { } referencia ? [referencia] : [])
+                    .Distinct()
+                    .Order()
+                    .ToList()
                 : null);
     }
 

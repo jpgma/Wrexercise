@@ -212,6 +212,8 @@ type Registrada = EnvioEvidencias & {
    * o treino aceita a pose até 30 min depois do registro.
    */
   poseEnviada: boolean;
+  /** O início do treino: a "Hora da pose!" só vale para o treino que entra no IMITA EU!. */
+  inicio: Date;
 };
 
 function TreinoRegistrado({
@@ -249,6 +251,7 @@ function TreinoRegistrado({
         <HoraDaPose
           grupoId={grupoId}
           atividadeId={registrada.id}
+          inicio={registrada.inicio}
           onFechar={() => setHoraDaPose(false)}
         />
       )}
@@ -664,6 +667,7 @@ export function RegistrarAtividadePage() {
       anexadas: anexos.length + doApp,
       mostrarLocalizacao: data.mostrarLocalizacao,
       poseEnviada,
+      inicio: new Date(data.startedAt),
       avanco: getAvanco({
         tipo: data.tipo,
         inicio: new Date(data.startedAt),

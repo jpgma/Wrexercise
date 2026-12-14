@@ -222,8 +222,8 @@ function ConteudoImitaEu({
           <ul className="mt-2 space-y-1 text-muted">
             <li>
               Você faz uma pose na foto. Por {p.duracaoDias} dias, a galera
-              imita em todo treino, e quem acertar todas ganha +{p.recompensa}{" "}
-              EN, você também.
+              imita em todo dia de treino, e quem acertar todas ganha +
+              {p.recompensa} EN, você também. Hoje, essa foto já é a sua pose.
             </li>
             <RegrasConvocacao previa={p} />
           </ul>

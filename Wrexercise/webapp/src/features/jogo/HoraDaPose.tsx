@@ -7,25 +7,28 @@ import {
   anexarEvidencia,
 } from "@/features/atividades";
 import { useSessao } from "@/features/autenticacao";
-import { getErrorMessage } from "@/services/api";
+import { ApiError, getErrorMessage } from "@/services/api";
 import { CapturaPose } from "./CapturaPose";
 import { formatarPrazoCurto, primeiroNome } from "./textosCartas";
 import {
   type Convocacao,
+  useDiaJaTemPose,
   useImitaEuAberto,
   useRegistrarFotoPose,
 } from "./useConvocacoes";
 
 /**
- * "Hora da pose!" (decisão 0094): no IMITA EU!, todo treino precisa da foto da pose. Quando ela não foi junto
- * com o treino, esse diálogo a pede logo depois do registro; na página do treino, manda a pose que falta ou
- * refaz a recusada. A foto vira evidência do treino e a foto da pose; tirar a foto conta como "Tô dentro!".
- * Sem IMITA EU! aberto, não mostra nada e chama `onFechar`.
+ * "Hora da pose!" (decisões 0094 e 0098): no IMITA EU!, todo dia de treino precisa da foto da pose. Quando ela
+ * não foi junto com o treino, esse diálogo a pede logo depois do registro; na página do treino, manda a pose que
+ * falta ou refaz a recusada. A foto vira evidência do treino e a foto da pose; tirar a foto conta como
+ * "Tô dentro!". Sem IMITA EU! aberto para esse treino, ou com a pose do dia já enviada, não mostra nada e chama
+ * `onFechar`.
  */
 export function HoraDaPose({
   grupoId,
   atividadeId,
   convocacao: daAtividade,
+  inicio,
   refazer = false,
   prazoEm,
   onFechar,
@@ -34,13 +37,16 @@ export function HoraDaPose({
   atividadeId: string;
   /** O IMITA EU! do treino, na página dele; sem ele, o aberto agora. */
   convocacao?: Convocacao;
+  /** O início do treino recém-registrado: só entra no IMITA EU! o que começou no prazo da Convocação. */
+  inicio?: Date;
   /** A pose foi recusada e esta é a única nova chance. */
   refazer?: boolean;
   /** Até quando dá para mandar a pose. */
   prazoEm?: string | null;
   onFechar: () => void;
 }) {
-  const imitaEuAberto = useImitaEuAberto(grupoId);
+  const imitaEuAberto = useImitaEuAberto(grupoId, inicio);
+  const diaJaTemPose = useDiaJaTemPose(grupoId, inicio);
   const convocacao = daAtividade ?? imitaEuAberto;
   const [aberta, setAberta] = useState(true);
   const fechar = useRef(onFechar);
@@ -48,12 +54,15 @@ export function HoraDaPose({
     fechar.current = onFechar;
   });
 
-  // Sem IMITA EU! aberto, segue o fluxo normal: só depois de carregar, para não pular a pose.
-  const semPose = convocacao === null;
+  // Sem IMITA EU! para esse treino, ou com a pose do dia já enviada, segue o fluxo normal: só depois de
+  // carregar, para não pular a pose. Na página do treino, quem abriu já sabe que falta.
+  const semPose =
+    convocacao === null || (!daAtividade && diaJaTemPose === true);
+  const carregando = !daAtividade && diaJaTemPose === undefined;
   useEffect(() => {
     if (semPose) fechar.current();
   }, [semPose]);
-  if (!convocacao) return null;
+  if (!convocacao || semPose || carregando) return null;
 
   return (
     <Dialog
@@ -104,6 +113,10 @@ function Conteudo({
   } | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  // A foto que já subiu como evidência: tentar de novo só a marca como a pose, sem mandá-la outra vez.
+  const anexada = useRef<{ preparada: EvidenciaPreparada; id: string } | null>(
+    null,
+  );
 
   useEffect(
     () => () => {
@@ -117,15 +130,24 @@ function Conteudo({
     setEnviando(true);
     setErro(null);
     try {
-      const evidencia = await anexarEvidencia(
-        atividadeId,
-        foto.preparada,
-        false,
-      );
-      await registrar.mutateAsync({
-        convocacaoId: c.id,
-        evidenciaId: evidencia.id,
-      });
+      if (anexada.current?.preparada !== foto.preparada) {
+        const evidencia = await anexarEvidencia(
+          atividadeId,
+          foto.preparada,
+          false,
+        );
+        anexada.current = { preparada: foto.preparada, id: evidencia.id };
+      }
+      try {
+        await registrar.mutateAsync({
+          convocacaoId: c.id,
+          evidenciaId: anexada.current.id,
+        });
+      } catch (error) {
+        // A marcação já tinha chegado, e só a resposta se perdeu: a pose está lá.
+        if (!(error instanceof ApiError && error.code === "POSE_JA_ENVIADA"))
+          throw error;
+      }
       showToast("Pose enviada! Agora a galera avalia 📸");
       onFechar();
     } catch (error) {
@@ -136,7 +158,8 @@ function Conteudo({
   };
 
   return (
-    <div className="space-y-4">
+    // Depois do registro, o diálogo abre dentro de uma tela centralizada: o texto dele fica à esquerda.
+    <div className="space-y-4 text-left">
       <p className="text-sm">
         {refazer ? (
           "Sua pose foi recusada: dá pra refazer uma vez. "
@@ -151,8 +174,8 @@ function Conteudo({
         {prazoEm
           ? `Vale até ${formatarPrazoCurto(prazoEm)}.`
           : "Vale até 30 min depois do registro."}{" "}
-        Todo treino precisa da pose aprovada para ganhar <strong>+30 EN</strong>
-        .
+        Todo dia de treino precisa da pose aprovada para ganhar{" "}
+        <strong>+30 EN</strong>.
       </p>
 
       <div className="grid grid-cols-2 gap-2">

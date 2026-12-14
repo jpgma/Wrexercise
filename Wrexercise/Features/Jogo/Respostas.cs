@@ -234,6 +234,9 @@ internal sealed record ParticipanteConvocacaoResponse(Guid UsuarioId, string Nom
 /// <param name="Votacao">No IMITA EU! encerrado, a votação da melhor pose, se houver.</param>
 /// <param name="Treinos">No IMITA EU!, a pose de cada treino de quem participa.</param>
 /// <param name="MinhaFotoAlbum">No IMITA EU!, a foto de quem consulta que vai para o álbum.</param>
+/// <param name="DiasComPose">
+/// No IMITA EU!, os dias (no fuso do grupo) em que quem consulta já tem a pose: outro treino do dia não precisa dela.
+/// </param>
 internal sealed record ConvocacaoResponse(
     Guid Id,
     Guid GrupoId,
@@ -257,14 +260,19 @@ internal sealed record ConvocacaoResponse(
     IReadOnlyList<FotoAlbumResponse>? Album = null,
     VotacaoMelhorPoseResponse? Votacao = null,
     IReadOnlyList<TreinoPoseResponse>? Treinos = null,
-    Guid? MinhaFotoAlbum = null);
+    Guid? MinhaFotoAlbum = null,
+    IReadOnlyList<DateOnly>? DiasComPose = null);
 
 /// <summary>A pose de um treino de quem participa do IMITA EU! (decisão 0094).</summary>
 /// <param name="Situacao">
-/// <c>SemPose</c>, <c>PoseFaltou</c>, <c>Pendente</c>, <c>Aprovada</c>, <c>Refazer</c> ou <c>Recusada</c>.
+/// <c>SemPose</c>, <c>PoseFaltou</c>, <c>Pendente</c>, <c>Aprovada</c>, <c>Refazer</c>, <c>Recusada</c> ou
+/// <c>DiaComPose</c> (o treino não tem foto, mas o dia já tem a pose).
 /// </param>
 /// <param name="EvidenciaId">A última foto da pose do treino, se houver.</param>
-/// <param name="PrazoEm">Até quando dá para mandar a pose (<c>SemPose</c>) ou refazer (<c>Refazer</c>).</param>
+/// <param name="PrazoEm">
+/// Até quando dá para mandar a pose (<c>SemPose</c>) ou refazer (<c>Refazer</c>); em <c>PoseFaltou</c>, o fim do
+/// dia, enquanto outro treino ainda pode trazer a pose.
+/// </param>
 internal sealed record TreinoPoseResponse(
     Guid AtividadeId,
     Guid UsuarioId,

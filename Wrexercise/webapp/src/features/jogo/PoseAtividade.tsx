@@ -29,6 +29,10 @@ const seloPose: Record<
   },
   Aprovada: { texto: "Pose aprovada", classe: "bg-success text-surface" },
   Recusada: { texto: "Pose recusada", classe: "bg-danger text-surface" },
+  DiaComPose: {
+    texto: "O dia já tem pose",
+    classe: "bg-surface-muted text-foreground",
+  },
 };
 
 /**
@@ -51,8 +55,9 @@ export function usePoseEsperaMeuVoto(grupoId: string, atividadeId: string) {
 /**
  * A pose do IMITA EU! num treino (decisão 0094): a original e a imitação lado a lado e, para quem revisa,
  * "A pose vale?" — liberado só depois de avaliar o treino com 💪 ou 🤨. Quem rejeitou o treino não avalia a
- * pose. Todo treino de quem participa precisa da pose: sem ela, o autor vê "Falta a pose" e o prazo; com a
- * pose recusada, "Refazer a pose" uma vez. Com a pose aprovada num treino verificado, o autor escolhe a foto do
+ * pose. Todo dia de treino de quem participa precisa da pose (decisão 0098): sem ela, o autor vê "Falta a pose"
+ * e o prazo; com a pose recusada, "Refazer a pose" uma vez; no treino sem foto de um dia que já tem a pose,
+ * "O dia já tem pose". Com a pose aprovada num treino verificado, o autor escolhe a foto do
  * álbum (⭐). Fora do IMITA EU!, não mostra nada.
  */
 export function PoseAtividade({
@@ -126,9 +131,13 @@ export function PoseAtividade({
       <p className="mt-1 text-sm text-muted">
         {pose
           ? `${nomeAutor} imitou ${daPose}.`
-          : situacao === "PoseFaltou"
-            ? `${nomeAutor} não mandou a pose desse treino a tempo.`
-            : `${souAutor ? "Esse treino" : `O treino de ${nomeAutor}`} precisa da pose${ate}.`}
+          : situacao === "DiaComPose"
+            ? `${souAutor ? "Esse dia já tem a sua pose" : `Esse dia de ${nomeAutor} já tem a pose`}: esse treino não precisa de outra.`
+            : situacao === "PoseFaltou"
+              ? prazoEm
+                ? `A pose desse treino não veio. Outro treino${ate} ainda salva o dia.`
+                : `${nomeAutor} não mandou a pose desse dia a tempo.`
+              : `Falta a pose do dia: dá pra tirar nesse treino${ate}.`}
       </p>
 
       <div className="mt-3 grid grid-cols-2 gap-2">

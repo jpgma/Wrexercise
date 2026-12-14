@@ -57,9 +57,9 @@ internal static class TextosPush
             "TreinoLongo" => "Ainda treinando? Termine ou ajuste o seu treino",
             "TreinoAppConcluido" => "Seu treino do Movr acabou. Põe as fotos e termine aqui 📸",
             "Convocacao" when aviso.Situacao == "ImitaEu" =>
-                $"{nome} jogou o IMITA EU!: imita a pose em todo treino 📸 Tô dentro?",
+                $"{nome} jogou o IMITA EU!: imita a pose em todo dia de treino 📸 Tô dentro?",
             "Convocacao" => $"{nome} jogou o TODO MUNDO: a galera foi convocada! Tô dentro?",
-            "PoseRecusada" when aviso.Situacao == "Falhou" => "Sua pose foi recusada de novo: o IMITA EU! não deu 😕",
+            "PoseRecusada" when aviso.Situacao == "Falhou" => "Sua pose foi recusada de novo: nesse treino não dá mais 😕",
             "PoseRecusada" => "Sua pose do IMITA EU! foi recusada. Refaz em até 24 h 📸",
             _ => "Você tem uma nova notificação",
         };

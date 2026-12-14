@@ -8,7 +8,11 @@ import { useSessao } from "@/features/autenticacao";
 import { CapturaPose } from "./CapturaPose";
 import { FotoRotulada } from "./HoraDaPose";
 import { primeiroNome } from "./textosCartas";
-import { useImitaEuAberto, useRegistrarFotoPose } from "./useConvocacoes";
+import {
+  useDiaJaTemPose,
+  useImitaEuAberto,
+  useRegistrarFotoPose,
+} from "./useConvocacoes";
 
 /** A foto da pose tirada no registro do treino, antes de enviar. */
 export type FotoPoseRegistro = {
@@ -17,9 +21,9 @@ export type FotoPoseRegistro = {
 };
 
 /**
- * A pose no registro do treino (decisão 0094): no IMITA EU!, todo treino precisa da foto da pose. Ela vai junto
- * com o treino, em "Terminar treino" ou "Já treinei", como evidência no prazo. Sem IMITA EU! aberto para esse
- * treino, não mostra nada.
+ * A pose no registro do treino (decisões 0094 e 0098): no IMITA EU!, todo dia de treino precisa da foto da pose.
+ * Ela vai junto com o treino, em "Terminar treino" ou "Já treinei", como evidência no prazo. Com a pose do dia já
+ * enviada, só avisa que não precisa de outra. Sem IMITA EU! aberto para esse treino, não mostra nada.
  */
 export function PoseNoRegistro({
   grupoId,
@@ -34,12 +38,13 @@ export function PoseNoRegistro({
   onFoto: (foto: FotoPoseRegistro | null) => void;
 }) {
   const convocacao = useImitaEuAberto(grupoId, inicio);
+  const diaJaTemPose = useDiaJaTemPose(grupoId, inicio) === true;
   const usuarioId = useSessao().data?.id;
   const [camera, setCamera] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  // Sem IMITA EU! para esse treino (por exemplo, mudou a data), a foto não vai.
-  const semPose = convocacao === null && foto !== null;
+  // Sem IMITA EU! para esse treino (por exemplo, mudou a data), ou com a pose do dia já enviada, a foto não vai.
+  const semPose = (convocacao === null || diaJaTemPose) && foto !== null;
   useEffect(() => {
     if (semPose) onFoto(null);
   }, [semPose, onFoto]);
@@ -52,6 +57,16 @@ export function PoseNoRegistro({
   if (!convocacao) return null;
   const c = convocacao;
 
+  if (diaJaTemPose)
+    return (
+      <p className="mt-6 rounded-2xl border-2 border-outline bg-surface p-3 text-sm">
+        <strong className="font-semibold">IMITA EU! 📸</strong>{" "}
+        <span className="text-muted">
+          · esse dia já tem a sua pose ✅ Não precisa de outra.
+        </span>
+      </p>
+    );
+
   return (
     <section
       aria-labelledby="pose-registro"
@@ -60,7 +75,7 @@ export function PoseNoRegistro({
       <h2 id="pose-registro" className="text-sm font-semibold">
         IMITA EU! 📸{" "}
         <span className="font-normal text-muted">
-          · todo treino precisa da pose
+          · todo dia de treino precisa da pose
         </span>
       </h2>
       <p className="mt-1 text-xs text-muted">
@@ -71,7 +86,7 @@ export function PoseNoRegistro({
             Imita a pose de <strong>{primeiroNome(c.anfitriaoNome)}</strong>.
           </>
         )}{" "}
-        Sem a pose, o IMITA EU! não dá.
+        Uma por dia de treino: sem ela, o IMITA EU! não dá.
       </p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <FotoRotulada rotulo="Original" url={`${c.referenciaUrl}/miniatura`} />

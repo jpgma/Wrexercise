@@ -9,6 +9,8 @@ namespace Wrexercise.Features.Jogo;
 /// <param name="ResolvidaEm">Quando uma revisão a rejeitou, se houver.</param>
 /// <param name="SubmittedAt">No IMITA EU!, quando o treino foi registrado (ou terminado, ao vivo).</param>
 /// <param name="FimEm">No IMITA EU!, o fim do treino: o início mais a duração.</param>
+/// <param name="Dia">No IMITA EU!, o dia do início do treino, no fuso do grupo.</param>
+/// <param name="FimDoDia">No IMITA EU!, o instante em que esse dia acaba.</param>
 internal sealed record AtividadeConvocacao(
     Guid UsuarioId,
     string Situacao,
@@ -16,7 +18,9 @@ internal sealed record AtividadeConvocacao(
     DateTimeOffset? ResolvidaEm = null,
     Guid AtividadeId = default,
     DateTimeOffset? SubmittedAt = null,
-    DateTimeOffset? FimEm = null);
+    DateTimeOffset? FimEm = null,
+    DateOnly Dia = default,
+    DateTimeOffset? FimDoDia = null);
 
 /// <summary>Uma pessoa convidada, com a decisão gravada.</summary>
 /// <param name="Decisao"><c>Aceita</c>, <c>Recusada</c>, <c>Desistiu</c> ou <c>null</c> (sem resposta).</param>
@@ -33,6 +37,7 @@ internal sealed record ParticipanteConvocacao(
 /// <summary>Os fatos gravados de uma Convocação. Tudo o mais é calculado em <see cref="SituacaoConvocacao"/>.</summary>
 /// <param name="CartaId">A carta Global gasta para criar a Convocação.</param>
 /// <param name="Preco">O preço pago pela carta, que volta para o anfitrião em partes.</param>
+/// <param name="DiaReferencia">No IMITA EU!, o dia da criação, no fuso do grupo: a referência é a pose do anfitrião nele.</param>
 internal sealed record ConvocacaoFatos(
     Guid Id,
     Guid GrupoId,
@@ -46,9 +51,10 @@ internal sealed record ConvocacaoFatos(
     IReadOnlyList<ParticipanteConvocacao> Participantes,
     IReadOnlyList<AtividadeConvocacao> Atividades,
     IReadOnlyList<FotoPose>? Poses = null,
-    IReadOnlyList<VotoMelhorPose>? VotosMelhorPose = null)
+    IReadOnlyList<VotoMelhorPose>? VotosMelhorPose = null,
+    DateOnly? DiaReferencia = null)
 {
-    /// <summary>O IMITA EU! (decisão 0094): todo treino de quem participa precisa da foto da pose.</summary>
+    /// <summary>O IMITA EU! (decisões 0094 e 0098): cada dia de treino de quem participa precisa da foto da pose.</summary>
     public bool IsPose => Poses is not null;
 }
 
@@ -66,6 +72,7 @@ internal sealed record ResultadoParticipante(ParticipanteConvocacao Participante
 /// <param name="Album">No IMITA EU!, a foto que cumpriu o objetivo de cada pessoa.</param>
 /// <param name="Votacao">No IMITA EU! encerrado com 2 fotos ou mais, a votação da melhor pose.</param>
 /// <param name="Treinos">No IMITA EU!, a pose de cada treino de quem participa.</param>
+/// <param name="Dias">No IMITA EU!, cada dia de treino de quem participa.</param>
 internal sealed record ConvocacaoCarregada(
     ConvocacaoFatos Fatos,
     string Situacao,
@@ -73,7 +80,8 @@ internal sealed record ConvocacaoCarregada(
     IReadOnlyList<PoseAvaliada>? Poses = null,
     IReadOnlyList<PoseAvaliada>? Album = null,
     VotacaoMelhorPose? Votacao = null,
-    IReadOnlyList<TreinoPose>? Treinos = null)
+    IReadOnlyList<TreinoPose>? Treinos = null,
+    IReadOnlyList<DiaPose>? Dias = null)
 {
     public Guid Id => Fatos.Id;
 
@@ -197,34 +205,36 @@ internal static class SituacaoConvocacao
             : resultados.Any(r => r.Situacao == AguardandoVerificacao) ? AguardandoVerificacao : Encerrada;
 
     /// <summary>
-    /// O IMITA EU! (decisão 0094): cada treino de quem participa precisa da foto da pose, aprovada pelo grupo.
-    /// Faltou a pose, ou a pose foi recusada duas vezes (ou não foi refeita em 24 horas): falha na hora. No
-    /// prazo, cumpre quem tem pelo menos um treino, todos com a pose aprovada e o treino verificado.
+    /// O IMITA EU! (decisões 0094 e 0098): cada dia de treino de quem participa precisa de uma pose aprovada pelo
+    /// grupo, em qualquer treino do dia. Um dia que acaba sem pose faz falhar. No prazo, cumpre quem tem pelo
+    /// menos um dia de treino, todos com a pose aprovada num treino verificado.
     /// </summary>
     private static ConvocacaoCarregada AvaliarPose(
         ConvocacaoFatos fatos, IReadOnlyList<FotoPose> fotos, DateTimeOffset agora)
     {
         var poses = fotos.Select(f => new PoseAvaliada(f, AvaliacaoPose.Avaliar(f, agora))).ToList();
         var treinos = new List<TreinoPose>();
+        var dias = new List<DiaPose>();
         var resultados = new List<ResultadoParticipante>();
         foreach (var participante in fatos.Participantes)
         {
             var dele = AvaliacaoPose.AvaliarTreinos(fatos, participante, poses, agora);
-            treinos.AddRange(dele);
-            var (situacao, em) = AvaliarPose(fatos, participante, dele, agora);
+            treinos.AddRange(dele.Treinos);
+            dias.AddRange(dele.Dias);
+            var (situacao, em) = AvaliarPose(fatos, participante, dele.Dias, agora);
             resultados.Add(ComSaida(participante, situacao, em));
         }
 
         var geral = GetSituacao(fatos, resultados, agora);
         var album = MelhorPose.GetAlbum(treinos, resultados);
         var votacao = geral == Encerrada ? MelhorPose.GetVotacao(fatos, album, resultados, agora) : null;
-        return new ConvocacaoCarregada(fatos, geral, resultados, poses, album, votacao, treinos);
+        return new ConvocacaoCarregada(fatos, geral, resultados, poses, album, votacao, treinos, dias);
     }
 
     private static (string Situacao, DateTimeOffset? Em) AvaliarPose(
         ConvocacaoFatos fatos,
         ParticipanteConvocacao participante,
-        IReadOnlyList<TreinoPose> treinos,
+        IReadOnlyList<DiaPose> dias,
         DateTimeOffset agora)
     {
         switch (participante.Decisao)
@@ -237,7 +247,7 @@ internal static class SituacaoConvocacao
                 return agora < fatos.ExpiraEm ? (Pendente, null) : (Expirada, fatos.ExpiraEm);
         }
 
-        var falhas = treinos.Select(t => t.FalhouEm).OfType<DateTimeOffset>().ToList();
+        var falhas = dias.Select(d => d.FalhouEm).OfType<DateTimeOffset>().ToList();
         if (falhas.Count > 0)
         {
             return (Falhou, falhas.Min());
@@ -248,17 +258,17 @@ internal static class SituacaoConvocacao
             return (Participando, null);
         }
 
-        if (treinos.Any(t => t.CumpridoEm is null))
+        if (dias.Any(d => d.CumpridoEm is null))
         {
             return (AguardandoVerificacao, null);
         }
 
-        if (treinos.Count == 0)
+        if (dias.Count == 0)
         {
             return (Falhou, fatos.ExpiraEm);
         }
 
-        var cumprido = treinos.Max(t => t.CumpridoEm!.Value);
+        var cumprido = dias.Max(d => d.CumpridoEm!.Value);
         return (Concluida, cumprido > fatos.ExpiraEm ? cumprido : fatos.ExpiraEm);
     }
 
