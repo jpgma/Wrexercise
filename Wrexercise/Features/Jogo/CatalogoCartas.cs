@@ -46,9 +46,9 @@ internal static class CatalogoCartas
     public static readonly IReadOnlyList<Carta> Todas =
     [
         new(CodigoCarta.Mais10Min, "+10 MIN", TipoCarta.Provocacao, 30,
-            "Num mesmo dia, treinar 10 min a mais que o mínimo do desafio."),
+            "Num mesmo dia, treinar 10 min a mais que o mínimo do tipo de treino."),
         new(CodigoCarta.Mais20Min, "+20 MIN", TipoCarta.Provocacao, 45,
-            "Num mesmo dia, treinar 20 min a mais que o mínimo do desafio."),
+            "Num mesmo dia, treinar 20 min a mais que o mínimo do tipo de treino."),
         new(CodigoCarta.Variedade, "VARIEDADE", TipoCarta.Provocacao, 35,
             "Um treino de outro tipo: não vale repetir o do último treino."),
         new(CodigoCarta.FimDeSemana, "FIM DE SEMANA", TipoCarta.Provocacao, 35,
