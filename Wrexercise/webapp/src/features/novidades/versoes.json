@@ -1,20 +1,14 @@
 [
   {
-    "versao": "1.15.0",
-    "data": "2026-12-14",
-    "novidades": [
-      "IMITA EU!: agora basta uma pose por dia de treino 📸",
-      "Quem joga o IMITA EU! já tem a pose do dia: a foto original vale",
-      "Pose recusada? Outro treino no mesmo dia também salva",
-      "Corrigido: a Hora da pose travava ao tentar enviar de novo"
-    ]
-  },
-  {
     "versao": "1.14.0",
     "data": "2026-12-14",
     "novidades": [
       "+10 MIN e +20 MIN agora seguem o mínimo do tipo do seu treino 🎯",
-      "A carta mostra o alvo de cada tipo com mínimo próprio no desafio"
+      "A carta mostra o alvo de cada tipo com mínimo próprio no desafio",
+      "IMITA EU!: agora basta uma pose por dia de treino 📸",
+      "Quem joga o IMITA EU! já tem a pose do dia: a foto original vale",
+      "Pose recusada? Outro treino no mesmo dia também salva",
+      "Corrigido: a Hora da pose travava ao tentar enviar de novo"
     ]
   },
   {
