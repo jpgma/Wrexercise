@@ -91,6 +91,13 @@ internal static class TerminarTreino
             return AtividadeOperacaoStatus.TreinoNaoEmAndamento;
         }
 
+        // A mesma trava do registro (decisão 0099): os treinos que chegaram durante o treino ao vivo são avaliados
+        // antes de terminar. Vale também para o treino começado por um app, que termina por esta mesma rota.
+        if (await ConsultasAtividade.ExistemParaAvaliarAsync(connection, transaction, grupoId, usuarioId, cancellationToken))
+        {
+            return AtividadeOperacaoStatus.AvaliacoesPendentes;
+        }
+
         var agora = DateTimeOffset.UtcNow;
         if (!TreinoAoVivo.IsValidDuracaoFinal(request.DuracaoSegundos, startedAt, agora)
             || !TreinoAoVivo.IsValidComprovacaoFinal(request.TipoComprovacao, totalEvidencias))

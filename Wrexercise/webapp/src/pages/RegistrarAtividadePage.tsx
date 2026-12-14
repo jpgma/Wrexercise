@@ -26,7 +26,6 @@ import {
   useSearchParams,
 } from "react-router";
 import { z } from "zod";
-import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PageHeader } from "@/components/PageHeader";
 import { SplashScreen } from "@/components/SplashScreen";
@@ -60,7 +59,7 @@ import {
   useFilaAvaliacao,
   useGaleria,
   useTreinoAtual,
-  type AtividadeResumo,
+  AvisoFila,
   type CriarAtividadeData,
   type TipoAtividade,
 } from "@/features/atividades";
@@ -112,7 +111,6 @@ type Anexo = { preparada: EvidenciaPreparada; url: string };
 
 const maximoDeEvidencias = 10;
 const passoEmMinutos = 5;
-const maximoDeAutores = 5;
 
 function toLocalInputValue(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -316,88 +314,6 @@ function TreinoRegistrado({
           Voltar ao início
         </Link>
       </div>
-    </div>
-  );
-}
-
-/**
- * A API recusa o registro enquanto a fila de avaliação não estiver vazia: no lugar do formulário, a tela
- * mostra quem espera avaliação e leva à primeira atividade da fila.
- */
-function AvisoFila({
-  grupoId,
-  pendentes,
-  rascunhoId,
-}: {
-  grupoId: string;
-  pendentes: AtividadeResumo[];
-  rascunhoId: string | null;
-}) {
-  const autores = [
-    ...new Map(pendentes.map((a) => [a.usuarioId, a.nomeExibicao])),
-  ];
-  const visiveis = autores.slice(0, maximoDeAutores);
-  const outros = autores.length - visiveis.length;
-  const total = pendentes.length;
-  const atraso = (indice: number) => ({
-    animationDelay: `${150 + indice * 70}ms`,
-  });
-
-  return (
-    <div
-      role="status"
-      className="card flex animate-slide-up flex-col items-center p-6 text-center"
-    >
-      <ul
-        aria-label={`Esperam sua avaliação: ${autores.map(([, nome]) => nome).join(", ")}`}
-        className="flex -space-x-3"
-      >
-        {visiveis.map(([id, nome], indice) => (
-          <li
-            key={id}
-            title={nome}
-            className="animate-pop-in"
-            style={atraso(indice)}
-          >
-            <Avatar nome={nome} id={id} size={56} ring />
-          </li>
-        ))}
-        {outros > 0 && (
-          <li
-            className="grid size-14 animate-pop-in place-items-center rounded-full bg-soft text-sm font-semibold text-on-soft ring-2 ring-surface"
-            style={atraso(visiveis.length)}
-          >
-            +{outros}
-          </li>
-        )}
-      </ul>
-      <h2 className="mt-5 text-2xl text-balance uppercase">
-        {total === 1
-          ? "Um treino espera sua avaliação"
-          : `${total} treinos esperam sua avaliação`}
-      </h2>
-      <p className="mt-2 text-sm text-muted">
-        Primeiro você confere os treinos da galera, depois registra o seu.
-      </p>
-      <ol className="mt-5 flex w-full items-center gap-2 text-xs font-semibold">
-        <li className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-outline bg-reward px-3 py-1.5 text-on-reward">
-          <span className="font-score">1</span> Avaliar {total}
-        </li>
-        <li
-          aria-hidden="true"
-          className="h-0.5 flex-1 rounded-full bg-border"
-        />
-        <li className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-border px-3 py-1.5 text-muted">
-          <Lock aria-hidden="true" className="size-3.5" /> Seu treino
-        </li>
-      </ol>
-      <Link
-        to={`/grupos/${grupoId}/revisar/${pendentes[0]?.id}?depois=registrar&total=${total}${rascunhoId ? `&rascunho=${rascunhoId}` : ""}`}
-        replace
-        className="btn-primary mt-6 w-full"
-      >
-        Começar avaliação
-      </Link>
     </div>
   );
 }
@@ -730,9 +646,9 @@ export function RegistrarAtividadePage() {
           back={`/grupos/${grupoId}/inicio`}
         />
         <AvisoFila
-          grupoId={grupoId}
           pendentes={pendentes}
-          rascunhoId={rascunhoId}
+          explicacao="Primeiro você confere os treinos da galera, depois registra o seu."
+          para={`/grupos/${grupoId}/revisar/${pendentes[0]?.id}?depois=registrar&total=${pendentes.length}${rascunhoId ? `&rascunho=${rascunhoId}` : ""}`}
         />
       </div>
     );

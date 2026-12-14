@@ -1,6 +1,14 @@
 import { Home, ListChecks, Plus, User, Users } from "lucide-react";
-import { useState } from "react";
-import { Link, NavLink, Outlet, useMatch, useNavigate } from "react-router";
+import { useLayoutEffect, useState } from "react";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useMatch,
+  useNavigate,
+  useNavigationType,
+} from "react-router";
 import { Logo } from "@/components/BrandMark";
 import { PortaoTreino, useTreinoAtual } from "@/features/atividades";
 import { useGrupos } from "@/features/grupos";
@@ -40,6 +48,20 @@ function useGrupoAtualId(): string | null {
   return lista[0]?.id ?? null;
 }
 
+/**
+ * Uma tela nova começa do alto. Sem isso, a rolagem da tela anterior continua valendo na seguinte, e a
+ * pessoa cai no meio dela. Ao voltar, o navegador repõe a rolagem de antes. Só o caminho conta: o Foco e
+ * os outros estados que ficam na busca da URL não mexem na rolagem.
+ */
+function useComecarDoAlto() {
+  const { pathname } = useLocation();
+  const tipo = useNavigationType();
+  // Antes dos efeitos das telas: a que rola até um cartão ou põe o foco num formulário não é desfeita.
+  useLayoutEffect(() => {
+    if (tipo !== "POP") window.scrollTo(0, 0);
+  }, [pathname, tipo]);
+}
+
 function SeletorDeGrupo({ grupoId }: { grupoId: string }) {
   const grupos = useGrupos();
   const navigate = useNavigate();
@@ -67,6 +89,7 @@ function SeletorDeGrupo({ grupoId }: { grupoId: string }) {
 }
 
 export function AppLayout() {
+  useComecarDoAlto();
   const grupoId = useGrupoAtualId();
   const prefixo = grupoId ? `/grupos/${grupoId}` : null;
 

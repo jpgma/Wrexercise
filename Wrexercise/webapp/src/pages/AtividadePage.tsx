@@ -177,11 +177,13 @@ export function AtividadePage() {
           situacaoVerificacao={situacaoVerificacao}
           voce={voce}
           nomeAutor={nomeExibicao}
-        />
-        <PoseAtividade
-          grupoId={grupoId}
-          atividadeId={id}
-          verificada={situacaoVerificacao === "Verificada"}
+          depois={
+            <PoseAtividade
+              grupoId={grupoId}
+              atividadeId={id}
+              verificada={situacaoVerificacao === "Verificada"}
+            />
+          }
         />
       </div>
     </div>

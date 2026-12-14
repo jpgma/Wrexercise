@@ -162,6 +162,39 @@ public sealed class TreinoAoVivoTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Terminar_ComAvaliacoesPendentes_RecusaAteAvaliar()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        var bia = await _host.AddMembroAsync(grupoId, nome: "Bia");
+        var treino = await LerAsync(await ComecarAsync(ana, grupoId));
+        await RecuarInicioAsync(treino.Id, TimeSpan.FromMinutes(40));
+        // O treino de Bia chega com o de Ana em andamento: entra na fila de Ana.
+        var daBia = await LerAsync(await bia.Client.PostAsJsonAsync(
+            $"/api/grupos/{grupoId}/atividades",
+            new CriarAtividadeRequest(
+                TipoAtividade.Corrida, 1800, DateTimeOffset.UtcNow.AddHours(-1), null, TipoComprovacao.RegistroManual),
+            AppJsonContext.Default.CriarAtividadeRequest,
+            Token));
+
+        await ApiTestHost.AssertProblemAsync(
+            await TerminarAsync(ana, treino.Id, new(1800, null, TipoComprovacao.RegistroManual)),
+            HttpStatusCode.Conflict,
+            "AVALIACOES_PENDENTES");
+        var atual = await ana.Client.GetAsync("/api/atividades/em-andamento", Token);
+        Assert.Equal(HttpStatusCode.OK, atual.StatusCode);
+
+        (await ana.Client.PutAsJsonAsync(
+            $"/api/atividades/{daBia.Id}/reacao",
+            new Wrexercise.Features.Reacoes.ReacaoRequest("Kudos"),
+            AppJsonContext.Default.ReacaoRequest,
+            Token)).EnsureSuccessStatusCode();
+
+        var response = await TerminarAsync(ana, treino.Id, new(1800, null, TipoComprovacao.RegistroManual));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Terminar_SemColegasAcordados_VerificaNaHora()
     {
         var ana = await _host.CreateUsuarioAsync();

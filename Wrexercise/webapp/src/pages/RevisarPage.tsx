@@ -59,6 +59,25 @@ function SemanaDoAutor({
   );
 }
 
+/**
+ * Traz para a tela o cartão do passo seguinte, se ele nasceu fora dela. Ele fica logo abaixo das
+ * reações, então quase sempre já está à vista e nada se move. A margem de rolagem (`scroll-mb-28`) deixa
+ * o cartão inteiro acima da barra de abas.
+ */
+function useTrazerParaATela() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reduzir = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    ref.current?.scrollIntoView({
+      behavior: reduzir ? "auto" : "smooth",
+      block: "nearest",
+    });
+  }, []);
+  return ref;
+}
+
 /** Igual a `--animate-avanco` em styles/index.css. */
 const tempoDeAvancoMs = 3000;
 
@@ -77,6 +96,7 @@ function AvancoAutomatico({
 }) {
   const navigate = useNavigate();
   const [parado, setParado] = useState(false);
+  const ref = useTrazerParaATela();
 
   useEffect(() => {
     if (parado) return;
@@ -97,14 +117,18 @@ function AvancoAutomatico({
 
   if (parado) {
     return (
-      <Link to={para} replace className="btn-secondary mt-4 w-full">
+      <Link to={para} replace className="btn-secondary w-full">
         {acao}
       </Link>
     );
   }
 
   return (
-    <div role="status" className="card mt-5 animate-slide-up p-4">
+    <div
+      ref={ref}
+      role="status"
+      className="card scroll-mb-28 animate-slide-up p-4"
+    >
       <p className="text-sm font-semibold">{texto}</p>
       <div
         aria-hidden="true"
@@ -121,7 +145,7 @@ function AvancoAutomatico({
           Ficar aqui
         </button>
         <Link to={para} replace className="btn-primary flex-1">
-          {acao}
+          Ir agora
         </Link>
       </div>
     </div>
@@ -153,25 +177,19 @@ function EtapaAvaliacao({
   );
 }
 
-/** Fim da fila vindo do registro: o formulário está liberado. */
+/** Fim da fila vinda do registro ou do "Terminar treino": o formulário está liberado. */
 function Liberado({
-  grupoId,
-  rascunhoId,
+  texto,
+  acao,
+  para,
 }: {
-  grupoId: string;
-  rascunhoId: string | null;
+  texto: string;
+  acao: string;
+  para: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useTrazerParaATela();
 
   useEffect(() => {
-    // O cartão aparece abaixo das reações; no celular, ele costuma ficar fora da tela.
-    const reduzir = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    ref.current?.scrollIntoView({
-      behavior: reduzir ? "auto" : "smooth",
-      block: "center",
-    });
     if ("vibrate" in navigator) navigator.vibrate([30, 60, 30]);
   }, []);
 
@@ -179,7 +197,7 @@ function Liberado({
     <div
       ref={ref}
       role="status"
-      className="card mt-5 flex animate-slide-up flex-col items-center p-6 text-center"
+      className="card flex scroll-mb-28 animate-slide-up flex-col items-center p-6 text-center"
     >
       <div className="relative grid size-20 place-items-center">
         <div
@@ -191,15 +209,9 @@ function Liberado({
         </div>
       </div>
       <h2 className="mt-4 text-3xl uppercase">Liberado!</h2>
-      <p className="mt-1 text-sm text-muted">
-        Valeu por avaliar a galera. Agora é a sua vez.
-      </p>
-      <Link
-        to={`/grupos/${grupoId}/atividades/nova${rascunhoId ? `?rascunho=${rascunhoId}` : ""}`}
-        replace
-        className="btn-primary mt-5 w-full"
-      >
-        Registrar meu treino
+      <p className="mt-1 text-sm text-muted">{texto}</p>
+      <Link to={para} replace className="btn-primary mt-5 w-full">
+        {acao}
       </Link>
     </div>
   );
@@ -210,15 +222,19 @@ export function RevisarPage() {
   const atividade = useAtividade(atividadeId);
   const fila = useFilaAvaliacao(grupoId);
   const resumo = useResumoGrupo(grupoId);
-  // Veio do registro: avaliar a fila é o que libera o formulário.
+  // Veio do registro ou do "Terminar treino" (decisão 0099): avaliar a fila é o que libera o formulário.
   const [busca] = useSearchParams();
-  const depoisRegistrar = busca.get("depois") === "registrar";
+  const depois = busca.get("depois");
+  const depoisTerminar = depois === "terminar";
+  const depoisRegistrar = depois === "registrar" || depoisTerminar;
+  // O instante do toque em "Terminar treino" segue junto: a fila não aumenta o treino.
+  const fim = busca.get("fim");
   // Tamanho da fila quando a pessoa começou, para mostrar "Avaliação X de N".
   const totalInicial = Number(busca.get("total")) || 0;
   // ADR 0065: o treino importado do app segue junto até o formulário.
   const rascunhoId = busca.get("rascunho");
   const sufixo = depoisRegistrar
-    ? `?depois=registrar&total=${totalInicial}${rascunhoId ? `&rascunho=${rascunhoId}` : ""}`
+    ? `?depois=${depois}&total=${totalInicial}${rascunhoId ? `&rascunho=${rascunhoId}` : ""}${fim ? `&fim=${Number(fim)}` : ""}`
     : "";
   // Só avança sozinho depois de uma reação feita nesta tela, não ao abrir uma já avaliada.
   const [reagidaAqui, setReagidaAqui] = useState<string | null>(null);
@@ -273,7 +289,11 @@ export function RevisarPage() {
     <div key={atividadeId} className="mx-auto max-w-xl animate-fade-in">
       <PageHeader
         title="Avaliar atividade"
-        back={`/grupos/${grupoId}/inicio`}
+        back={
+          depoisTerminar
+            ? `/grupos/${grupoId}/treino`
+            : `/grupos/${grupoId}/inicio`
+        }
         subtitle={depoisRegistrar ? undefined : `${naFila.length} na fila`}
       />
       {depoisRegistrar && fila.isSuccess && (
@@ -343,44 +363,66 @@ export function RevisarPage() {
           voce={voce}
           nomeAutor={nomeExibicao}
           onReagida={() => setReagidaAqui(atividadeId)}
+          depois={
+            <>
+              <PoseAtividade grupoId={grupoId} atividadeId={atividadeId} />
+              {fila.isSuccess &&
+                avaliada &&
+                (proxima ? (
+                  avancar ? (
+                    <AvancoAutomatico
+                      para={`/grupos/${grupoId}/revisar/${proxima.id}${sufixo}`}
+                      texto={`Indo para a próxima… ${naFila.length === 1 ? "Falta 1" : `Faltam ${naFila.length}`}.`}
+                      acao="Próxima avaliação"
+                    />
+                  ) : (
+                    <Link
+                      to={`/grupos/${grupoId}/revisar/${proxima.id}${sufixo}`}
+                      replace
+                      className="btn-secondary w-full"
+                    >
+                      Próxima avaliação
+                    </Link>
+                  )
+                ) : depoisRegistrar ? (
+                  <Liberado
+                    texto={
+                      depoisTerminar
+                        ? "Valeu por avaliar a galera. Agora termine o seu treino."
+                        : "Valeu por avaliar a galera. Agora é a sua vez."
+                    }
+                    acao={
+                      depoisTerminar
+                        ? "Terminar meu treino"
+                        : "Registrar meu treino"
+                    }
+                    para={
+                      depoisTerminar
+                        ? `/grupos/${grupoId}/treino?terminar=1${fim ? `&fim=${Number(fim)}` : ""}`
+                        : `/grupos/${grupoId}/atividades/nova${rascunhoId ? `?rascunho=${rascunhoId}` : ""}`
+                    }
+                  />
+                ) : (
+                  <div className="card">
+                    <EmptyState
+                      icon={CheckCircle2}
+                      title="Tudo em dia"
+                      description="Ninguém espera sua avaliação agora. Valeu por fazer a sua parte!"
+                      action={
+                        <Link
+                          to={`/grupos/${grupoId}/inicio`}
+                          className="btn-primary"
+                        >
+                          Voltar ao início
+                        </Link>
+                      }
+                    />
+                  </div>
+                ))}
+            </>
+          }
         />
-        <PoseAtividade grupoId={grupoId} atividadeId={atividadeId} />
       </div>
-
-      {fila.isSuccess &&
-        avaliada &&
-        (proxima ? (
-          avancar ? (
-            <AvancoAutomatico
-              para={`/grupos/${grupoId}/revisar/${proxima.id}${sufixo}`}
-              texto={`Indo para a próxima… ${naFila.length === 1 ? "Falta 1" : `Faltam ${naFila.length}`}.`}
-              acao="Próxima avaliação"
-            />
-          ) : (
-            <Link
-              to={`/grupos/${grupoId}/revisar/${proxima.id}${sufixo}`}
-              replace
-              className="btn-secondary mt-4 w-full"
-            >
-              Próxima avaliação
-            </Link>
-          )
-        ) : depoisRegistrar ? (
-          <Liberado grupoId={grupoId} rascunhoId={rascunhoId} />
-        ) : (
-          <div className="card mt-5">
-            <EmptyState
-              icon={CheckCircle2}
-              title="Tudo em dia"
-              description="Ninguém espera sua avaliação agora. Valeu por fazer a sua parte!"
-              action={
-                <Link to={`/grupos/${grupoId}/inicio`} className="btn-primary">
-                  Voltar ao início
-                </Link>
-              }
-            />
-          </div>
-        ))}
     </div>
   );
 }

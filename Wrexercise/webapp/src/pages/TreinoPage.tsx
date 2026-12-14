@@ -8,11 +8,18 @@ import {
   Sun,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { SplashScreen } from "@/components/SplashScreen";
 import {
   anexarEvidencia,
+  AvisoFila,
   CameraEvidencia,
   formatarCronometro,
   formatarDuracao,
@@ -26,12 +33,14 @@ import {
   LocalTreino,
   useAtividade,
   useCancelarTreino,
+  useFilaAvaliacao,
   useGaleria,
   useSegundosDesde,
   useTerminarTreino,
   useTreinoAtual,
   VideoNaoProcessadoError,
   type Atividade,
+  type AtividadeResumo,
   type LocalCaptura,
   type Torcida,
   type TreinoAtual,
@@ -267,7 +276,33 @@ function Cronometro({
       })
     : null;
 
-  const [terminando, setTerminando] = useState(false);
+  // Quem volta da fila de avaliação (decisão 0099) cai direto no "Terminar treino".
+  const [busca] = useSearchParams();
+  const [terminando, setTerminando] = useState(
+    () => busca.get("terminar") === "1",
+  );
+  // O instante do toque em "Terminar treino": o tempo gasto avaliando a fila não entra no treino.
+  const [fimPedido, setFimPedido] = useState<number | null>(
+    () => Number(busca.get("fim")) || null,
+  );
+  const segundosNoPedido =
+    fimPedido === null
+      ? segundos
+      : Math.min(
+          segundos,
+          Math.max(
+            0,
+            Math.floor(
+              (fimPedido - new Date(treino.startedAt).getTime()) / 1000,
+            ),
+          ),
+        );
+  // Se a fila não carregar, o formulário aparece e a API decide.
+  const pendentes = useFilaAvaliacao(grupoId).data ?? [];
+  const continuar = () => {
+    setTerminando(false);
+    setFimPedido(null);
+  };
   const [cancelando, setCancelando] = useState(false);
   const cancelar = useCancelarTreino(treino.atividadeId);
 
@@ -404,12 +439,20 @@ function Cronometro({
         </label>
       )}
 
-      {terminando ? (
+      {terminando && pendentes.length > 0 ? (
+        <FilaAntesDeTerminar
+          grupoId={grupoId}
+          pendentes={pendentes}
+          fimPedido={fimPedido}
+          onCancelar={continuar}
+        />
+      ) : terminando ? (
         <TerminarTreino
           treino={treino}
           segundos={segundos}
+          segundosNoPedido={segundosNoPedido}
           gravacao={gravacao}
-          onCancelar={() => setTerminando(false)}
+          onCancelar={continuar}
           onTerminado={onTerminado}
         />
       ) : (
@@ -417,7 +460,10 @@ function Cronometro({
           <button
             type="button"
             className="btn-primary h-14 w-full text-lg"
-            onClick={() => setTerminando(true)}
+            onClick={() => {
+              setFimPedido(Date.now());
+              setTerminando(true);
+            }}
           >
             Terminar treino
           </button>
@@ -662,18 +708,66 @@ function MiniaturasTreino({ treino }: { treino: TreinoAtual }) {
 }
 
 /**
+ * Antes de terminar, a pessoa avalia os treinos que chegaram enquanto ela treinava (decisão 0099). A fila
+ * volta para cá, já no "Terminar treino", com o tempo do instante em que ela pediu para terminar.
+ */
+function FilaAntesDeTerminar({
+  grupoId,
+  pendentes,
+  fimPedido,
+  onCancelar,
+}: {
+  grupoId: string;
+  pendentes: AtividadeResumo[];
+  fimPedido: number | null;
+  onCancelar: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // O aviso nasce abaixo do cronômetro: ele sobe para a tela, senão o toque parece não ter feito nada.
+    const reduzir = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    ref.current?.scrollIntoView({
+      behavior: reduzir ? "auto" : "smooth",
+      block: "center",
+    });
+  }, []);
+
+  return (
+    <div ref={ref} className="mt-6">
+      <AvisoFila
+        pendentes={pendentes}
+        explicacao="Primeiro você confere os treinos da galera, depois termina o seu. O tempo do seu treino para de contar aqui."
+        para={`/grupos/${grupoId}/revisar/${pendentes[0]?.id}?depois=terminar&total=${pendentes.length}${fimPedido ? `&fim=${fimPedido}` : ""}`}
+      />
+      <button
+        type="button"
+        className="btn-ghost mt-2 w-full"
+        onClick={onCancelar}
+      >
+        Continuar treinando
+      </button>
+    </div>
+  );
+}
+
+/**
  * "Terminar treino": a duração parte do tempo decorrido e só diminui (quem esqueceu de terminar
  * ajusta). Passando de 4 horas, a pessoa confirma o tempo antes de enviar.
  */
 function TerminarTreino({
   treino,
   segundos,
+  segundosNoPedido,
   gravacao,
   onCancelar,
   onTerminado,
 }: {
   treino: TreinoAtual;
   segundos: number;
+  /** O tempo decorrido quando a pessoa tocou em "Terminar treino": é dele que a duração parte. */
+  segundosNoPedido: number;
   gravacao: GravacaoPercurso;
   onCancelar: () => void;
   onTerminado: (atividade: Atividade, poseEnviada: boolean) => void;
@@ -690,7 +784,7 @@ function TerminarTreino({
   const [erroPose, setErroPose] = useState<string | null>(null);
   // O tempo fica parado enquanto a pessoa confere: o que ela vê é o que vai.
   const [maximoMin] = useState(() =>
-    Math.min(24 * 60, Math.max(1, Math.floor(segundos / 60))),
+    Math.min(24 * 60, Math.max(1, Math.floor(segundosNoPedido / 60))),
   );
   // Começado por um app que já acabou (ADR 0081): o tempo ativo dele vem sugerido, sem passar do decorrido.
   const sugestaoMin =

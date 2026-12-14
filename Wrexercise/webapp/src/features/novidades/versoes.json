@@ -1,5 +1,15 @@
 [
   {
+    "versao": "1.15.0",
+    "data": "2026-12-14",
+    "novidades": [
+      "Treino ao vivo: avalie a galera antes de terminar o seu 👀",
+      "Avaliou? O próximo passo aparece logo abaixo do seu toque",
+      "Corrigido: tela nova abria no meio, agora começa do alto",
+      "Treino sem comprovante ocupa menos espaço na avaliação"
+    ]
+  },
+  {
     "versao": "1.14.0",
     "data": "2026-12-14",
     "novidades": [

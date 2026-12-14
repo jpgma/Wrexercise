@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { ImageOff, Play } from "lucide-react";
 import { useState } from "react";
 import { DetalhesEvidencia } from "./DetalhesEvidencia";
 import { GaleriaEvidencias, type LegendaGaleria } from "./GaleriaEvidencias";
@@ -23,7 +23,8 @@ export function EvidenciasAtividade({
 
   if (total === 0) {
     return (
-      <div className="grid aspect-[4/3] place-items-center bg-surface-muted text-sm text-muted">
+      <div className="flex items-center justify-center gap-2 bg-surface-muted px-4 py-5 text-sm text-muted">
+        <ImageOff aria-hidden="true" className="size-4 shrink-0" />
         Sem comprovante anexado
       </div>
     );

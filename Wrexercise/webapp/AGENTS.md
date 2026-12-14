@@ -46,6 +46,12 @@ As recomendações dela não se sobrepõem às regras deste repositório. Em cas
 - Não adote fontes do Google Fonts nem ícones externos. Os símbolos de reação continuam sendo emojis.
 - Não troque a identidade visual por uma paleta ou estilo sugerido pela skill. A paleta, as fontes e a linguagem gráfica são as da identidade Wrexercise (decisão 0027).
 
+### Skill `ui-live-review`
+
+Para ver uma tela de verdade, use a skill `ui-live-review` (`.claude/skills/ui-live-review/`): ela abre o aplicativo no Chrome, numa moldura de celular na vertical, com as contas do seed, e aplica as regras da `ui-ux-pro-max` e as deste arquivo. Depois de mudar uma tela, confira o resultado ao vivo antes de concluir.
+
+Toda tela nova começa do alto (`useComecarDoAlto`, no `AppLayout`). Quando um toque faz nascer o passo seguinte (um aviso, um formulário, um cartão), ele aparece perto do toque ou a tela rola até ele.
+
 ## Desempenho
 
 Pensado para conexões móveis lentas: bundles pequenos, páginas com `lazy`, evidências carregadas só quando solicitadas. O feed mostra apenas miniaturas, geradas no navegador e com `loading="lazy"`; a imagem completa só aparece ao abrir a atividade ou ao tocar na miniatura, que abre a galeria em tela cheia.

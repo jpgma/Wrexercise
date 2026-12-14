@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSessao } from "@/features/autenticacao";
 import { useReacoes } from "@/features/reacoes";
 import { getErrorMessage } from "@/services/api";
@@ -79,6 +79,25 @@ export function PoseAtividade({
     encontrada?.convocacao.id ?? "",
   );
   const [tirando, setTirando] = useState(false);
+  // "A pose vale?" destrava com a reação ao treino: os botões sobem para a tela, senão a fila de
+  // avaliação parece ter parado.
+  const voto = useRef<HTMLDivElement>(null);
+  const reacaoAtual = reacoes.data?.suaReacao;
+  const reacaoAnterior = useRef(reacaoAtual);
+  useEffect(() => {
+    const destravou =
+      reacaoAnterior.current === null &&
+      (reacaoAtual === "Kudos" || reacaoAtual === "Suspeito");
+    reacaoAnterior.current = reacaoAtual;
+    if (!destravou) return;
+    const reduzir = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    voto.current?.scrollIntoView({
+      behavior: reduzir ? "auto" : "smooth",
+      block: "end",
+    });
+  }, [reacaoAtual]);
   if (!encontrada) return null;
 
   const { convocacao: c, treino, pose } = encontrada;
@@ -115,7 +134,7 @@ export function PoseAtividade({
   return (
     <section
       aria-labelledby={`pose-${atividadeId}`}
-      className="card mt-4 border-2 border-outline p-4"
+      className="card border-2 border-outline p-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2
@@ -212,7 +231,10 @@ export function PoseAtividade({
       )}
 
       {podeVotar && (
-        <div className="mt-3 border-t border-border pt-3">
+        <div
+          ref={voto}
+          className="mt-3 scroll-mb-28 border-t border-border pt-3"
+        >
           {suaReacao === "Rejeitar" ? (
             <p className="text-xs text-muted">
               Você rejeitou o treino: a pose não precisa do seu voto.

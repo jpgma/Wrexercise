@@ -26,6 +26,7 @@ export {
 } from "./prepararVideo";
 export { EvidenciasAtividade } from "./EvidenciasAtividade";
 export { AdicionarEvidencia } from "./AdicionarEvidencia";
+export { AvisoFila } from "./AvisoFila";
 export { prepararMidia } from "./prepararMidia";
 export {
   apagarRascunhoRegistro,

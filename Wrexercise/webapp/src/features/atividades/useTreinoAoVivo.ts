@@ -84,6 +84,12 @@ export function useTerminarTreino(atividadeId: string) {
       queryClient.setQueryData(treinoAtualKey, null);
       invalidarTudo(queryClient);
     },
+    onError: (error) => {
+      // Chegou um treino para avaliar com o formulário aberto (decisão 0099): a fila atualizada mostra o aviso.
+      if (error instanceof ApiError && error.code === "AVALIACOES_PENDENTES") {
+        void queryClient.invalidateQueries({ queryKey: ["atividades"] });
+      }
+    },
   });
 }
 

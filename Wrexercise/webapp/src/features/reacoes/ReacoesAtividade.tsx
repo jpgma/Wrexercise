@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
@@ -74,6 +74,7 @@ export function ReacoesAtividade({
   voce,
   nomeAutor,
   onReagida,
+  depois,
 }: {
   atividadeId: string;
   grupoId: string;
@@ -82,6 +83,11 @@ export function ReacoesAtividade({
   nomeAutor: string;
   /** Chamado depois que a reação de quem usa o aplicativo é registrada. */
   onReagida?: () => void;
+  /**
+   * O passo seguinte à reação (a pose, a próxima avaliação), logo abaixo dos botões e acima dos
+   * comentários: aparece onde o dedo acabou de tocar, sem a pessoa ter de rolar a tela.
+   */
+  depois?: ReactNode;
 }) {
   const reacoes = useReacoes(atividadeId);
   const registrar = useRegistrarReacao(atividadeId);
@@ -251,6 +257,8 @@ export function ReacoesAtividade({
           )}
         </div>
       )}
+
+      {depois}
 
       <Comentarios atividadeId={atividadeId} />
 
