@@ -1,4 +1,5 @@
-import { Zap } from "lucide-react";
+import { Check, Zap } from "lucide-react";
+import { Link } from "react-router";
 import { SectionTitle } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { getErrorMessage } from "@/services/api";
@@ -53,6 +54,22 @@ function ItemLoja({
           {faltam > 0 && (
             <p className="mt-1 text-xs text-muted">Faltam {faltam} EN.</p>
           )}
+          {/* O aviso some em 3 segundos: o passo seguinte fica aqui, onde a pessoa acabou de tocar. */}
+          {comprar.isSuccess &&
+            (carta.tipo === "Resposta" ? (
+              <p className="mt-2 flex items-center gap-1 text-sm font-semibold">
+                <Check aria-hidden="true" className="size-4 shrink-0" />
+                Na sua Mão, pra próxima carta que chegar
+              </p>
+            ) : (
+              <Link
+                to="/"
+                className="alvo-toque mt-2 flex items-center gap-1 text-sm font-semibold text-link"
+              >
+                <Check aria-hidden="true" className="size-4 shrink-0" />
+                Na sua Mão · Jogar na praça
+              </Link>
+            ))}
         </div>
       </div>
     </li>

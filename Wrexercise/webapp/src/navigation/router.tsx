@@ -2,11 +2,13 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { SplashScreen } from "@/components/SplashScreen";
 import { AppLayout } from "@/navigation/AppLayout";
 import { RequireAnonimo, RequireSessao } from "@/navigation/guards";
+import { TelaDeErro } from "@/navigation/TelaDeErro";
 
 // Toda página é carregada sob demanda para manter o bundle inicial pequeno.
 export const router = createBrowserRouter([
   {
     HydrateFallback: SplashScreen,
+    ErrorBoundary: TelaDeErro,
     children: [
       {
         Component: RequireAnonimo,

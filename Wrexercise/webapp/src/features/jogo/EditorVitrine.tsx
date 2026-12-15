@@ -152,7 +152,7 @@ function Editor({ avatar }: { avatar: MeuAvatar }) {
                   <span className="flex-1">{porCodigo.get(codigo)?.nome}</span>
                   <button
                     type="button"
-                    className="btn-ghost"
+                    className="btn-ghost min-w-11"
                     disabled={indice === 0}
                     aria-label={`Subir ${porCodigo.get(codigo)?.nome}`}
                     onClick={() => mover(indice, -1)}
@@ -161,7 +161,7 @@ function Editor({ avatar }: { avatar: MeuAvatar }) {
                   </button>
                   <button
                     type="button"
-                    className="btn-ghost"
+                    className="btn-ghost min-w-11"
                     disabled={indice === escolhidos.length - 1}
                     aria-label={`Descer ${porCodigo.get(codigo)?.nome}`}
                     onClick={() => mover(indice, 1)}

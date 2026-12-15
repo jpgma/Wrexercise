@@ -34,6 +34,10 @@ Na mesma revisão de interface, ao vivo e em tela de celular, apareceram três d
 
 10. **Convenções de interface da mesma revisão.** O botão voltar fica no alto, à esquerda (`PageHeader`); a Loja, as Notificações e a página da Convocação, que abrem de vários lugares, voltam para a tela anterior (`back="anterior"`). O `ConfirmDialog` fecha com "Voltar" em vez de "Cancelar", porque várias confirmações são de cancelar algo ("Cancelar treino" ao lado de "Cancelar"). Links e ícones pequenos ganham a área de toque de 44 px (`alvo-toque`). O gráfico de semanas não alarga mais a página.
 
+11. **O passo seguinte do Jogo fica à vista.** No Foco, com a carta pronta, a Mão mostra o texto inteiro da jogada (objetivo, prêmio, prazo e devolução) acima de um botão de largura total; antes, o texto era cortado em 3 linhas ao lado do botão, e a pessoa arremessava sem ler o que apostava. Na Loja, a carta comprada mostra "Na sua Mão · Jogar na praça" no próprio item, porque o aviso some em 3 segundos. Na Chegada, a tela rola até o painel da resposta caber inteiro: num celular baixo, "Aceitar" e "Recusar" nasciam fora da tela.
+
+12. **Tela de erro em pt-BR** (`TelaDeErro`, no roteador): "Ops, deu ruim aqui", com "Tentar de novo" e "Ir para o início", no lugar da tela padrão do roteador, em inglês.
+
 ## Impacto
 
 - Quem treina ao vivo e recebe treinos para avaliar não termina sem avaliá-los. A fila só tem treinos na janela de 48 horas, e quem está dormindo não a tem: ela não prende ninguém.

@@ -30,6 +30,23 @@ function getTreinoNaChegada(
 }
 
 /**
+ * A resposta nasce embaixo da praça: num celular baixo, "Aceitar" e "Recusar" ficavam fora da tela.
+ * Depois de a carta crescer, a tela rola o mínimo para o painel caber inteiro.
+ */
+const mostrarInteiro = (painel: HTMLElement | null) => {
+  if (!painel) return;
+  const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(
+    () =>
+      painel.scrollIntoView({
+        behavior: reduzir ? "auto" : "smooth",
+        block: "nearest",
+      }),
+    reduzir ? 0 : 450,
+  );
+};
+
+/**
  * O painel da Chegada, embaixo da praça, no lugar da Mão (decisão 0076). Enquanto a carta voa, fica
  * vazio; depois, a carta cresce até virar a resposta, sem botão de fechar. Respondida, diz o que
  * aconteceu e oferece registrar o treino.
@@ -151,8 +168,9 @@ export function PainelChegada({
 
   return (
     <section
+      ref={mostrarInteiro}
       aria-labelledby="chegada-titulo"
-      className={`card-sticker mt-3 p-4 ${reduzido ? "" : "carta-cresce"}`}
+      className={`card-sticker mt-3 scroll-mb-4 p-4 ${reduzido ? "" : "carta-cresce"}`}
     >
       <h2
         id="chegada-titulo"

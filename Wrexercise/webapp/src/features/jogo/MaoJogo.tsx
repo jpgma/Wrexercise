@@ -406,7 +406,15 @@ export function MaoJogo({
       aria-labelledby="mao-titulo"
       className={`card mt-2 p-3 transition-[opacity,translate] duration-300 ${recolhida ? "pointer-events-none translate-y-2 opacity-0" : alvo ? "animate-slide-up" : ""}`}
     >
-      <div className="flex min-h-11 items-center gap-2">
+      {/* Com a carta pronta para jogar, o texto ocupa a largura toda, inteiro: é ali que estão o prêmio,
+          o prazo e o que volta. Cortado em 3 linhas, a pessoa arremessava sem ler o que apostava. */}
+      <div
+        className={
+          pronta
+            ? "flex flex-col gap-2 pb-3"
+            : "flex min-h-11 items-center gap-2"
+        }
+      >
         <h2
           id="mao-titulo"
           className={
@@ -423,9 +431,11 @@ export function MaoJogo({
         <p
           aria-live="polite"
           className={
-            contexto
-              ? "line-clamp-3 min-w-0 flex-1 text-xs text-muted"
-              : "sr-only"
+            !contexto
+              ? "sr-only"
+              : pronta
+                ? "text-xs text-muted"
+                : "line-clamp-3 min-w-0 flex-1 text-xs text-muted"
           }
         >
           {contexto}
@@ -433,7 +443,7 @@ export function MaoJogo({
         {pronta ? (
           <button
             type="button"
-            className="btn-primary h-10 shrink-0 px-3 text-xs"
+            className="btn-primary h-11 w-full px-3 text-sm"
             onClick={() => acionar(pronta)}
           >
             {pronta.tipo === "rival"

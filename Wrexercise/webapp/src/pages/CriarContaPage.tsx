@@ -151,7 +151,7 @@ export function CriarContaPage() {
 
         <p className="mt-6 text-center text-sm text-muted">
           Já tem conta?{" "}
-          <Link to="/entrar" className="font-semibold text-link">
+          <Link to="/entrar" className="alvo-toque font-semibold text-link">
             Entrar
           </Link>
         </p>

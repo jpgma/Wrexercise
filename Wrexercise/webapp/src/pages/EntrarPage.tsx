@@ -80,7 +80,7 @@ export function EntrarPage() {
                 <button
                   type="button"
                   aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                  className="text-muted"
+                  className="alvo-toque text-muted"
                   onClick={() => setMostrarSenha(!mostrarSenha)}
                 >
                   {mostrarSenha ? (
@@ -117,7 +117,7 @@ export function EntrarPage() {
                   ? { conviteToken: state.conviteToken }
                   : undefined
               }
-              className="mt-1 inline-block font-semibold text-link"
+              className="alvo-toque mt-1 inline-block font-semibold text-link"
             >
               Criar conta com convite
             </Link>
