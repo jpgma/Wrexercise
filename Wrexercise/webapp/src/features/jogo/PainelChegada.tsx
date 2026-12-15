@@ -8,6 +8,9 @@ import { PainelResposta, type RespostaEnviada } from "./RespostaCarta";
 import { primeiroNome } from "./textosCartas";
 import type { Jogada } from "./useCartas";
 
+/** O aviso do aceite sem Resposta: aqui o título já diz "Carta aceita", e o texto apresenta o objetivo. */
+const avisoAceite = "Carta aceita. Bora treinar!";
+
 /**
  * Para onde a pessoa vai depois da Chegada: registrar o treino, seguir para onde estava, ou deixar a
  * resposta para depois do treino (decisão 0086).
@@ -109,8 +112,16 @@ export function PainelChegada({
               : `Seu treino já cumpre a carta de ${nome}. Falta só a verificação.`
             : respondida.aceitou && aoVivo
               ? `Seu treino ao vivo de ${tipoAoVivo} vale pra carta de ${nome}. Termine cumprindo o objetivo e ela é sua.`
-              : respondida.aviso}
+              : respondida.aviso === avisoAceite
+                ? "Bora treinar! Agora é cumprir:"
+                : respondida.aviso}
         </p>
+        {/* Aceita e ainda por cumprir: o objetivo e o prazo ficam à vista, para a pessoa sair daqui sabendo o que treinar. */}
+        {respondida.aceitou && !cumprida && !aoVivo && jogada && (
+          <div className="mt-3 rounded-lg bg-surface-muted p-3">
+            <CabecalhoJogada jogada={jogada} />
+          </div>
+        )}
         {respondida.aceitou && !cumprida && aoVivo ? (
           <button
             type="button"

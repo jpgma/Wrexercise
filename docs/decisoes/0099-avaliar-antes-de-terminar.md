@@ -38,6 +38,8 @@ Na mesma revisão de interface, ao vivo e em tela de celular, apareceram três d
 
 12. **Tela de erro em pt-BR** (`TelaDeErro`, no roteador): "Ops, deu ruim aqui", com "Tentar de novo" e "Ir para o início", no lugar da tela padrão do roteador, em inglês.
 
+13. **Telas mais curtas, com o mesmo conteúdo.** Na página do grupo, as "Regras do desafio" ficam fechadas, com um resumo da meta ("4 dias por semana · 40 min por dia"); a Classificação continua abaixo delas (ADR 0079), agora perto do topo. A frase que explica a posição na Classificação ganha uma linha própria, na largura toda. O Perfil mostra 4 conquistas e as 3 próximas, com "Ver todas as N conquistas" e "Ver as outras N". O cartão do cronômetro fica mais baixo. Depois de aceitar uma carta, o painel repete o objetivo e o prazo dela.
+
 ## Impacto
 
 - Quem treina ao vivo e recebe treinos para avaliar não termina sem avaliá-los. A fila só tem treinos na janela de 48 horas, e quem está dormindo não a tem: ela não prende ninguém.

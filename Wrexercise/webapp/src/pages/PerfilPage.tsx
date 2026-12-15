@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ChevronRight,
   Flame,
@@ -75,7 +76,16 @@ function ConquistaBloqueada({ conquista }: { conquista: Conquista }) {
   );
 }
 
+/**
+ * Quantas conquistas a página mostra antes de "Ver todas": com tudo aberto, o Perfil passava de
+ * 4.000 px e "Seus grupos" ficava no fim de uma rolagem longa.
+ */
+const conquistasAVista = 4;
+const proximasAVista = 3;
+
 export function PerfilPage() {
+  const [todasLiberadas, setTodasLiberadas] = useState(false);
+  const [todasProximas, setTodasProximas] = useState(false);
   const { data: usuario } = useSessao();
   const perfil = useMeuPerfil();
   const grupos = useGrupos();
@@ -84,6 +94,7 @@ export function PerfilPage() {
 
   const conquistas = perfil.data?.conquistas ?? [];
   const liberadas = conquistas.filter((c) => c.liberada);
+  // O servidor já manda as bloqueadas da mais perto para a mais longe: as primeiras ficam à vista.
   const proximas = conquistas.filter((c) => !c.liberada);
 
   return (
@@ -188,7 +199,10 @@ export function PerfilPage() {
                 </p>
               ) : (
                 <ul className="grid gap-3 sm:grid-cols-2">
-                  {liberadas.map((conquista, indice) => (
+                  {(todasLiberadas
+                    ? liberadas
+                    : liberadas.slice(0, conquistasAVista)
+                  ).map((conquista, indice) => (
                     <li
                       key={conquista.codigo}
                       className="card-sticker flex animate-pop items-center gap-3 p-4"
@@ -215,19 +229,47 @@ export function PerfilPage() {
                 </ul>
               )}
 
+              {liberadas.length > conquistasAVista && (
+                <button
+                  type="button"
+                  className="btn-ghost mt-2 w-full"
+                  aria-expanded={todasLiberadas}
+                  onClick={() => setTodasLiberadas(!todasLiberadas)}
+                >
+                  {todasLiberadas
+                    ? "Mostrar menos"
+                    : `Ver todas as ${liberadas.length} conquistas`}
+                </button>
+              )}
+
               {proximas.length > 0 && (
                 <>
                   <h3 className="mt-5 mb-2 text-sm font-semibold text-muted">
                     Próximas
                   </h3>
                   <ul className="grid gap-3 sm:grid-cols-2">
-                    {proximas.map((conquista) => (
+                    {(todasProximas
+                      ? proximas
+                      : proximas.slice(0, proximasAVista)
+                    ).map((conquista) => (
                       <ConquistaBloqueada
                         key={conquista.codigo}
                         conquista={conquista}
                       />
                     ))}
                   </ul>
+                  {proximas.length > proximasAVista && (
+                    <button
+                      type="button"
+                      className="btn-ghost mt-2 w-full"
+                      aria-expanded={todasProximas}
+                      onClick={() => setTodasProximas(!todasProximas)}
+                    >
+                      {todasProximas
+                        ? "Mostrar menos"
+                        : `Ver as outras ${proximas.length - proximasAVista}`}
+                    </button>
+                  )}
                 </>
               )}
             </>

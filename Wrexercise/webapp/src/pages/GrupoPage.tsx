@@ -1,5 +1,6 @@
 import {
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   CloudOff,
   LogOut,
@@ -15,7 +16,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { SectionTitle } from "@/components/PageHeader";
 import { Segments } from "@/components/Segments";
 import { SplashScreen } from "@/components/SplashScreen";
-import { useAtividadesFeed } from "@/features/atividades";
+import { formatarDuracao, useAtividadesFeed } from "@/features/atividades";
 import { useSessao } from "@/features/autenticacao";
 import {
   canGerenciarDesafios,
@@ -162,10 +163,25 @@ function DesafioEmDestaque({
           </div>
         )}
 
-        <h3 className="mt-5 text-xs font-semibold tracking-wide text-muted uppercase">
-          Regras do desafio
-        </h3>
-        <RegrasDesafio desafio={d} />
+        {/* Fechadas por padrão: o resumo já diz a meta, e a Classificação sobe para perto do topo. */}
+        <details className="group mt-4 border-t border-border">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-semibold tracking-wide text-muted uppercase">
+                Regras do desafio
+              </span>
+              <span className="block text-sm">
+                {d.sessoesPorSemana} dias por semana ·{" "}
+                {formatarDuracao(d.duracaoMinimaSegundos)} por dia
+              </span>
+            </span>
+            <ChevronDown
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <RegrasDesafio desafio={d} />
+        </details>
 
         <Link
           to={`/desafios/${d.id}`}

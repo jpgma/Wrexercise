@@ -46,59 +46,68 @@ export function ListaClassificacao({
           <li key={item.usuarioId}>
             <Link
               to={`/grupos/${grupoId}/membros/${item.usuarioId}`}
-              className={`flex min-h-16 items-center gap-3 p-3 transition-colors hover:bg-surface-muted ${voce ? "bg-surface-muted" : ""}`}
+              className={`block p-3 transition-colors hover:bg-surface-muted ${voce ? "bg-surface-muted" : ""}`}
             >
-              <span
-                className={`badge-rank ${item.posicao === 1 ? "badge-rank-1" : ""}`}
-              >
-                {item.posicao}
-                <span className="sr-only">º lugar</span>
-              </span>
-              <Avatar nome={item.nomeExibicao} id={item.usuarioId} size={34} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">
-                  {primeiroNome(item.nomeExibicao)}
-                  {voce && (
-                    <span className="font-normal text-muted"> (você)</span>
-                  )}
-                </p>
-                {motivo && (
-                  <p className="text-xs text-pretty text-muted">{motivo}</p>
-                )}
+              <div className="flex min-h-10 items-center gap-3">
+                <span
+                  className={`badge-rank ${item.posicao === 1 ? "badge-rank-1" : ""}`}
+                >
+                  {item.posicao}
+                  <span className="sr-only">º lugar</span>
+                </span>
+                <Avatar
+                  nome={item.nomeExibicao}
+                  id={item.usuarioId}
+                  size={34}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">
+                    {primeiroNome(item.nomeExibicao)}
+                    {voce && (
+                      <span className="font-normal text-muted"> (você)</span>
+                    )}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm">
+                    <span className="font-score text-lg leading-none">
+                      {item.semanasCumpridas}
+                    </span>{" "}
+                    <span className="text-xs text-muted">
+                      {entrouDepois
+                        ? `de ${item.semanasDisputadas} ${item.semanasDisputadas === 1 ? "semana" : "semanas"}`
+                        : item.semanasCumpridas === 1
+                          ? "semana"
+                          : "semanas"}
+                    </span>
+                  </p>
+                  <p className="flex items-center justify-end gap-1 text-xs text-muted">
+                    {item.sessoesVerificadas}{" "}
+                    {item.sessoesVerificadas === 1 ? "dia" : "dias"}
+                    {item.sequenciaSemanas > 1 && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <Flame
+                          aria-hidden="true"
+                          className="size-3.5 text-warning"
+                        />
+                        {item.sequenciaSemanas}
+                        <span className="sr-only">semanas seguidas</span>
+                      </>
+                    )}
+                  </p>
+                </div>
+                <ChevronRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-muted"
+                />
               </div>
-              <div className="shrink-0 text-right">
-                <p className="text-sm">
-                  <span className="font-score text-lg leading-none">
-                    {item.semanasCumpridas}
-                  </span>{" "}
-                  <span className="text-xs text-muted">
-                    {entrouDepois
-                      ? `de ${item.semanasDisputadas} ${item.semanasDisputadas === 1 ? "semana" : "semanas"}`
-                      : item.semanasCumpridas === 1
-                        ? "semana"
-                        : "semanas"}
-                  </span>
+              {/* Em linha própria, na largura toda: ao lado dos números, a frase quebrava em 4 linhas. */}
+              {motivo && (
+                <p className="mt-1.5 text-xs text-pretty text-muted">
+                  {motivo}
                 </p>
-                <p className="flex items-center justify-end gap-1 text-xs text-muted">
-                  {item.sessoesVerificadas}{" "}
-                  {item.sessoesVerificadas === 1 ? "dia" : "dias"}
-                  {item.sequenciaSemanas > 1 && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <Flame
-                        aria-hidden="true"
-                        className="size-3.5 text-warning"
-                      />
-                      {item.sequenciaSemanas}
-                      <span className="sr-only">semanas seguidas</span>
-                    </>
-                  )}
-                </p>
-              </div>
-              <ChevronRight
-                aria-hidden="true"
-                className="size-4 shrink-0 text-muted"
-              />
+              )}
             </Link>
           </li>
         );

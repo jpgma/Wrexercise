@@ -1,26 +1,14 @@
 [
   {
-    "versao": "1.15.0",
-    "data": "2026-12-14",
-    "novidades": [
-      "Treino ao vivo: avalie a galera antes de terminar o seu 👀",
-      "Avaliou? O próximo passo aparece logo abaixo do seu toque",
-      "Antes de arremessar, a carta mostra tudo: prêmio, prazo e o que volta",
-      "Carta recebida: Aceitar e Recusar aparecem sem precisar rolar",
-      "Corrigido: tela nova abria no meio e a de um colega escorregava pro lado",
-      "Botões e links pequenos ficaram mais fáceis de acertar com o dedo"
-    ]
-  },
-  {
     "versao": "1.14.0",
     "data": "2026-12-14",
     "novidades": [
       "+10 MIN e +20 MIN agora seguem o mínimo do tipo do seu treino 🎯",
-      "A carta mostra o alvo de cada tipo com mínimo próprio no desafio",
-      "IMITA EU!: agora basta uma pose por dia de treino 📸",
-      "Quem joga o IMITA EU! já tem a pose do dia: a foto original vale",
-      "Pose recusada? Outro treino no mesmo dia também salva",
-      "Corrigido: a Hora da pose travava ao tentar enviar de novo"
+      "IMITA EU!: basta uma pose por dia, e outro treino do dia também salva 📸",
+      "Treino ao vivo: avalie a galera antes de terminar o seu 👀",
+      "Cartas: o que você aposta e o que precisa cumprir aparecem por inteiro",
+      "Grupo e Perfil mais curtos: regras e conquistas abrem com um toque",
+      "Vários ajustes de toque, rolagem e telas que abriam no lugar errado"
     ]
   },
   {

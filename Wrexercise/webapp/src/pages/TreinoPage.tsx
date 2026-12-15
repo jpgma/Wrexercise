@@ -334,7 +334,7 @@ function Cronometro({
 
       <section
         aria-labelledby="treino-titulo"
-        className="card-sticker relative mt-4 flex flex-col items-center overflow-hidden px-4 pt-6 pb-5 text-center"
+        className="card-sticker relative mt-4 flex flex-col items-center overflow-hidden px-4 pt-4 pb-4 text-center"
       >
         <h1
           id="treino-titulo"
@@ -346,12 +346,12 @@ function Cronometro({
         <p
           role="timer"
           aria-label={`Tempo de treino: ${formatarDuracao(Math.max(60, segundos))}`}
-          className="mt-2 font-score text-7xl leading-none tabular-nums"
+          className="mt-1 font-score text-6xl leading-none tabular-nums"
         >
           {formatarCronometro(segundos)}
         </p>
 
-        <div className="relative mt-4 grid h-36 place-items-end">
+        <div className="relative mt-2 grid h-36 place-items-end">
           {sessao && (
             <AvatarTreino
               usuarioId={sessao.id}
@@ -456,7 +456,7 @@ function Cronometro({
           onTerminado={onTerminado}
         />
       ) : (
-        <div className="mt-6 space-y-2">
+        <div className="mt-4 space-y-2">
           <button
             type="button"
             className="btn-primary h-14 w-full text-lg"
