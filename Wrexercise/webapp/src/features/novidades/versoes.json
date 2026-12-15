@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.15.0",
+    "data": "2026-12-14",
+    "novidades": [
+      "Agora dá pra ter uma carta aberta com cada colega ao mesmo tempo 🃏",
+      "Recebeu várias cartas? O app avisa quantas faltam e passa uma a uma",
+      "Respondeu a carta? O resultado e os botões aparecem sem precisar rolar"
+    ]
+  },
+  {
     "versao": "1.14.1",
     "data": "2026-12-14",
     "novidades": [

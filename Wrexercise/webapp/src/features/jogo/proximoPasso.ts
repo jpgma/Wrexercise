@@ -1,6 +1,5 @@
 import {
   formatarPrazoCurto,
-  getLimiteEnvio,
   getObjetivoCurto,
   primeiroNome,
 } from "./textosCartas";
@@ -20,12 +19,16 @@ export function getProximoPasso(jogadas: Jogada[], loja: Loja): string | null {
   if (esperando)
     return `Responda a carta de ${primeiroNome(esperando.remetenteNome)} até ${formatarPrazoCurto(esperando.expiraEm)}.`;
 
-  const valendo = recebidas.find((j) => j.situacao === "Aceita");
+  // Com uma carta de cada colega (decisão 0100), a frase não escolhe uma: a Mesa mostra todas.
+  const aceitas = recebidas.filter((j) => j.situacao === "Aceita");
+  if (aceitas.length > 1)
+    return `Você tem ${aceitas.length} cartas valendo. Veja na Mesa o que cada uma pede.`;
+
+  const valendo = aceitas[0];
   if (valendo)
     return `Treine pra cumprir a carta de ${primeiroNome(valendo.remetenteNome)}: ${getObjetivoCurto(valendo)}.`;
 
-  const podeJogar =
-    !getLimiteEnvio(jogadas) && loja.mao.some((c) => c.tipo === "Provocacao");
+  const podeJogar = loja.mao.some((c) => c.tipo === "Provocacao");
   if (podeJogar) return "Toque num colega pra jogar uma carta.";
 
   // A carta Global se joga tocando nela, não num colega (decisão 0091).

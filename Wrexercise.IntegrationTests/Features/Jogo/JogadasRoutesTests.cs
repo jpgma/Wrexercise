@@ -117,6 +117,42 @@ public sealed class JogadasRoutesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Jogar_UmaCartaEmCadaColega_SemTetoDeEnviadasNemDeRecebidas()
+    {
+        // Decisão 0100: num grupo de 4, cada pessoa tem até 3 enviadas e 3 recebidas em aberto.
+        var (ana, bia, grupoId) = await CriarParAsync();
+        var caio = await _host.AddMembroAsync(grupoId, nome: "Caio");
+        var duda = await _host.AddMembroAsync(grupoId, nome: "Duda");
+        TestUsuario[] colegas = [bia, caio, duda];
+        await JogoTestes.AtivarJogoAsync(_host, caio);
+        await JogoTestes.AtivarJogoAsync(_host, duda);
+
+        foreach (var colega in colegas)
+        {
+            var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.Variedade);
+            await JogarAsync(ana, grupoId, carta.Id, colega.Id);
+        }
+
+        foreach (var colega in colegas)
+        {
+            await JogoTestes.DarEnergiaAsync(_host, colega, grupoId, 12);
+            var carta = await JogoTestes.ComprarAsync(colega, CodigoCarta.FimDeSemana);
+            await JogarAsync(colega, grupoId, carta.Id, ana.Id);
+        }
+
+        var jogadas = await GetJogadasAsync(ana, grupoId);
+        Assert.Equal(3, jogadas.Count(j => !j.Recebida));
+        Assert.Equal(3, jogadas.Count(j => j.Recebida));
+
+        // A vaga por sentido continua: a segunda carta para a mesma pessoa não passa.
+        var outra = await JogoTestes.ComprarAsync(bia, CodigoCarta.Variedade);
+        await ApiTestHost.AssertProblemAsync(
+            await PostJogadaAsync(bia, grupoId, outra.Id, ana.Id),
+            HttpStatusCode.Conflict,
+            LimitesJogada.ErroPar);
+    }
+
+    [Fact]
     public async Task Recusar_NaoDevolveACartaEAvisaQuemEnviou()
     {
         var (ana, bia, grupoId) = await CriarParAsync();

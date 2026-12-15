@@ -1,6 +1,6 @@
 # 0069 — Revide: o limite por par vale por sentido
 
-**Status:** DECIDIDA. Muda um limite de `gamificacao.md` §6.3 e reabre, em parte, o item "Cadeias de contra-ataque" de §11. As regras das cartas (`0033`, `0035`, `0036`) e a FADIGA (`0059`) continuam as mesmas.
+**Status:** DECIDIDA. Muda um limite de `gamificacao.md` §6.3 e reabre, em parte, o item "Cadeias de contra-ataque" de §11. As regras das cartas (`0033`, `0035`, `0036`) e a FADIGA (`0059`) continuam as mesmas. Os limites de 2 recebidas e 2 enviadas ativas saíram na `0100-uma-carta-aberta-por-colega.md`.
 
 ## Contexto
 

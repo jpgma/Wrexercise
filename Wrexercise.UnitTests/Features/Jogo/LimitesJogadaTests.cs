@@ -37,15 +37,24 @@ public class LimitesJogadaTests
     public void MesmaPessoaEm24Horas_Bloqueia() =>
         Assert.Equal(LimitesJogada.ErroRecente, Verificar(Jogada(Ana, Bia, SituacaoJogada.Recusada, horasAtras: 23)));
 
+    // Decisão 0100: sem teto de enviadas nem de recebidas, vale uma carta aberta com cada colega.
     [Fact]
-    public void DuasEnviadasAtivas_Bloqueia() =>
-        Assert.Equal(
-            LimitesJogada.ErroEnviadas,
-            Verificar(Jogada(Ana, Guid.NewGuid()), Jogada(Ana, Guid.NewGuid(), SituacaoJogada.Aceita)));
+    public void VariasEnviadasAtivasParaOutrasPessoas_Permite() =>
+        Assert.Null(Verificar(
+            Jogada(Ana, Guid.NewGuid()),
+            Jogada(Ana, Guid.NewGuid(), SituacaoJogada.Aceita),
+            Jogada(Ana, Guid.NewGuid())));
 
     [Fact]
-    public void DuasRecebidasAtivas_Bloqueia() =>
+    public void VariasRecebidasAtivasDeOutrasPessoas_Permite() =>
+        Assert.Null(Verificar(
+            Jogada(Guid.NewGuid(), Bia),
+            Jogada(Guid.NewGuid(), Bia, SituacaoJogada.Aceita),
+            Jogada(Guid.NewGuid(), Bia)));
+
+    [Fact]
+    public void VariasEnviadasAtivas_AindaBloqueiaASegundaParaAMesmaPessoa() =>
         Assert.Equal(
-            LimitesJogada.ErroRecebidas,
-            Verificar(Jogada(Guid.NewGuid(), Bia), Jogada(Guid.NewGuid(), Bia)));
+            LimitesJogada.ErroPar,
+            Verificar(Jogada(Ana, Guid.NewGuid()), Jogada(Ana, Guid.NewGuid()), Jogada(Ana, Bia)));
 }

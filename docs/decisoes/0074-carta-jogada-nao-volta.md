@@ -1,6 +1,6 @@
 # 0074 — A carta jogada não volta
 
-**Status:** DECIDIDA. Substitui, em `0033-regras-de-energia-e-jogadas.md`, "a carta volta para a Mão" e a recompensa de 0,5 × de quem enviou (detalhada em `0035-cartas-e-jogadas.md`), e muda o destino das cartas da Fusão (`0070`). A FADIGA (`0059`), as Respostas (`0036`) e os limites de envio (`0069`) continuam os mesmos. Detalhes em `../gamificacao.md` §5.1, §6.2, §6.4 e §6.5.
+**Status:** DECIDIDA. Substitui, em `0033-regras-de-energia-e-jogadas.md`, "a carta volta para a Mão" e a recompensa de 0,5 × de quem enviou (detalhada em `0035-cartas-e-jogadas.md`), e muda o destino das cartas da Fusão (`0070`). A FADIGA (`0059`), as Respostas (`0036`) e os limites de envio (`0069`) continuam os mesmos. Detalhes em `../gamificacao.md` §5.1, §6.2, §6.4 e §6.5. O limite de 2 enviadas ativas, citado no impacto, saiu na `0100-uma-carta-aberta-por-colega.md`.
 
 ## Contexto
 

@@ -6,7 +6,7 @@ import {
 import { CabecalhoJogada, getTitulo } from "./MesaJogadas";
 import { PainelResposta, type RespostaEnviada } from "./RespostaCarta";
 import { primeiroNome } from "./textosCartas";
-import type { Jogada } from "./useCartas";
+import { type Jogada, useJogadasPendentes } from "./useCartas";
 
 /** O aviso do aceite sem Resposta: aqui o título já diz "Carta aceita", e o texto apresenta o objetivo. */
 const avisoAceite = "Carta aceita. Bora treinar!";
@@ -36,18 +36,35 @@ function getTreinoNaChegada(
  * A resposta nasce embaixo da praça: num celular baixo, "Aceitar" e "Recusar" ficavam fora da tela.
  * Depois de a carta crescer, a tela rola o mínimo para o painel caber inteiro.
  */
-const mostrarInteiro = (painel: HTMLElement | null) => {
+const mostrarDepoisDe = (ms: number) => (painel: HTMLElement | null) => {
   if (!painel) return;
   const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.setTimeout(
     () =>
       painel.scrollIntoView({
         behavior: reduzir ? "auto" : "smooth",
-        block: "nearest",
+        // Um painel mais alto que a tela (uma Fusão num celular baixo) começa do título.
+        block: painel.offsetHeight > window.innerHeight ? "start" : "nearest",
       }),
-    reduzir ? 0 : 450,
+    reduzir ? 0 : ms,
   );
 };
+const mostrarInteiro = mostrarDepoisDe(450);
+/**
+ * Respondida a carta, o painel encolhe e os botões saíam da tela. A tela sobe até a praça, onde a carta
+ * dobra ou sai, e só então desce até o resultado.
+ */
+const mostrarDepois = mostrarDepoisDe(1100);
+const mostrarResultado = (painel: HTMLElement | null) => {
+  if (!painel) return;
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  mostrarDepois(painel);
+};
+
+/** "Falta mais 1 carta" ou "Faltam mais N cartas", para quem recebeu várias (decisão 0100). */
+const getFaltam = (n: number) =>
+  n === 1 ? "Falta mais 1 carta" : `Faltam mais ${n} cartas`;
 
 /**
  * O painel da Chegada, embaixo da praça, no lugar da Mão (decisão 0076). Enquanto a carta voa, fica
@@ -78,6 +95,11 @@ export function PainelChegada({
   const treinoAtual = useTreinoAtual();
   const aoVivo = getTreinoNaChegada(treinoAtual.data, jogada, grupoId);
   const tipoAoVivo = aoVivo ? tipoAtividadeLabels[aoVivo.tipo] : "";
+  // As outras cartas que esperam resposta, em qualquer grupo: a Chegada segue para elas (decisão 0100).
+  const pendentes = useJogadasPendentes();
+  const naFila = (pendentes.data ?? []).filter(
+    (p) => p.id !== jogada?.id,
+  ).length;
 
   if (chegando) {
     return (
@@ -94,8 +116,9 @@ export function PainelChegada({
     const nome = jogada ? primeiroNome(jogada.remetenteNome) : "";
     return (
       <section
+        ref={mostrarResultado}
         aria-live="polite"
-        className="card mt-3 p-4 animate-fade-in"
+        className="card mt-3 scroll-mb-4 p-4 animate-fade-in"
         aria-label="Carta respondida"
       >
         <p className="font-display text-xl leading-tight uppercase">
@@ -122,7 +145,21 @@ export function PainelChegada({
             <CabecalhoJogada jogada={jogada} />
           </div>
         )}
-        {respondida.aceitou && !cumprida && aoVivo ? (
+        {naFila > 0 ? (
+          // Com mais cartas na fila, o treino espera: primeiro as respostas, uma depois da outra.
+          <>
+            <p className="mt-4 text-center text-sm text-muted">
+              {getFaltam(naFila)} pra responder.
+            </p>
+            <button
+              type="button"
+              className="btn-primary mt-2 h-12 w-full"
+              onClick={() => onConcluir("depois")}
+            >
+              Próxima carta
+            </button>
+          </>
+        ) : respondida.aceitou && !cumprida && aoVivo ? (
           <button
             type="button"
             className="btn-primary mt-4 h-12 w-full"
@@ -181,14 +218,25 @@ export function PainelChegada({
     <section
       ref={mostrarInteiro}
       aria-labelledby="chegada-titulo"
-      className={`card-sticker mt-3 scroll-mb-4 p-4 ${reduzido ? "" : "carta-cresce"}`}
+      className={`card-sticker mt-3 scroll-my-4 p-4 ${reduzido ? "" : "carta-cresce"}`}
     >
-      <h2
-        id="chegada-titulo"
-        className="mb-3 font-display text-xl leading-tight uppercase"
-      >
-        {getTitulo(jogada)}!
-      </h2>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <h2
+          id="chegada-titulo"
+          className="font-display text-xl leading-tight uppercase"
+        >
+          {getTitulo(jogada)}!
+        </h2>
+        {naFila > 0 ? (
+          <span
+            className="chip chip-game shrink-0"
+            title={`${getFaltam(naFila)} depois dessa`}
+          >
+            +{naFila} na fila
+            <span className="sr-only">: {getFaltam(naFila)} depois dessa</span>
+          </span>
+        ) : null}
+      </div>
       <CabecalhoJogada jogada={jogada} />
       {aoVivo ? (
         <p className="chip chip-game mt-3 w-full justify-start whitespace-normal">

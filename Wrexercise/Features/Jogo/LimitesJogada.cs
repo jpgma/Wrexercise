@@ -11,16 +11,14 @@ internal sealed record JogadaLimite(
 
 /// <summary>
 /// Os limites de envio (docs/gamificacao.md §6.3). Ficam em constantes para ajustar depois de observar o uso.
+/// Não há teto de Jogadas enviadas nem recebidas (decisão 0100): uma Jogada ativa por pessoa, por sentido, já
+/// limita cada um a uma carta aberta com cada colega.
 /// </summary>
 internal static class LimitesJogada
 {
     public const int CartasNaMao = 5;
-    public const int RecebidasAtivas = 2;
-    public const int EnviadasAtivas = 2;
     public static readonly TimeSpan IntervaloMesmaPessoa = TimeSpan.FromHours(24);
 
-    public const string ErroRecebidas = "LIMITE_JOGADAS_RECEBIDAS";
-    public const string ErroEnviadas = "LIMITE_JOGADAS_ENVIADAS";
     public const string ErroPar = "JOGADA_ATIVA_COM_PESSOA";
     public const string ErroRecente = "JOGADA_RECENTE";
 
@@ -46,16 +44,6 @@ internal static class LimitesJogada
                 && agora - j.EnviadaEm < IntervaloMesmaPessoa))
         {
             return ErroRecente;
-        }
-
-        if (ativas.Count(j => j.RemetenteId == remetenteId) >= EnviadasAtivas)
-        {
-            return ErroEnviadas;
-        }
-
-        if (ativas.Count(j => j.DestinatarioId == destinatarioId) >= RecebidasAtivas)
-        {
-            return ErroRecebidas;
         }
 
         return null;

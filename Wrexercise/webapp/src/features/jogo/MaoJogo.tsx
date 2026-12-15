@@ -15,7 +15,6 @@ import {
   getBloqueioJogada,
   getEfeitoComNome,
   getEfeitoFusao,
-  getLimiteEnvio,
   getPrevia,
   podeFundir,
   primeiroNome,
@@ -268,16 +267,13 @@ export function MaoJogo({
   const comRival = alvo !== null && podeRival;
   const recebe = alvo?.recebeCartas ?? true;
   const nome = alvo ? primeiroNome(alvo.nomeExibicao) : "";
-  // Com FADIGA, nada de Provocação (decisão 0089). Fora do Foco, só o limite que vale para qualquer
-  // colega; no Foco, também os do alvo.
+  // Com FADIGA, nada de Provocação (decisão 0089). No Foco, valem também os limites com o alvo.
   const bloqueio =
     fadiga > 0
       ? `Sem gás: quem não aguenta, não provoca. ${fadiga === 1 ? "Falta 1 treino" : `Faltam ${fadiga} treinos`} pra recarregar.`
-      : !alvo
-        ? getLimiteEnvio(jogadas.data ?? [])
-        : recebe
-          ? getBloqueioJogada(jogadas.data ?? [], alvo.usuarioId, nome, agora)
-          : null;
+      : alvo && recebe
+        ? getBloqueioJogada(jogadas.data ?? [], alvo.usuarioId, nome, agora)
+        : null;
   const revanche =
     !!alvo &&
     !bloqueio &&

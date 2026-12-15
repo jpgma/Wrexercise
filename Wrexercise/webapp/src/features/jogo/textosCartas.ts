@@ -339,16 +339,8 @@ export function getSeloSituacao(
 
 /** Os limites de envio que a Mesa deixa conferir antes do arremesso (`LimitesJogada.cs`). */
 const IntervaloMesmaPessoaMs = 24 * 60 * 60 * 1000;
-const EnviadasAtivas = 2;
 const ativa = (j: Jogada) =>
   j.situacao === "Enviada" || j.situacao === "Aceita";
-
-/** O limite que vale para qualquer alvo: quem vê já tem 2 cartas enviadas em aberto. */
-export function getLimiteEnvio(jogadas: Jogada[]): string | null {
-  return jogadas.filter((j) => !j.recebida && ativa(j)).length >= EnviadasAtivas
-    ? "Você já tem 2 cartas enviadas esperando resposta ou atividade."
-    : null;
-}
 
 /**
  * A Revanche (decisão 0089): a última carta de quem vê para o alvo foi recusada, então dá pra mandar
@@ -391,5 +383,6 @@ export function getBloqueioJogada(
     )
   )
     return `Você já enviou uma carta para ${nome} nas últimas 24 horas.`;
-  return getLimiteEnvio(jogadas);
+  // Sem teto de cartas abertas (decisão 0100): uma com cada colega.
+  return null;
 }
