@@ -57,7 +57,8 @@ export function ConfirmDialog({
           disabled={pending}
           onClick={onCancel}
         >
-          Cancelar
+          {/* "Voltar", e não "Cancelar": várias confirmações são de cancelar algo ("Cancelar treino"). */}
+          Voltar
         </button>
         <button
           type="button"

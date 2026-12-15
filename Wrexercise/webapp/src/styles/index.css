@@ -332,6 +332,24 @@
   }
 }
 
+/*
+ * Alvo de toque de 44 px para o que é pequeno por desenho (link de texto, selo, ícone): a área que
+ * recebe o toque cresce em volta, sem mexer no layout. Use em vez de aumentar o elemento.
+ */
+@utility alvo-toque {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+}
+
 @utility tap {
   transition:
     transform 120ms ease,

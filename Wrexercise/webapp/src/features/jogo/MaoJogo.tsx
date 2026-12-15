@@ -455,7 +455,7 @@ export function MaoJogo({
             <Link
               to="/jogo/loja"
               aria-label="Energia e Loja"
-              className="shrink-0 tap"
+              className="alvo-toque shrink-0 tap"
             >
               <SaldoEnergia />
             </Link>

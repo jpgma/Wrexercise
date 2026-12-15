@@ -11,7 +11,7 @@ export function SinoNotificacoes() {
       aria-label={
         total > 0 ? `Notificações: ${total} não lidas` : "Notificações"
       }
-      className="relative grid size-10 shrink-0 place-items-center rounded-full bg-surface shadow-card tap"
+      className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface shadow-card tap"
     >
       <Bell aria-hidden="true" className="size-5" />
       {total > 0 && (

@@ -150,7 +150,7 @@ export function MembroPage() {
       <PageHeader title={primeiroNome} back={`/grupos/${grupoId}`} />
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1.3fr]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="card flex flex-col items-center p-6 text-center">
             <Avatar nome={nomeExibicao} id={usuarioId} size={84} />
             <p className="mt-3 font-display text-xl break-words">
@@ -283,7 +283,7 @@ export function MembroPage() {
             action={
               <Link
                 to={`/grupos/${grupoId}/atividades`}
-                className="text-sm font-semibold text-link"
+                className="alvo-toque text-sm font-semibold text-link"
               >
                 Ver todas
               </Link>

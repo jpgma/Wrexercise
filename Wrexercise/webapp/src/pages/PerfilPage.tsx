@@ -96,7 +96,7 @@ export function PerfilPage() {
             <Link
               to="/perfil/configuracoes"
               aria-label="Configurações"
-              className="grid size-10 place-items-center rounded-full bg-surface shadow-card tap"
+              className="grid size-11 place-items-center rounded-full bg-surface shadow-card tap"
             >
               <Settings aria-hidden="true" className="size-5" />
             </Link>

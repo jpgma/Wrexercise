@@ -32,6 +32,8 @@ Na mesma revisão de interface, ao vivo e em tela de celular, apareceram três d
 8. **Toda tela nova começa do alto** (`useComecarDoAlto` no `AppLayout`): a troca de caminho por um toque zera a rolagem; voltar mantém a do navegador; a busca da URL (o Foco) não mexe nela.
 9. **O treino sem comprovante mostra uma faixa curta** "Sem comprovante anexado", na avaliação e na página da atividade.
 
+10. **Convenções de interface da mesma revisão.** O botão voltar fica no alto, à esquerda (`PageHeader`); a Loja, as Notificações e a página da Convocação, que abrem de vários lugares, voltam para a tela anterior (`back="anterior"`). O `ConfirmDialog` fecha com "Voltar" em vez de "Cancelar", porque várias confirmações são de cancelar algo ("Cancelar treino" ao lado de "Cancelar"). Links e ícones pequenos ganham a área de toque de 44 px (`alvo-toque`). O gráfico de semanas não alarga mais a página.
+
 ## Impacto
 
 - Quem treina ao vivo e recebe treinos para avaliar não termina sem avaliá-los. A fila só tem treinos na janela de 48 horas, e quem está dormindo não a tem: ela não prende ninguém.

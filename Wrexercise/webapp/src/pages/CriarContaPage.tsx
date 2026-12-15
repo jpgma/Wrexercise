@@ -55,12 +55,12 @@ export function CriarContaPage() {
         <Link
           to={conviteDoLink ? `/convite#${conviteDoLink}` : "/entrar"}
           aria-label="Voltar"
-          className="grid size-10 place-items-center rounded-full bg-surface shadow-card tap"
+          className="grid size-11 place-items-center rounded-full bg-surface shadow-card tap"
         >
           <ChevronLeft aria-hidden="true" className="size-5" />
         </Link>
         <Logo />
-        <div className="size-10" />
+        <div className="size-11" />
       </div>
 
       <div className="animate-slide-up">

@@ -55,6 +55,8 @@ window.wx = {
     );
     const alvosPequenos = alvos
       .map((e) => ({ e, r: e.getBoundingClientRect() }))
+      // `alvo-toque` aumenta a área do toque com um ::after, que o retângulo do elemento não mostra.
+      .filter(({ e }) => !e.classList.contains("alvo-toque") && e.getAttribute("aria-hidden") !== "true")
       .filter(({ e, r }) => (r.width < 44 || r.height < 44) && !["checkbox", "radio"].includes(e.type))
       .map(({ e, r }) => `${nome(e)} (${Math.round(r.width)}×${Math.round(r.height)})`);
     const semNome = alvos

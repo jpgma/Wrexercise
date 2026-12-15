@@ -28,21 +28,19 @@ export function NotificacoesPage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader
-        title="Notificações"
-        action={
-          lista.some(({ lida }) => !lida) && (
-            <button
-              type="button"
-              className="text-sm font-semibold text-link"
-              disabled={marcarTodas.isPending}
-              onClick={() => marcarTodas.mutate()}
-            >
-              Marcar todas como lidas
-            </button>
-          )
-        }
-      />
+      <PageHeader title="Notificações" back="anterior" />
+      {lista.some(({ lida }) => !lida) && (
+        <div className="-mt-2 mb-3 flex justify-end">
+          <button
+            type="button"
+            className="alvo-toque text-sm font-semibold text-link"
+            disabled={marcarTodas.isPending}
+            onClick={() => marcarTodas.mutate()}
+          >
+            Marcar todas como lidas
+          </button>
+        </div>
+      )}
 
       {notificacoes.isPending && (
         <p role="status" className="py-8 text-center text-sm text-muted">

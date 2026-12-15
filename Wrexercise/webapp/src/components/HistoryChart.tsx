@@ -74,13 +74,20 @@ export function HistoryChart({ titulo, meta, colunas }: HistoryChartProps) {
           </div>
         ))}
       </div>
+      {/* `w-0`: os rótulos não alargam o cartão (com 12 semanas, eles empurravam a página para o lado no
+          celular). Com muitas colunas, só uma em cada duas tem rótulo, inteiro, em vez de todos cortados. */}
       <div className="mt-1 flex gap-2">
-        {colunas.map(({ chave, rotulo }) => (
+        {colunas.map(({ chave, rotulo }, indice) => (
           <span
             key={chave}
-            className="min-w-0 flex-1 truncate text-center text-[10px] text-muted"
+            aria-hidden="true"
+            className={`w-0 min-w-0 flex-1 text-center text-[10px] text-muted ${
+              colunas.length > 8
+                ? "flex justify-center whitespace-nowrap"
+                : "truncate"
+            }`}
           >
-            {rotulo}
+            {colunas.length > 8 && indice % 2 === 1 ? "" : rotulo}
           </span>
         ))}
       </div>

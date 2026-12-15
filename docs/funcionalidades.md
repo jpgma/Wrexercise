@@ -1069,6 +1069,12 @@ The system makes a notification for these events:
 - A card or rival notification opens the home screen of the group.
 - The bell on the home page and on the profile page shows the number of unread notifications.
 - The notifications page shows the 50 most recent notifications. When the user opens a notification, it becomes read. "Marcar todas como lidas" marks all as read.
+- Interface conventions (ADR 0099):
+  - Each new page opens at the top. The browser back function keeps the scroll position of the page before.
+  - The back button of a page is at the top left. On the pages that open from more than one place (the notifications page, the `Loja`, the `Convocacao` page), it goes to the page before. Without a page before, it goes to the home page.
+  - A confirmation dialog has the action button and the button "Voltar". "Voltar" closes the dialog and changes nothing.
+  - Small links and icons have a touch area of 44 px or more.
+  - The weekly history chart shows a label on each second week when it has more than 8 weeks.
 - The bell and the list update when the window becomes active again. The application does not poll the server.
 - The user does not see notifications from groups that he or she left.
 - The system deletes notifications 90 days after the last change.

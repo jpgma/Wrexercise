@@ -442,7 +442,7 @@ function InicioApp({
         action={
           <Link
             to={`/grupos/${id}/atividades`}
-            className="text-sm font-semibold text-link"
+            className="alvo-toque text-sm font-semibold text-link"
           >
             Ver todas
           </Link>

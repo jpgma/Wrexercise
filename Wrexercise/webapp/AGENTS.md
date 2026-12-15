@@ -50,6 +50,12 @@ As recomendações dela não se sobrepõem às regras deste repositório. Em cas
 
 Para ver uma tela de verdade, use a skill `ui-live-review` (`.claude/skills/ui-live-review/`): ela abre o aplicativo no Chrome, numa moldura de celular na vertical, com as contas do seed, e aplica as regras da `ui-ux-pro-max` e as deste arquivo. Depois de mudar uma tela, confira o resultado ao vivo antes de concluir.
 
+Convenções que a revisão ao vivo fixou (ADR 0099):
+
+- Voltar fica no alto, à esquerda, pelo `PageHeader`. Tela que abre de vários lugares usa `back="anterior"`.
+- Link de texto, selo ou ícone tocável menor que 44 px leva a classe `alvo-toque`, que aumenta só a área do toque.
+- O `ConfirmDialog` fecha com "Voltar", nunca "Cancelar": várias confirmações são de cancelar algo.
+
 Toda tela nova começa do alto (`useComecarDoAlto`, no `AppLayout`). Quando um toque faz nascer o passo seguinte (um aviso, um formulário, um cartão), ele aparece perto do toque ou a tela rola até ele.
 
 ## Desempenho

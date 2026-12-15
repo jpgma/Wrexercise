@@ -27,14 +27,14 @@ export function AtividadesPage() {
     <>
       <PageHeader title="Atividades" subtitle="Todos os treinos do grupo" />
 
-      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
         {filtros.map(({ valor, rotulo }) => (
           <button
             key={rotulo}
             type="button"
             aria-pressed={filtro === valor}
             onClick={() => setFiltro(valor)}
-            className={`h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${
+            className={`h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${
               filtro === valor
                 ? "border-primary bg-primary text-on-primary"
                 : "border-border bg-surface text-muted"

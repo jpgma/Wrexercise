@@ -169,7 +169,7 @@ function DesafioEmDestaque({
 
         <Link
           to={`/desafios/${d.id}`}
-          className="mt-3 flex items-center gap-1 text-sm font-semibold text-link"
+          className="alvo-toque mt-3 flex items-center gap-1 text-sm font-semibold text-link"
         >
           Detalhes e seu histórico
           <ChevronRight aria-hidden="true" className="size-4" />
@@ -367,7 +367,7 @@ export function GrupoPage() {
             action={
               <Link
                 to={`/grupos/${id}/atividades`}
-                className="text-sm font-semibold text-link"
+                className="alvo-toque text-sm font-semibold text-link"
               >
                 Ver todas
               </Link>
@@ -402,7 +402,7 @@ export function GrupoPage() {
           canGerenciarDesafios(papel) && (
             <Link
               to={`/grupos/${id}/desafios/novo`}
-              className="text-sm font-semibold text-link"
+              className="alvo-toque text-sm font-semibold text-link"
             >
               Criar desafio
             </Link>

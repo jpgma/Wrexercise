@@ -182,7 +182,7 @@ function Painel({
         <RostosConvocacao convocacao={c} />
         <Link
           to={`/grupos/${grupoId}/convocacoes/${c.id}`}
-          className="shrink-0 text-xs font-semibold text-link tap"
+          className="alvo-toque shrink-0 text-xs font-semibold text-link tap"
         >
           Detalhes
         </Link>
