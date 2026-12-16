@@ -31,8 +31,8 @@ Quem empata nos 5 critérios divide a posição. O nome só ordena a lista dentr
 **Disputa.**
 
 - `Lider`: a quantidade é a vantagem em dias sobre o segundo. Zero quando os dias empatam.
-- `Treinos`: quem está acima tem mais dias, ou os dias e as semanas empatam e outro critério decide. A quantidade é a diferença de dias mais 1 (no mínimo 1).
-- `Meta` e `Semanas`: só quando os dias empatam e as semanas não.
+- `Treinos`: quem está acima tem mais dias, ou os dias empatam e outro critério decide. A quantidade é a diferença de dias mais 1 (no mínimo 1).
+- `Meta` e `Semanas` deixam de existir. Com os dias empatados, um dia a mais já passa quem está acima, e a semana a mais dele não muda isso: "Feche a semana" e "N semanas a mais" davam uma dica pior que "falta 1 dia". O tipo `Treinos` cobre os dois casos.
 
 ## Impacto
 

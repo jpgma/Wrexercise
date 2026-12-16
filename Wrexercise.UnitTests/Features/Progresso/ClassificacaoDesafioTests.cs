@@ -208,7 +208,7 @@ public class ClassificacaoDesafioTests
     {
         var (ana, ranking) = Ranking(("Ana", 2, 10), ("Bob", 2, 7));
 
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ana, metaDaSemanaCumprida: false);
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ana);
 
         Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Lider, "Bob", 3), proximo);
     }
@@ -218,7 +218,7 @@ public class ClassificacaoDesafioTests
     {
         var (ana, ranking) = Ranking(("Ana", 3, 10), ("Bob", 2, 10));
 
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ana, metaDaSemanaCumprida: false);
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ana);
 
         Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Lider, "Bob", 0), proximo);
     }
@@ -228,7 +228,7 @@ public class ClassificacaoDesafioTests
     {
         var (ana, ranking) = Ranking(("Ana", 2, 12), ("Bob", 3, 9));
 
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ana, metaDaSemanaCumprida: false);
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ana);
 
         Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Lider, "Bob", 3), proximo);
     }
@@ -241,10 +241,10 @@ public class ClassificacaoDesafioTests
 
         Assert.Equal(
             new ProximoClassificacao(TipoProximoClassificacao.EmpateLider, "Bob", 0),
-            ClassificacaoDesafio.GetProximo(ranking, ana, metaDaSemanaCumprida: false));
+            ClassificacaoDesafio.GetProximo(ranking, ana));
         Assert.Equal(
             new ProximoClassificacao(TipoProximoClassificacao.EmpateLider, "Ana", 0),
-            ClassificacaoDesafio.GetProximo(ranking, bob, metaDaSemanaCumprida: false));
+            ClassificacaoDesafio.GetProximo(ranking, bob));
     }
 
     [Fact]
@@ -252,7 +252,7 @@ public class ClassificacaoDesafioTests
     {
         var (_, ranking) = Ranking(("Ana", 2, 10), ("Bob", 2, 8), ("Caio", 2, 8));
 
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[2].UsuarioId, metaDaSemanaCumprida: false);
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[2].UsuarioId);
 
         Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Treinos, "Ana", 3), proximo);
     }
@@ -260,7 +260,7 @@ public class ClassificacaoDesafioTests
     [Theory]
     [InlineData(9, 7, 3)]
     [InlineData(7, 7, 1)]
-    public void GetProximo_MesmasSemanas_ContaOsDiasParaPassar(int sessoesAcima, int minhas, int esperado)
+    public void GetProximo_ContaOsDiasParaPassar(int sessoesAcima, int minhas, int esperado)
     {
         var (_, ranking) = Ranking(("Ana", 2, sessoesAcima), ("Bob", 2, minhas));
         if (sessoesAcima == minhas)
@@ -269,19 +269,19 @@ public class ClassificacaoDesafioTests
             ranking = [ranking[0] with { SequenciaSemanas = 2 }, ranking[1] with { Posicao = 2 }];
         }
 
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId, metaDaSemanaCumprida: false);
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId);
 
         Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Treinos, "Ana", esperado), proximo);
     }
 
     [Fact]
-    public void GetProximo_UmaSemanaAtras_SemAMetaDaSemana_PedeAMeta()
+    public void GetProximo_EmpateEmDias_ComMenosSemanas_PedeUmDia()
     {
-        var (_, ranking) = Ranking(("Ana", 2, 9), ("Bob", 1, 9));
+        var (_, ranking) = Ranking(("Ana", 3, 9), ("Bob", 1, 9));
 
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId, metaDaSemanaCumprida: false);
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId);
 
-        Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Meta, "Ana", 1), proximo);
+        Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Treinos, "Ana", 1), proximo);
     }
 
     [Fact]
@@ -289,29 +289,9 @@ public class ClassificacaoDesafioTests
     {
         var (_, ranking) = Ranking(("Ana", 1, 12), ("Bob", 3, 9));
 
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId, metaDaSemanaCumprida: false);
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId);
 
         Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Treinos, "Ana", 4), proximo);
-    }
-
-    [Fact]
-    public void GetProximo_SemanasAtras_ContaAsSemanas()
-    {
-        var (_, ranking) = Ranking(("Ana", 3, 9), ("Bob", 1, 9));
-
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId, metaDaSemanaCumprida: false);
-
-        Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Semanas, "Ana", 2), proximo);
-    }
-
-    [Fact]
-    public void GetProximo_UmaSemanaAtras_ComAMetaDaSemana_ContaAsSemanas()
-    {
-        var (_, ranking) = Ranking(("Ana", 2, 9), ("Bob", 1, 9));
-
-        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId, metaDaSemanaCumprida: true);
-
-        Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Semanas, "Ana", 1), proximo);
     }
 
     [Fact]
@@ -321,9 +301,9 @@ public class ClassificacaoDesafioTests
         var (solo, sozinha) = Ranking(("Ana", 1, 4));
         var (_, outros) = Ranking(("Ana", 1, 4), ("Bob", 0, 1));
 
-        Assert.Null(ClassificacaoDesafio.GetProximo(zerados, ana, metaDaSemanaCumprida: false));
-        Assert.Null(ClassificacaoDesafio.GetProximo(sozinha, solo, metaDaSemanaCumprida: false));
-        Assert.Null(ClassificacaoDesafio.GetProximo(outros, Guid.NewGuid(), metaDaSemanaCumprida: false));
+        Assert.Null(ClassificacaoDesafio.GetProximo(zerados, ana));
+        Assert.Null(ClassificacaoDesafio.GetProximo(sozinha, solo));
+        Assert.Null(ClassificacaoDesafio.GetProximo(outros, Guid.NewGuid()));
     }
 
     /// <returns>O id do primeiro e o ranking, já na ordem dada, com as posições divididas no empate.</returns>

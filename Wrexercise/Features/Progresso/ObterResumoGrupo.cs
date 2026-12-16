@@ -91,7 +91,7 @@ internal static class ObterResumoGrupo
             desafio.SessoesPorSemana,
             meuProgresso,
             classificacao,
-            ativo && ClassificacaoDesafio.GetProximo(ranking, usuarioId, meuProgresso?.MetaCumprida ?? false) is { } proximo
+            ativo && ClassificacaoDesafio.GetProximo(ranking, usuarioId) is { } proximo
                 ? new ProximoClassificacaoResponse(proximo.Tipo, proximo.NomeExibicao, proximo.Quantidade)
                 : null));
     }

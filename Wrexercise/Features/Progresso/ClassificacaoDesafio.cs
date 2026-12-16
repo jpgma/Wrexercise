@@ -28,14 +28,8 @@ internal static class TipoProximoClassificacao
     /// <summary>A pessoa divide o 1º lugar com quem vem no nome (ADR 0090).</summary>
     public const string EmpateLider = "EmpateLider";
 
-    /// <summary>Faltam N dias de treino para passar quem está acima. Os dias decidem, mesmo com menos semanas.</summary>
+    /// <summary>Faltam N dias de treino para passar quem está acima. Com os dias empatados, basta 1.</summary>
     public const string Treinos = "Treinos";
-
-    /// <summary>Empate em dias: quem está acima tem uma semana a mais e a meta desta semana ainda não foi batida.</summary>
-    public const string Meta = "Meta";
-
-    /// <summary>Empate em dias: quem está acima tem N semanas cumpridas a mais.</summary>
-    public const string Semanas = "Semanas";
 }
 
 internal sealed record ProximoClassificacao(string Tipo, string NomeExibicao, int Quantidade);
@@ -133,8 +127,7 @@ internal static class ClassificacaoDesafio
     /// <returns><c>null</c> se ela não participa, se está sozinha ou se ninguém tem treino verificado.</returns>
     public static ProximoClassificacao? GetProximo(
         IReadOnlyList<EstatisticasParticipante> ranking,
-        Guid usuarioId,
-        bool metaDaSemanaCumprida)
+        Guid usuarioId)
     {
         var lista = ranking.ToList();
         var posicao = lista.FindIndex(r => r.UsuarioId == usuarioId);
@@ -167,15 +160,7 @@ internal static class ClassificacaoDesafio
                 diferencaDias + 1);
         }
 
-        var diferencaSemanas = acima.SemanasCumpridas - eu.SemanasCumpridas;
-        if (diferencaSemanas == 0)
-        {
-            // Empate em dias e semanas: a sequência, o tempo ou as atividades decidem, e um dia a mais passa.
-            return new ProximoClassificacao(TipoProximoClassificacao.Treinos, acima.NomeExibicao, 1);
-        }
-
-        return diferencaSemanas == 1 && !metaDaSemanaCumprida
-            ? new ProximoClassificacao(TipoProximoClassificacao.Meta, acima.NomeExibicao, 1)
-            : new ProximoClassificacao(TipoProximoClassificacao.Semanas, acima.NomeExibicao, diferencaSemanas);
+        // Empate em dias: as semanas, a sequência, o tempo ou as atividades decidem, e um dia a mais passa.
+        return new ProximoClassificacao(TipoProximoClassificacao.Treinos, acima.NomeExibicao, 1);
     }
 }

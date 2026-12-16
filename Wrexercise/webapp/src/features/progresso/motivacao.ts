@@ -107,15 +107,5 @@ export function getDisputa({
         titulo: "Na cola!",
         detalhe: `${quantidade === 1 ? "Falta" : "Faltam"} ${plural(quantidade, "dia", "dias")} de treino para passar ${nome}.`,
       };
-    case "Meta":
-      return {
-        titulo: "Bata a meta!",
-        detalhe: `Feche a semana para encostar em ${nome}.`,
-      };
-    case "Semanas":
-      return {
-        titulo: "Na caçada",
-        detalhe: `${nome} tem ${plural(quantidade, "semana cumprida", "semanas cumpridas")} a mais.`,
-      };
   }
 }
