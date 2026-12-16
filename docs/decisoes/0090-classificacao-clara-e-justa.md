@@ -1,6 +1,6 @@
 # 0090 — Classificação clara e justa
 
-**Status:** DECIDIDA. Substitui a ordem de desempate da `0013-competicao-e-progresso.md`. Mantém a adesão tardia da 0016 (semanas antes da entrada contam como 0).
+**Status:** DECIDIDA. Substitui a ordem de desempate da `0013-competicao-e-progresso.md`. Mantém a adesão tardia da 0016 (semanas antes da entrada contam como 0). A ordem dos dois primeiros critérios foi revista pela `0101-classificacao-por-dias-verificados.md`: dias verificados, depois semanas cumpridas. O resto desta decisão permanece.
 
 ## Contexto
 

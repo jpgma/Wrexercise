@@ -22,7 +22,7 @@ public sealed class ProgressoRoutesTests : IAsyncLifetime
     public ValueTask DisposeAsync() => _host.DisposeAsync();
 
     [Fact]
-    public async Task Classificacao_OrdenaPorSemanasCumpridas()
+    public async Task Classificacao_PoeQuemTemDiasVerificadosNaFrente()
     {
         var ana = await _host.CreateUsuarioAsync("Ana");
         var grupoId = await _host.CreateGrupoAsync(ana);
@@ -52,6 +52,54 @@ public sealed class ProgressoRoutesTests : IAsyncLifetime
         Assert.Equal(4, classificacao.Participantes[0].SessoesVerificadas);
         Assert.Equal("Bia", classificacao.Participantes[1].NomeExibicao);
         Assert.Equal(0, classificacao.Participantes[1].SemanasCumpridas);
+    }
+
+    [Fact]
+    public async Task Classificacao_QuemTemMaisDiasFicaNaFrenteMesmoComMenosSemanas()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        var bia = await _host.AddMembroAsync(grupoId, nome: "Bia");
+        var desafioId = await CreateDesafioAsync(ana, grupoId);
+        await IniciarAsync(desafioId);
+        // O desafio começou há 2 semanas e a meta é de 4 dias por semana.
+        await _host.ExecuteAsync($"""
+            UPDATE desafios SET data_inicio = {SegundaDaSemana} - 14, data_fim = {SegundaDaSemana} + 13
+            WHERE id = '{desafioId}'
+            """);
+
+        // Ana cumpre a meta na semana passada: 4 dias, 1 semana.
+        for (var i = 0; i < 4; i++)
+        {
+            await PostAtividadeAsync(ana, grupoId, 3600);
+        }
+
+        // Bia treina 3 dias em cada uma das duas semanas: 6 dias, nenhuma semana cumprida.
+        for (var i = 0; i < 6; i++)
+        {
+            await PostAtividadeAsync(bia, grupoId, 3600);
+        }
+
+        await _host.ExecuteAsync($"""
+            UPDATE atividades a
+            SET started_at = ({SegundaDaSemana} + o.dia + time '12:00') AT TIME ZONE 'America/Sao_Paulo'
+            FROM (SELECT id,
+                         row_number() OVER (PARTITION BY usuario_id ORDER BY created_at, id)::int AS n,
+                         usuario_id = '{ana.Id}' AS da_ana
+                  FROM atividades WHERE grupo_id = '{grupoId}') x,
+                 LATERAL (SELECT CASE WHEN x.da_ana THEN x.n - 1 - 7
+                                      WHEN x.n <= 3 THEN x.n - 1 - 14
+                                      ELSE x.n - 4 - 7 END AS dia) o
+            WHERE a.id = x.id
+            """);
+        await VerificarTudoAsync(grupoId);
+
+        var participantes = (await GetClassificacaoAsync(ana, desafioId)).Participantes;
+
+        Assert.Equal(["Bia", "Ana"], participantes.Select(p => p.NomeExibicao));
+        Assert.Equal([1, 2], participantes.Select(p => p.Posicao));
+        Assert.Equal((6, 0), (participantes[0].SessoesVerificadas, participantes[0].SemanasCumpridas));
+        Assert.Equal((4, 1), (participantes[1].SessoesVerificadas, participantes[1].SemanasCumpridas));
     }
 
     [Fact]

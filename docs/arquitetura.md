@@ -904,13 +904,13 @@ Progresso provisório: 3/4
 
 A classificação inicial deverá priorizar:
 
-1. Semanas com meta cumprida.
-2. Total de dias verificados (sessões).
+1. Total de dias verificados (sessões).
+2. Semanas com meta cumprida.
 3. Sequência de semanas cumpridas.
 4. Tempo verificado (soma das durações).
 5. Quantidade de atividades verificadas.
 
-Quem empata em todos os critérios divide a posição; o nome só ordena a lista dentro do empate. Ver `decisoes/0090-classificacao-clara-e-justa.md`, que revisa a 0013.
+Quem empata em todos os critérios divide a posição; o nome só ordena a lista dentro do empate. Ver `decisoes/0101-classificacao-por-dias-verificados.md`, que troca os dois primeiros critérios da 0090. A 0090 revisa a 0013.
 
 Evitar sistemas artificiais de pontuação no MVP.
 

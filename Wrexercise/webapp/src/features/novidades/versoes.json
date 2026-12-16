@@ -1,5 +1,13 @@
 [
   {
+    "versao": "1.16.0",
+    "data": "2026-12-16",
+    "novidades": [
+      "A classificação agora coloca na frente quem tem mais dias de treino",
+      "Empate em dias? Vale quem cumpriu a meta em mais semanas"
+    ]
+  },
+  {
     "versao": "1.15.0",
     "data": "2026-12-14",
     "novidades": [

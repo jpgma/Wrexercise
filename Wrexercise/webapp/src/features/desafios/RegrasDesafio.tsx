@@ -71,9 +71,9 @@ export function RegrasDesafio({ desafio }: { desafio: Desafio }) {
         Só contam os treinos <strong>verificados</strong> pelo grupo
       </Regra>
       <Regra icon={Trophy}>
-        Ganha quem cumprir a meta em <strong>mais semanas</strong>. No empate:
-        mais dias verificados, maior sequência atual, mais tempo de treino e
-        mais atividades. Empatou em tudo, divide a posição
+        Ganha quem tiver <strong>mais dias verificados</strong>. No empate: mais
+        semanas com a meta, maior sequência atual, mais tempo de treino e mais
+        atividades. Empatou em tudo, divide a posição
       </Regra>
       <Regra icon={UserPlus}>
         {desafio.totalParticipantes}{" "}

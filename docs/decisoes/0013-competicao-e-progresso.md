@@ -1,6 +1,6 @@
 # 0013 — Competição, classificação e resumo
 
-**Status:** DECIDIDA. Parcialmente substituída pela decisão 0016 (adesão tardia e SQL de contagens) e pela 0090 (ordem de desempate, sequência e posição dividida).
+**Status:** DECIDIDA. Parcialmente substituída pela decisão 0016 (adesão tardia e SQL de contagens), pela 0090 (ordem de desempate, sequência e posição dividida) e pela 0101 (dias verificados antes das semanas cumpridas).
 
 ## Contexto
 
@@ -33,10 +33,10 @@ A Fase 7 precisa de classificação, histórico semanal, sequências de metas cu
 
 **Classificação (§8.5)**
 
-Ordem de desempate (revista pela 0090, que acrescenta o tempo e as atividades verificadas e troca o nome pela posição dividida):
+Ordem de desempate (revista pela 0090, que acrescenta o tempo e as atividades verificadas e troca o nome pela posição dividida, e pela 0101, que troca os dois primeiros critérios):
 
-1. Semanas com meta cumprida (verificadas ≥ meta da semana).
-2. Total de sessões verificadas no desafio.
+1. Total de sessões verificadas no desafio (dias). Dias além da meta e em semanas não cumpridas contam.
+2. Semanas com meta cumprida (verificadas ≥ meta da semana).
 3. Sequência atual: semanas consecutivas cumpridas, da semana mais recente para trás.
 4. ~~`nome_exibicao`, depois `usuario_id`.~~ Ver 0090.
 

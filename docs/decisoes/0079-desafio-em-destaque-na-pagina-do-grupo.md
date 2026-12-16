@@ -1,6 +1,6 @@
 # 0079 — Desafio em destaque na página do grupo, sem Placar
 
-**Status:** DECIDIDA. Substitui `0066-placar-no-modo-jogo.md` e `0067-placar-em-letreiro.md`. Não muda a ordem da Classificacao (`0013-competicao-e-progresso.md`).
+**Status:** DECIDIDA. Substitui `0066-placar-no-modo-jogo.md` e `0067-placar-em-letreiro.md`. Não mudou a ordem da Classificacao (`0013-competicao-e-progresso.md`). A ordem e as frases da linha foram revistas depois, pela 0090 e pela 0101.
 
 ## Contexto
 

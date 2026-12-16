@@ -7,8 +7,8 @@ import { explicarVantagem } from "./vantagem";
 const primeiroNome = (nome: string) => nome.trim().split(/\s+/)[0] ?? nome;
 
 /**
- * A classificação do desafio inteiro. Cada linha mostra os números que decidem a ordem (semanas
- * cumpridas e dias verificados) e, embaixo do nome, por que a pessoa está à frente da seguinte.
+ * A classificação do desafio inteiro. Cada linha mostra os números que decidem a ordem (dias
+ * verificados e semanas cumpridas) e, embaixo do nome, por que a pessoa está à frente da seguinte.
  * O tempo e as atividades só aparecem nesse texto, quando decidem (ADR 0090).
  */
 export function ListaClassificacao({
@@ -71,19 +71,19 @@ export function ListaClassificacao({
                 <div className="shrink-0 text-right">
                   <p className="text-sm">
                     <span className="font-score text-lg leading-none">
-                      {item.semanasCumpridas}
+                      {item.sessoesVerificadas}
                     </span>{" "}
                     <span className="text-xs text-muted">
-                      {entrouDepois
-                        ? `de ${item.semanasDisputadas} ${item.semanasDisputadas === 1 ? "semana" : "semanas"}`
-                        : item.semanasCumpridas === 1
-                          ? "semana"
-                          : "semanas"}
+                      {item.sessoesVerificadas === 1 ? "dia" : "dias"}
                     </span>
                   </p>
                   <p className="flex items-center justify-end gap-1 text-xs text-muted">
-                    {item.sessoesVerificadas}{" "}
-                    {item.sessoesVerificadas === 1 ? "dia" : "dias"}
+                    {item.semanasCumpridas}{" "}
+                    {entrouDepois
+                      ? `de ${item.semanasDisputadas} ${item.semanasDisputadas === 1 ? "semana" : "semanas"}`
+                      : item.semanasCumpridas === 1
+                        ? "semana"
+                        : "semanas"}
                     {item.sequenciaSemanas > 1 && (
                       <>
                         <span aria-hidden="true">·</span>

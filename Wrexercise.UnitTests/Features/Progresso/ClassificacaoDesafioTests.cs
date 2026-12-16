@@ -19,7 +19,31 @@ public class ClassificacaoDesafioTests
         ClassificacaoDesafio.CalcularRanking(participantes, matriz, totais ?? [], Inicio, Fim, hoje, Meta);
 
     [Fact]
-    public void CalcularRanking_PriorizaSemanasCumpridasDepoisSessoesDepoisSequencia()
+    public void CalcularRanking_PriorizaDiasVerificadosDepoisSemanasCumpridas()
+    {
+        var ana = Guid.NewGuid();
+        var bob = Guid.NewGuid();
+        var matriz = new Dictionary<(Guid, int), (int, int)>
+        {
+            [(ana, 0)] = (4, 0),
+            [(ana, 1)] = (4, 0),
+            [(bob, 0)] = (8, 0),
+            [(bob, 1)] = (3, 0),
+        };
+
+        var ranking = Calcular([P(ana, "Ana"), P(bob, "Bob")], matriz, Inicio.AddDays(14));
+
+        // Bob tem menos semanas (1) e mais dias (11). Os dias decidem.
+        Assert.Equal(["Bob", "Ana"], ranking.Select(r => r.NomeExibicao));
+        Assert.Equal(11, ranking[0].SessoesVerificadas);
+        Assert.Equal(1, ranking[0].SemanasCumpridas);
+        Assert.Equal(8, ranking[1].SessoesVerificadas);
+        Assert.Equal(2, ranking[1].SemanasCumpridas);
+        Assert.Equal([1, 2], ranking.Select(r => r.Posicao));
+    }
+
+    [Fact]
+    public void CalcularRanking_EmpateEmDias_DesempataPelasSemanasCumpridas()
     {
         var ana = Guid.NewGuid();
         var bob = Guid.NewGuid();
@@ -34,9 +58,10 @@ public class ClassificacaoDesafioTests
         var ranking = Calcular([P(ana, "Ana"), P(bob, "Bob")], matriz, Inicio.AddDays(14));
 
         Assert.Equal(["Ana", "Bob"], ranking.Select(r => r.NomeExibicao));
+        Assert.Equal(8, ranking[0].SessoesVerificadas);
+        Assert.Equal(8, ranking[1].SessoesVerificadas);
         Assert.Equal(2, ranking[0].SemanasCumpridas);
         Assert.Equal(1, ranking[1].SemanasCumpridas);
-        Assert.Equal([1, 2], ranking.Select(r => r.Posicao));
     }
 
     [Fact]
@@ -189,13 +214,23 @@ public class ClassificacaoDesafioTests
     }
 
     [Fact]
-    public void GetProximo_Lider_ComMaisSemanas_NaoContaDias()
+    public void GetProximo_Lider_EmpatadoEmDias_NaoContaAsSemanas()
     {
-        var (ana, ranking) = Ranking(("Ana", 3, 10), ("Bob", 2, 12));
+        var (ana, ranking) = Ranking(("Ana", 3, 10), ("Bob", 2, 10));
 
         var proximo = ClassificacaoDesafio.GetProximo(ranking, ana, metaDaSemanaCumprida: false);
 
         Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Lider, "Bob", 0), proximo);
+    }
+
+    [Fact]
+    public void GetProximo_Lider_ComMenosSemanas_MostraAVantagemEmDias()
+    {
+        var (ana, ranking) = Ranking(("Ana", 2, 12), ("Bob", 3, 9));
+
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ana, metaDaSemanaCumprida: false);
+
+        Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Lider, "Bob", 3), proximo);
     }
 
     [Fact]
@@ -250,9 +285,19 @@ public class ClassificacaoDesafioTests
     }
 
     [Fact]
+    public void GetProximo_MaisDias_PedeOsDiasMesmoComMenosSemanas()
+    {
+        var (_, ranking) = Ranking(("Ana", 1, 12), ("Bob", 3, 9));
+
+        var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId, metaDaSemanaCumprida: false);
+
+        Assert.Equal(new ProximoClassificacao(TipoProximoClassificacao.Treinos, "Ana", 4), proximo);
+    }
+
+    [Fact]
     public void GetProximo_SemanasAtras_ContaAsSemanas()
     {
-        var (_, ranking) = Ranking(("Ana", 3, 12), ("Bob", 1, 9));
+        var (_, ranking) = Ranking(("Ana", 3, 9), ("Bob", 1, 9));
 
         var proximo = ClassificacaoDesafio.GetProximo(ranking, ranking[1].UsuarioId, metaDaSemanaCumprida: false);
 

@@ -90,7 +90,7 @@ Situações de verificação: `EmAndamento` (treino ao vivo, ADR 0078), `Aguarda
 
 Situações de um desafio: `Agendado`, `Ativo`, `Encerrado`, `Cancelado`.
 
-Classificação do desafio (ADR 0079): fica na página do grupo, abaixo das "Regras do desafio", com uma frase que diz por que cada pessoa está à frente da seguinte. A praça do modo `Jogo` não tem Placar, só as medalhas 🥇🥈🥉.
+Classificação do desafio (ADR 0079, ordem na 0101): dias verificados, depois semanas cumpridas, sequência atual, tempo verificado e atividades verificadas. Fica na página do grupo, abaixo das "Regras do desafio", com uma frase que diz por que cada pessoa está à frente da seguinte. O número grande da linha é o de dias. A praça do modo `Jogo` não tem Placar, só as medalhas 🥇🥈🥉.
 
 Modos da tela inicial: `App`, `Jogo` (ver `docs/gamificacao.md`). A tela do modo `Jogo` mostra a `Cena` do grupo; tocar num colega abre o `Foco`, a câmera aproximada nele. A `Mao` fica logo abaixo da praça, com a `Mesa` (as Jogadas de quem vê) embaixo das cartas.
 

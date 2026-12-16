@@ -1,15 +1,15 @@
 import { ChevronDown, CircleHelp } from "lucide-react";
 
 const criterios = [
-  "Mais semanas com a meta cumprida",
   "Mais dias verificados no desafio",
+  "Mais semanas com a meta cumprida",
   "Maior sequência atual de semanas cumpridas 🔥",
   "Mais tempo de treino verificado",
   "Mais atividades verificadas",
 ];
 
 const detalhes = [
-  "Dias além da meta também contam no desempate.",
+  "Dias além da meta e em semanas sem a meta também contam.",
   "Só conta treino verificado. Um treino de domingo verificado na terça conta para a semana dele.",
   "A semana atual conta assim que você bate a meta.",
   "A sequência só perde a semana atual se ela fechar sem a meta.",
@@ -17,7 +17,7 @@ const detalhes = [
 ];
 
 /**
- * As regras da classificação, por extenso (ADR 0090). Fechado por padrão: quem quer entender abre,
+ * As regras da classificação, por extenso (ADR 0090, ordem revista pela 0101). Fechado por padrão: quem quer entender abre,
  * e a lista continua curta para quem só quer ver a posição.
  */
 export function ComoFuncionaClassificacao() {
@@ -45,8 +45,8 @@ export function ComoFuncionaClassificacao() {
           </p>
         </div>
         <p className="text-muted">
-          Exemplo: Ana e Bia cumpriram 3 semanas. Ana tem 14 dias verificados e
-          Bia, 12. Ana fica na frente.
+          Exemplo: Ana e Bia têm 14 dias verificados. Ana cumpriu 3 semanas e
+          Bia, 2. Ana fica na frente.
         </p>
         <ul className="list-disc space-y-1 pl-5 text-muted">
           {detalhes.map((detalhe) => (
