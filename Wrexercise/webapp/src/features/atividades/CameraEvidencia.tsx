@@ -1,6 +1,14 @@
-import { RefreshCw, X } from "lucide-react";
+import { RefreshCw, Timer, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { duracaoMaximaS, duracaoMinimaS } from "./prepararVideo";
+import {
+  ContagemTimer,
+  proximoTimer,
+  type SegundosTimer,
+  TrilhoTimer,
+  useBipe,
+  useSeguraParaTimer,
+} from "./TimerCamera";
 
 type Modo = "Foto" | "Video";
 
@@ -201,6 +209,10 @@ function Camera({
   );
   const [capturando, setCapturando] = useState(false);
   const [segundos, setSegundos] = useState<number | null>(null);
+  const [timer, setTimer] = useState<SegundosTimer>(0);
+  const [contagem, setContagem] = useState<number | null>(null);
+  const [flash, setFlash] = useState(false);
+  const { preparar: prepararSom, bipe } = useBipe();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -262,6 +274,31 @@ function Camera({
     return () => clearTimeout(proximo);
   }, [segundos]);
 
+  // Contagem do timer: um bipe por segundo; no zero, bipe agudo e o disparo.
+  useEffect(() => {
+    if (contagem === null) return;
+    bipe("curto");
+    const proximo = setTimeout(() => {
+      if (contagem > 1) {
+        setContagem(contagem - 1);
+        return;
+      }
+      bipe("final");
+      setContagem(null);
+      if (modo === "Foto") void fotografar();
+      else iniciarGravacao();
+    }, 1000);
+    return () => clearTimeout(proximo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só a contagem reinicia o relógio
+  }, [contagem]);
+
+  // O clarão da foto some sozinho.
+  useEffect(() => {
+    if (!flash) return;
+    const fim = setTimeout(() => setFlash(false), 60);
+    return () => clearTimeout(fim);
+  }, [flash]);
+
   async function fotografar() {
     const video = videoRef.current;
     if (!video || capturando) return;
@@ -272,6 +309,7 @@ function Camera({
       setErro("Não foi possível tirar a foto. Tente de novo ou use a Galeria.");
       return;
     }
+    setFlash(true);
     // O quadro já foi capturado; só falta a posição, se ainda não chegou.
     setBuscandoLocal(local.current === null && pedirLocalizacao);
     const posicao = await aguardarLocal();
@@ -334,7 +372,23 @@ function Camera({
   }
 
   const gravando = segundos !== null;
+  const contando = contagem !== null;
   const bloqueada = !pronta || erro !== null;
+
+  /** Dispara agora (0) ou depois da contagem. */
+  function disparar(espera: number) {
+    if (bloqueada || capturando || contando || gravando) return;
+    if (espera > 0) setContagem(espera);
+    else if (modo === "Foto") void fotografar();
+    else iniciarGravacao();
+  }
+
+  const segura = useSeguraParaTimer({
+    permitido: !bloqueada && !capturando && !contando && !gravando,
+    onToque: () => (gravando ? pararGravacao() : disparar(timer)),
+    onTimer: disparar,
+    onApertar: prepararSom,
+  });
 
   return (
     <dialog
@@ -342,7 +396,8 @@ function Camera({
       aria-label="Câmera"
       onCancel={(event) => {
         event.preventDefault();
-        if (!gravando) onFechar();
+        if (contando) setContagem(null);
+        else if (!gravando) onFechar();
       }}
       className="m-0 h-dvh max-h-none w-dvw max-w-none overflow-hidden bg-lightbox p-0 text-on-lightbox backdrop:bg-lightbox"
     >
@@ -372,6 +427,16 @@ function Camera({
         >
           Abrindo a câmera…
         </p>
+      )}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 bg-on-lightbox motion-reduce:hidden ${flash ? "opacity-80" : "opacity-0 transition-opacity duration-300"}`}
+      />
+      {contagem !== null && (
+        <ContagemTimer
+          restante={contagem}
+          onCancelar={() => setContagem(null)}
+        />
       )}
       {buscandoLocal && (
         <p
@@ -428,36 +493,62 @@ function Camera({
           </div>
         )}
         <div className="flex items-center justify-center gap-10">
-          <span aria-hidden="true" className="size-12" />
-          {modo === "Foto" ? (
-            <button
-              type="button"
-              onClick={() => void fotografar()}
-              disabled={bloqueada || capturando}
-              aria-label="Tirar foto"
-              className="size-18 rounded-full border-4 border-on-lightbox bg-on-lightbox/30 tap disabled:opacity-40"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={gravando ? pararGravacao : iniciarGravacao}
-              disabled={bloqueada}
-              aria-label={gravando ? "Parar gravação" : "Gravar vídeo"}
-              className="grid size-18 place-items-center rounded-full border-4 border-on-lightbox tap disabled:opacity-40"
-            >
+          <button
+            type="button"
+            onClick={() => {
+              prepararSom();
+              setTimer(proximoTimer);
+            }}
+            disabled={gravando || contando}
+            aria-label={
+              timer === 0 ? "Timer: desligado" : `Timer: ${timer} segundos`
+            }
+            className={`relative grid size-12 place-items-center rounded-full tap disabled:opacity-40 ${timer === 0 ? "bg-lightbox/50 hover:bg-lightbox/80" : "bg-on-lightbox text-lightbox"}`}
+          >
+            <Timer aria-hidden="true" className="size-6" />
+            {timer !== 0 && (
               <span
                 aria-hidden="true"
-                className={`bg-danger transition-all ${gravando ? "size-7 rounded-md" : "size-12 rounded-full"}`}
+                className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 font-score text-xs text-on-lightbox tabular-nums"
+              >
+                {timer}
+              </span>
+            )}
+          </button>
+          <div className="relative">
+            {segura.segurando && (
+              <TrilhoTimer fracao={segura.fracao} parada={segura.parada} />
+            )}
+            {modo === "Foto" ? (
+              <button
+                type="button"
+                {...segura.handlers}
+                disabled={bloqueada || capturando || contando}
+                aria-label="Tirar foto"
+                className="block size-18 touch-none rounded-full border-4 border-on-lightbox bg-on-lightbox/30 tap select-none disabled:opacity-40 [-webkit-touch-callout:none]"
               />
-            </button>
-          )}
+            ) : (
+              <button
+                type="button"
+                {...segura.handlers}
+                disabled={bloqueada || contando}
+                aria-label={gravando ? "Parar gravação" : "Gravar vídeo"}
+                className="grid size-18 touch-none place-items-center rounded-full border-4 border-on-lightbox tap select-none disabled:opacity-40 [-webkit-touch-callout:none]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`bg-danger transition-all ${gravando ? "size-7 rounded-md" : "size-12 rounded-full"}`}
+                />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={() => {
               setPronta(false);
               setFrontal((atual) => !atual);
             }}
-            disabled={gravando || (erro !== null && !frontal)}
+            disabled={gravando || contando || (erro !== null && !frontal)}
             aria-label={
               frontal ? "Usar câmera traseira" : "Usar câmera frontal"
             }

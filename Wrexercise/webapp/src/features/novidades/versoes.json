@@ -1,5 +1,15 @@
 [
   {
+    "versao": "1.17.0",
+    "data": "2026-12-17",
+    "novidades": [
+      "Câmera com timer: segure o botão e arraste pra 3, 5 ou 10 segundos ⏱",
+      "Ou toque no timer ao lado do botão pra deixar ele ligado",
+      "Tem contagem na tela e bipe a cada segundo. Toque pra cancelar",
+      "Vale pra foto e pra vídeo"
+    ]
+  },
+  {
     "versao": "1.16.0",
     "data": "2026-12-16",
     "novidades": [
