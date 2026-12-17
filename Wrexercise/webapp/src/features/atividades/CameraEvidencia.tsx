@@ -458,7 +458,7 @@ function Camera({
         <button
           type="button"
           onClick={onFechar}
-          disabled={gravando}
+          disabled={gravando || contando}
           aria-label="Fechar câmera"
           className="grid size-12 place-items-center rounded-full bg-lightbox/50 tap hover:bg-lightbox/80 disabled:opacity-40"
         >
@@ -471,7 +471,8 @@ function Camera({
           <div
             role="radiogroup"
             aria-label="Modo da câmera"
-            className="mb-4 flex justify-center gap-2 text-sm font-semibold"
+            // A trilha do timer sobe por cima dos botões enquanto o obturador está apertado.
+            className={`mb-4 flex justify-center gap-2 text-sm font-semibold ${segura.segurando ? "invisible" : ""}`}
           >
             {(["Foto", "Video"] as const).map((opcao) => (
               <button
@@ -479,7 +480,7 @@ function Camera({
                 type="button"
                 role="radio"
                 aria-checked={modo === opcao}
-                disabled={gravando}
+                disabled={gravando || contando}
                 onClick={() => {
                   if (modo === opcao) return;
                   setPronta(false);
