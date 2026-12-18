@@ -1,5 +1,6 @@
 using Npgsql;
 using Wrexercise.Features.Desafios.Contracts;
+using Wrexercise.Features.Usuarios.Contracts;
 using Wrexercise.Infrastructure.Authentication;
 
 namespace Wrexercise.Features.Progresso;
@@ -34,6 +35,10 @@ internal static class ObterClassificacao
             desafio.Hoje,
             desafio.SessoesPorSemana);
 
+        // ADR 0104: só para mostrar; os dias seguidos não entram na ordem.
+        var diasSeguidos = await DiasSeguidosDoUsuario.LoadNumerosAsync(
+            connection, ranking.Select(item => item.UsuarioId), cancellationToken);
+
         var resposta = ranking.Select(item => new ClassificacaoParticipanteResponse(
             item.Posicao,
             item.UsuarioId,
@@ -43,7 +48,8 @@ internal static class ObterClassificacao
             item.SequenciaSemanas,
             item.SegundosVerificados,
             item.AtividadesVerificadas,
-            item.SemanasDisputadas)).ToList();
+            item.SemanasDisputadas,
+            diasSeguidos.GetValueOrDefault(item.UsuarioId))).ToList();
 
         return Results.Ok(new ClassificacaoResponse(
             desafio.SessoesPorSemana,

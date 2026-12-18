@@ -58,6 +58,29 @@ public sealed class CenaRoutesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Cena_TrazOsDiasSeguidosDeCadaMembro()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        var bia = await _host.AddMembroAsync(grupoId, nome: "Bia");
+        // ADR 0104: só o número, de todos os grupos; aqui, 4 dias da Bia até ontem.
+        await _host.ExecuteAsync($"""
+            INSERT INTO atividades (
+                grupo_id, usuario_id, tipo, duracao_segundos, started_at, tipo_comprovacao,
+                situacao_verificacao, verified_at)
+            SELECT '{grupoId}', '{bia.Id}', 'Outro', 1800,
+                (({HojeNoGrupo} - d) + time '12:00') AT TIME ZONE 'America/Sao_Paulo', 'RegistroManual',
+                'Verificada', now()
+            FROM generate_series(1, 4) AS d
+            """);
+
+        var cena = await GetCenaAsync(ana, grupoId);
+
+        Assert.Equal(4, cena.Membros.Single(m => m.NomeExibicao == "Bia").DiasSeguidos);
+        Assert.Equal(0, cena.Membros.Single(m => m.NomeExibicao == "Ana").DiasSeguidos);
+    }
+
+    [Fact]
     public async Task AtividadeAguardandoFeedback_DeixaOMembroTreinando()
     {
         var ana = await _host.CreateUsuarioAsync("Ana");

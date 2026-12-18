@@ -67,6 +67,13 @@ export function ListaClassificacao({
                       <span className="font-normal text-muted"> (você)</span>
                     )}
                   </p>
+                  {/* ADR 0104: só para mostrar; os dias seguidos não mudam a ordem. Em texto, sem o fogo,
+                      que aqui já é das semanas seguidas. */}
+                  {item.diasSeguidos >= 2 && (
+                    <p className="text-xs text-muted">
+                      {item.diasSeguidos} dias seguidos
+                    </p>
+                  )}
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="text-sm">

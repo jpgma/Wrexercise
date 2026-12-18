@@ -2,6 +2,7 @@ using Npgsql;
 using Wrexercise.Features.Desafios.Contracts;
 using Wrexercise.Features.Grupos.Contracts;
 using Wrexercise.Features.Progresso.Contracts;
+using Wrexercise.Features.Usuarios.Contracts;
 using Wrexercise.Infrastructure.Authentication;
 
 namespace Wrexercise.Features.Progresso;
@@ -21,10 +22,15 @@ internal static class ObterResumoGrupo
         }
 
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+
+        // ADR 0104: o chip "🔥 N" do Início, com e sem desafio.
+        var meusDiasSeguidos =
+            (await DiasSeguidosDoUsuario.LoadAsync(connection, null, usuarioId, cancellationToken)).Resultado.DiasSeguidos;
+
         var destacado = await DesafioDestaqueGrupo.LoadAsync(connection, grupoId, cancellationToken);
         if (destacado is null)
         {
-            return Results.Ok(new ResumoGrupoResponse(grupoId, null, null, null, [], null));
+            return Results.Ok(new ResumoGrupoResponse(grupoId, null, null, null, [], null, meusDiasSeguidos));
         }
 
         var desafio = await ContagensDesafio.LoadDesafioAsync(connection, destacado.Id, usuarioId, cancellationToken);
@@ -46,6 +52,8 @@ internal static class ObterResumoGrupo
             desafio.Hoje,
             desafio.SessoesPorSemana);
         var ativo = destacado.Situacao == SituacaoDesafio.Ativo;
+        var diasSeguidos = await DiasSeguidosDoUsuario.LoadNumerosAsync(
+            connection, ranking.Select(item => item.UsuarioId), cancellationToken);
 
         var classificacao = ranking.Select(item => new ClassificacaoResumoItemResponse(
             item.Posicao,
@@ -56,7 +64,8 @@ internal static class ObterResumoGrupo
             item.SequenciaSemanas,
             item.SegundosVerificados,
             item.AtividadesVerificadas,
-            item.SemanasDisputadas)).ToList();
+            item.SemanasDisputadas,
+            diasSeguidos.GetValueOrDefault(item.UsuarioId))).ToList();
 
         ProgressoResumoResponse? meuProgresso = null;
         if (!desafio.Cancelado)
@@ -93,6 +102,7 @@ internal static class ObterResumoGrupo
             classificacao,
             ativo && ClassificacaoDesafio.GetProximo(ranking, usuarioId) is { } proximo
                 ? new ProximoClassificacaoResponse(proximo.Tipo, proximo.NomeExibicao, proximo.Quantidade)
-                : null));
+                : null,
+            meusDiasSeguidos));
     }
 }

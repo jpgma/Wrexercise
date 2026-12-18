@@ -242,7 +242,8 @@ export function PainelFoco({
           {(rival ||
             membro.dormindoDesde ||
             membro.treinoAoVivo ||
-            membro.fadiga) && (
+            membro.fadiga ||
+            membro.diasSeguidos >= 2) && (
             <div className="mt-1.5 flex flex-wrap gap-1">
               {rival && (
                 <p className="chip chip-game">
@@ -262,6 +263,13 @@ export function PainelFoco({
                   distanciaMetros={membro.treinoAoVivo.distanciaMetros}
                   nome={nome}
                 />
+              )}
+              {/* ADR 0104: os dias seguidos em todos os grupos, só o número. */}
+              {membro.diasSeguidos >= 2 && (
+                <p className="chip">
+                  <Flame aria-hidden="true" className="size-3 text-warning" />
+                  {membro.diasSeguidos} dias seguidos
+                </p>
               )}
               {membro.dormindoDesde && (
                 <p className="chip">

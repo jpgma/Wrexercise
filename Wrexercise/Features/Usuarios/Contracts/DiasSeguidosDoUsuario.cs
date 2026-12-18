@@ -74,4 +74,23 @@ internal static class DiasSeguidosDoUsuario
 
         return new DiasSeguidosCarregados(hoje, dias, SequenciaDias.Calcular(dias, descansos, hoje));
     }
+
+    /// <summary>
+    /// Os dias seguidos do calendário (pendente conta) de várias pessoas, para as telas do grupo. Só o número sai
+    /// daqui: nenhuma data de outro grupo (ADR 0104).
+    /// </summary>
+    public static async Task<IReadOnlyDictionary<Guid, int>> LoadNumerosAsync(
+        NpgsqlConnection connection,
+        IEnumerable<Guid> usuarioIds,
+        CancellationToken cancellationToken)
+    {
+        // Os grupos são pequenos (poucos membros): uma consulta por pessoa basta.
+        var numeros = new Dictionary<Guid, int>();
+        foreach (var usuarioId in usuarioIds.Distinct())
+        {
+            numeros[usuarioId] = (await LoadAsync(connection, null, usuarioId, cancellationToken)).Resultado.DiasSeguidos;
+        }
+
+        return numeros;
+    }
 }

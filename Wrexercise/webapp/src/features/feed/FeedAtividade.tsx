@@ -1,6 +1,7 @@
 import {
   Camera,
   Clock,
+  Flame,
   MessageCircle,
   Play,
   Route,
@@ -101,6 +102,7 @@ export function FeedAtividade({ atividade }: { atividade: AtividadeResumo }) {
     comentarios,
     avisos,
     percurso,
+    marcoDiasSeguidos,
   } = atividade;
   const galeria = useGaleria(id);
   const aoVivo = situacaoVerificacao === "EmAndamento";
@@ -143,6 +145,14 @@ export function FeedAtividade({ atividade }: { atividade: AtividadeResumo }) {
                     {textoRecorde(percurso.recorde, tipo === "Ciclismo")}
                   </span>
                 )}
+              </p>
+            )}
+            {marcoDiasSeguidos && (
+              <p className="mt-1.5 text-xs">
+                <span className="chip chip-game">
+                  <Flame aria-hidden="true" className="size-3.5" />
+                  {marcoDiasSeguidos} dias seguidos
+                </span>
               </p>
             )}
             {descricao && (

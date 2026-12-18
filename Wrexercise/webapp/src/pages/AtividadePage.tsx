@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, CloudOff } from "lucide-react";
+import { CalendarDays, Clock, CloudOff, Flame } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { EmptyState } from "@/components/EmptyState";
@@ -73,6 +73,7 @@ export function AtividadePage() {
     longitude,
     anexoPermitido,
     percurso,
+    marcoDiasSeguidos,
   } = atividade.data;
 
   return (
@@ -123,6 +124,15 @@ export function AtividadePage() {
               </div>
             </div>
 
+            {/* ADR 0104: o treino que bateu o marco de dias seguidos. */}
+            {marcoDiasSeguidos && (
+              <p className="mt-3 text-sm">
+                <span className="chip chip-game">
+                  <Flame aria-hidden="true" className="size-4" />
+                  {marcoDiasSeguidos} dias seguidos
+                </span>
+              </p>
+            )}
             {percurso ? (
               <PercursoAtividade
                 atividadeId={id}

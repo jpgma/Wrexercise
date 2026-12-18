@@ -103,6 +103,8 @@ export type AtividadeResumo = {
   avisos: TipoAviso[];
   /** Só quando o treino gravou o Percurso (ADR 0084). */
   percurso: PercursoResumo | null;
+  /** O marco de 7, 14 ou 30 dias seguidos que este treino verificado bateu (ADR 0104). */
+  marcoDiasSeguidos: number | null;
 };
 
 export type FiltroAtividades =

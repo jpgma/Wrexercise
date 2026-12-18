@@ -20,6 +20,8 @@ export type MembroCena = {
   treinoAoVivo: TreinoAoVivo | null;
   /** A FADIGA deste membro, que todo o grupo vê (decisão 0089); `null` sem FADIGA. */
   fadiga: FadigaMembro | null;
+  /** Os dias seguidos em todos os grupos, só o número (ADR 0104). A praça mostra o fogo a partir de 3. */
+  diasSeguidos: number;
 };
 
 type MotivoFadiga = "Recusa" | "Falha" | "Expiracao";

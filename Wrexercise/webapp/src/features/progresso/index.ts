@@ -1,3 +1,4 @@
+export { DiasSeguidosAgora } from "./DiasSeguidosAgora";
 export { LinhaParticipante, SituacaoParticipante } from "./LinhaParticipante";
 export { ListaClassificacao } from "./ListaClassificacao";
 export { ComoFuncionaClassificacao } from "./ComoFuncionaClassificacao";

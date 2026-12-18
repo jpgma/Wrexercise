@@ -1,4 +1,11 @@
-import { ChevronRight, Clock, CloudOff, Plus, Target } from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  CloudOff,
+  Flame,
+  Plus,
+  Target,
+} from "lucide-react";
 import { Link, useParams } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { EmptyState } from "@/components/EmptyState";
@@ -257,6 +264,22 @@ function InicioJogo({
   );
 }
 
+/** Os dias seguidos de quem vê, em todos os grupos (ADR 0104): leva ao calendário do Perfil. */
+function DiasSeguidosChip({ dias }: { dias: number }) {
+  return (
+    <Link
+      to="/perfil"
+      aria-label={`${dias} ${dias === 1 ? "dia seguido" : "dias seguidos"}: ver o calendário`}
+      className="flex h-11 shrink-0 items-center gap-1 rounded-full bg-surface px-3 shadow-card tap"
+    >
+      <Flame aria-hidden="true" className="size-5 text-warning" />
+      <span aria-hidden="true" className="font-score text-lg leading-none">
+        {dias}
+      </span>
+    </Link>
+  );
+}
+
 export function InicioPage() {
   const { id = "" } = useParams();
   const { data: usuario } = useSessao();
@@ -352,6 +375,9 @@ export function InicioPage() {
             <p className="text-sm text-muted first-letter:uppercase">{hoje}</p>
             <h1 className="truncate text-3xl uppercase">{saudacao}</h1>
           </div>
+        )}
+        {(resumo.data?.meusDiasSeguidos ?? 0) > 0 && (
+          <DiasSeguidosChip dias={resumo.data!.meusDiasSeguidos} />
         )}
         <SinoNotificacoes />
       </header>

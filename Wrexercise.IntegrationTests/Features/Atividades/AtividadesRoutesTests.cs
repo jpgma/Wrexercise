@@ -241,6 +241,39 @@ public sealed class AtividadesRoutesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task MarcoDiasSeguidos_SoNoTreinoVerificadoQueBateOMarco()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        // Com um colega no grupo, o treino de hoje espera avaliação.
+        await _host.AddMembroAsync(grupoId, nome: "Bia");
+        // ADR 0104: 6 dias verificados até ontem; o treino de hoje fecha os 7.
+        await _host.ExecuteAsync($"""
+            INSERT INTO atividades (
+                grupo_id, usuario_id, tipo, duracao_segundos, started_at, tipo_comprovacao,
+                situacao_verificacao, verified_at)
+            SELECT '{grupoId}', '{ana.Id}', 'Outro', 1800,
+                now() - make_interval(days => d), 'RegistroManual', 'Verificada', now()
+            FROM generate_series(1, 6) AS d
+            """);
+        var hoje = await CriarManualAsync(ana, grupoId);
+
+        Assert.Equal(SituacaoVerificacao.AguardandoFeedback, (await ObterAsync(ana, hoje)).SituacaoVerificacao);
+        Assert.Null((await ObterAsync(ana, hoje)).MarcoDiasSeguidos);
+        Assert.All(await ListarAsync(ana, grupoId), a => Assert.Null(a.MarcoDiasSeguidos));
+
+        await _host.ExecuteAsync($"""
+            UPDATE atividades SET situacao_verificacao = 'Verificada', verified_at = now()
+            WHERE id = '{hoje}'
+            """);
+
+        Assert.Equal(7, (await ObterAsync(ana, hoje)).MarcoDiasSeguidos);
+        var lista = await ListarAsync(ana, grupoId);
+        Assert.Equal(7, Assert.Single(lista, a => a.MarcoDiasSeguidos is not null).MarcoDiasSeguidos);
+        Assert.Equal(hoje, lista.Single(a => a.MarcoDiasSeguidos is not null).Id);
+    }
+
+    [Fact]
     public async Task Listar_FiltroDesconhecido_Recusado()
     {
         var ana = await _host.CreateUsuarioAsync("Ana");

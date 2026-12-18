@@ -2,6 +2,7 @@ using Npgsql;
 using Wrexercise.Features.Desafios.Contracts;
 using Wrexercise.Features.Grupos.Contracts;
 using Wrexercise.Features.Progresso.Contracts;
+using Wrexercise.Features.Usuarios.Contracts;
 using Wrexercise.Infrastructure.Authentication;
 using Wrexercise.Infrastructure.Database;
 using Wrexercise.Infrastructure.Json;
@@ -36,6 +37,8 @@ internal static class ObterCena
         var cutucadas = await LoadCutucadasAsync(connection, grupoId, usuarioId, cancellationToken);
         var aoVivo = await LoadTreinosAoVivoAsync(connection, grupoId, usuarioId, cancellationToken);
         var fadigas = await LoadFadigasAsync(connection, grupoId, membros, cancellationToken);
+        var diasSeguidos = await DiasSeguidosDoUsuario.LoadNumerosAsync(
+            connection, membros.Select(m => m.UsuarioId), cancellationToken);
 
         var agora = DateTimeOffset.UtcNow;
         var resposta = membros
@@ -57,7 +60,8 @@ internal static class ObterCena
                     cutucado is null ? null : new CutucadasMembroResponse(cutucado.Total, cutucado.UltimoTipo),
                     cutucado?.PorMimEm,
                     treino,
-                    fadigas.GetValueOrDefault(m.UsuarioId));
+                    fadigas.GetValueOrDefault(m.UsuarioId),
+                    diasSeguidos.GetValueOrDefault(m.UsuarioId));
             })
             .ToList();
 

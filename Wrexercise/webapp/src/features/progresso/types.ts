@@ -10,6 +10,8 @@ export type ClassificacaoParticipante = {
   atividadesVerificadas: number;
   /** Semanas do desafio, até a atual, em que a pessoa já contava. */
   semanasDisputadas: number;
+  /** Os dias seguidos da pessoa em todos os grupos (ADR 0104). Só mostra: não muda a ordem. */
+  diasSeguidos: number;
 };
 
 export type Classificacao = {
@@ -57,6 +59,8 @@ export type ResumoGrupo = {
   classificacao: ClassificacaoResumoItem[];
   /** A chamada de disputa de quem vê: só com o desafio `Ativo`. */
   proximo: ProximoClassificacao | null;
+  /** Os dias seguidos de quem vê, em todos os grupos (ADR 0104), com e sem desafio. */
+  meusDiasSeguidos: number;
 };
 
 type ClassificacaoResumoItem = ClassificacaoParticipante;

@@ -14,6 +14,7 @@ const detalhes = [
   "A semana atual conta assim que você bate a meta.",
   "A sequência só perde a semana atual se ela fechar sem a meta.",
   "Quem entra no meio começa na primeira semana completa. As semanas antes contam como 0, e a linha mostra “X de Y semanas”.",
+  "Os “dias seguidos” embaixo do nome são só para mostrar: não mudam a ordem.",
 ];
 
 /**

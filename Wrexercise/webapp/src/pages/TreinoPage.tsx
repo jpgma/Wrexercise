@@ -68,7 +68,7 @@ import {
   useGravacaoPercurso,
   type GravacaoPercurso,
 } from "@/features/percurso";
-import { useResumoGrupo } from "@/features/progresso";
+import { DiasSeguidosAgora, useResumoGrupo } from "@/features/progresso";
 import { getErrorMessage } from "@/services/api";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -1078,6 +1078,7 @@ function TreinoTerminado({
           ? "Já está verificado."
           : "Agora o grupo confere."}
       </p>
+      <DiasSeguidosAgora grupoId={grupoId} />
       <p className="chip chip-game mt-4 whitespace-normal">
         Treino ao vivo rende bônus de Energia quando verificado ⚡
       </p>

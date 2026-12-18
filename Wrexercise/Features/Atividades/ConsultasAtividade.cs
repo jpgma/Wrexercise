@@ -247,6 +247,9 @@ internal static class ConsultasAtividade
             }
         }
 
+        var marcos = await MarcoDiasSeguidos.LoadAsync(
+            connection, [(id, autorId, situacao)], cancellationToken);
+
         return new AtividadeResponse(
             id,
             grupoId,
@@ -269,6 +272,7 @@ internal static class ConsultasAtividade
             latitude,
             longitude,
             PrazoEvidencia.AutorPodeAnexar(autorId == usuarioId, situacao),
-            percurso);
+            percurso,
+            marcos.TryGetValue(id, out var marco) ? marco : null);
     }
 }

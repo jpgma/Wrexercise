@@ -111,6 +111,18 @@ internal static class ListarAtividades
             itens.RemoveAt(limite);
         }
 
+        // ADR 0104: o selo do marco de dias seguidos.
+        var marcos = await MarcoDiasSeguidos.LoadAsync(
+            command.Connection!,
+            itens.Select(a => (a.Id, a.UsuarioId, a.SituacaoVerificacao)),
+            cancellationToken);
+        if (marcos.Count > 0)
+        {
+            itens = itens
+                .Select(a => marcos.TryGetValue(a.Id, out var marco) ? a with { MarcoDiasSeguidos = marco } : a)
+                .ToList();
+        }
+
         return new AtividadesPaginadasResponse(itens, proximo);
     }
 }

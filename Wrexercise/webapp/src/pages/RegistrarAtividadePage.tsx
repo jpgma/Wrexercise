@@ -86,7 +86,7 @@ import {
   useCartasQueFalham,
   useEnviarPose,
 } from "@/features/jogo";
-import { useResumoGrupo } from "@/features/progresso";
+import { DiasSeguidosAgora, useResumoGrupo } from "@/features/progresso";
 import { ApiError, getErrorMessage } from "@/services/api";
 
 const schema = z.object({
@@ -268,6 +268,7 @@ function TreinoRegistrado({
           Registramos. {registrada.faltaNoDia} para o dia contar na meta.
         </p>
       )}
+      <DiasSeguidosAgora grupoId={grupoId} />
       {registrada.avanco && (
         <p className="chip chip-game mt-4 whitespace-normal">
           {registrada.avanco}

@@ -5,6 +5,7 @@ namespace Wrexercise.Features.Jogo;
 /// <param name="Cutucadas">Só com a pose <c>dormindo</c>: as cutucadas recebidas nas últimas 24 horas.</param>
 /// <param name="CutucadoPorMimEm">Só com a pose <c>dormindo</c>: quando quem vê cutucou este membro nas últimas 24 horas.</param>
 /// <param name="Fadiga">A FADIGA do membro, que todo o grupo vê (decisão 0089), ou <c>null</c>.</param>
+/// <param name="DiasSeguidos">Os dias seguidos do membro em todos os grupos, só o número (ADR 0104).</param>
 internal sealed record MembroCenaResponse(
     Guid UsuarioId,
     string NomeExibicao,
@@ -14,7 +15,8 @@ internal sealed record MembroCenaResponse(
     CutucadasMembroResponse? Cutucadas = null,
     DateTimeOffset? CutucadoPorMimEm = null,
     TreinoAoVivoResponse? TreinoAoVivo = null,
-    FadigaMembroResponse? Fadiga = null);
+    FadigaMembroResponse? Fadiga = null,
+    int DiasSeguidos = 0);
 
 /// <summary>A bateria fraca de um colega (decisão 0089): as cargas e o motivo, com a carta e quem a mandou.</summary>
 /// <param name="Restantes">Quantos treinos verificados faltam para recarregar (1 a 5).</param>

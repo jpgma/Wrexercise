@@ -1,4 +1,4 @@
-import { Swords } from "lucide-react";
+import { Flame, Swords } from "lucide-react";
 import {
   type CSSProperties,
   useEffect,
@@ -347,6 +347,11 @@ function AvatarCena({
     visibility: atuacao?.oculto ? "hidden" : undefined,
   } as const;
   const primeiroNome = membro.nomeExibicao.trim().split(/\s+/)[0];
+  // ADR 0104: o fogo dos dias seguidos ao lado do nome, a partir de 3. A FADIGA tem prioridade.
+  const fogo =
+    membro.diasSeguidos >= DiasParaFogo && restantes === 0
+      ? membro.diasSeguidos
+      : 0;
   const medalha = posicaoClassificacao
     ? medalhas[posicaoClassificacao]
     : undefined;
@@ -356,6 +361,7 @@ function AvatarCena({
     rival === "escolhido" && "seu Rival da semana",
     rival === "escolheu" && "escolheu você como Rival",
     aoVivo && "treinando ao vivo agora",
+    fogo > 0 && `${fogo} dias seguidos`,
     restantes > 0 &&
       (restantes === 1
         ? "sem gás: 1 treino pra recarregar"
@@ -482,7 +488,12 @@ function AvatarCena({
         />
       )}
       {/* Os nomes ficam numa camada acima de todos os avatares: ninguém esconde o nome de outro. */}
-      {(nomeVisivel || medalha || rival || restantes > 0 || recarga) && (
+      {(nomeVisivel ||
+        medalha ||
+        rival ||
+        restantes > 0 ||
+        recarga ||
+        fogo > 0) && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -translate-x-1/2 rounded bg-surface/85 px-1 text-2xs leading-tight font-semibold whitespace-nowrap text-foreground"
@@ -506,16 +517,27 @@ function AvatarCena({
               piscando={!!recarga && !reduzido}
             />
           )}
+          {fogo > 0 && (
+            <span className="inline-flex items-center align-[-2px]">
+              <Flame className="size-3 text-warning" />
+              <span className="font-score text-2xs font-normal">{fogo}</span>
+            </span>
+          )}
           {restantes === 0 && recarga?.cheia && (
             <span className={reduzido ? "" : "bateria-recarga"}>⚡</span>
           )}
-          {(medalha || rival || restantes > 0) && nomeVisivel && " "}
+          {(medalha || rival || restantes > 0 || fogo > 0) &&
+            nomeVisivel &&
+            " "}
           {nomeVisivel && primeiroNome}
         </span>
       )}
     </>
   );
 }
+
+/** A partir de quantos dias seguidos o fogo aparece na praça (ADR 0104). */
+const DiasParaFogo = 3;
 
 /** Quanto tempo a bateria pisca, ou o ⚡ fica, depois de uma recarga. */
 const RecargaMs = 2500;

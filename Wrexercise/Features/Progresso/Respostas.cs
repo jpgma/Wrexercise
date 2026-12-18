@@ -9,7 +9,8 @@ internal sealed record ClassificacaoParticipanteResponse(
     int SequenciaSemanas,
     int SegundosVerificados,
     int AtividadesVerificadas,
-    int SemanasDisputadas);
+    int SemanasDisputadas,
+    int DiasSeguidos = 0);
 
 internal sealed record ClassificacaoResponse(
     int SessoesPorSemana,
@@ -54,14 +55,17 @@ internal sealed record ClassificacaoResumoItemResponse(
     int SequenciaSemanas,
     int SegundosVerificados,
     int AtividadesVerificadas,
-    int SemanasDisputadas);
+    int SemanasDisputadas,
+    int DiasSeguidos = 0);
 
+/// <param name="MeusDiasSeguidos">Os dias seguidos de quem consulta, em todos os grupos (ADR 0104).</param>
 internal sealed record ResumoGrupoResponse(
     Guid GrupoId,
     DesafioDestaqueResponse? Desafio,
     int? SessoesPorSemana,
     ProgressoResumoResponse? MeuProgresso,
     IReadOnlyList<ClassificacaoResumoItemResponse> Classificacao,
-    ProximoClassificacaoResponse? Proximo);
+    ProximoClassificacaoResponse? Proximo,
+    int MeusDiasSeguidos = 0);
 
 internal sealed record ProximoClassificacaoResponse(string Tipo, string NomeExibicao, int Quantidade);

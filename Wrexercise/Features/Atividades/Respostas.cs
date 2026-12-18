@@ -53,7 +53,9 @@ internal sealed record AtividadeResumoResponse(
     IReadOnlyList<string> Avisos,
     int? MiniaturaDuracaoMs,
     // A distância e o recorde, quando o treino gravou o Percurso (ADR 0084).
-    PercursoResumoResponse? Percurso);
+    PercursoResumoResponse? Percurso,
+    // O selo "🔥 N dias seguidos", quando o treino bateu o marco de 7, 14 ou 30 dias (ADR 0104).
+    int? MarcoDiasSeguidos = null);
 
 /// <summary>Um <c>Aviso</c> sobre a atividade (ADR 0052). Todo o grupo vê, inclusive o autor.</summary>
 internal sealed record AvisoResponse(string Tipo, Guid? EvidenciaId, Guid? AtividadeRelacionadaId);
@@ -89,7 +91,9 @@ internal sealed record AtividadeResponse(
     // O autor ainda manda fotos e vídeos por aqui; depois do prazo, com o selo "Adicionada depois" (ADR 0083).
     bool AnexoPermitido,
     // O resumo do Percurso; o trajeto vem de GET /api/atividades/{id}/percurso (ADR 0084).
-    PercursoResumoResponse? Percurso);
+    PercursoResumoResponse? Percurso,
+    // O selo "🔥 N dias seguidos", quando o treino bateu o marco de 7, 14 ou 30 dias (ADR 0104).
+    int? MarcoDiasSeguidos = null);
 
 /// <summary>Uma correção da duração feita por um administrador (ADR 0068). Todo o grupo vê.</summary>
 internal sealed record CorrecaoDuracaoResponse(

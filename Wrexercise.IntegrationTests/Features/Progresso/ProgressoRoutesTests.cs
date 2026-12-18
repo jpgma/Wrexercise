@@ -309,6 +309,42 @@ public sealed class ProgressoRoutesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Classificacao_MostraDiasSeguidos_SemMudarAOrdem()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        var bia = await _host.AddMembroAsync(grupoId, nome: "Bia");
+        var desafioId = await CreateDesafioAsync(ana, grupoId);
+        await IniciarAsync(desafioId);
+        await PostAtividadeAsync(ana, grupoId, 3600);
+        await _host.ExecuteAsync($"""
+            UPDATE atividades SET situacao_verificacao = 'Verificada', verified_at = now()
+            WHERE grupo_id = '{grupoId}'
+            """);
+
+        // ADR 0104: Bia tem 5 dias seguidos em outro grupo, até ontem; no desafio, nenhum treino.
+        var outroGrupoId = await _host.CreateGrupoAsync(bia);
+        await _host.ExecuteAsync($"""
+            INSERT INTO atividades (
+                grupo_id, usuario_id, tipo, duracao_segundos, started_at, tipo_comprovacao,
+                situacao_verificacao, verified_at)
+            SELECT '{outroGrupoId}', '{bia.Id}', 'Outro', 1800,
+                (({HojeNoGrupo} - d) + time '12:00') AT TIME ZONE 'America/Sao_Paulo', 'RegistroManual',
+                'Verificada', now()
+            FROM generate_series(1, 5) AS d
+            """);
+
+        var resumo = await GetResumoAsync(ana, grupoId);
+        var classificacao = await GetClassificacaoAsync(ana, desafioId);
+
+        Assert.Equal(["Ana", "Bia"], resumo.Classificacao.Select(c => c.NomeExibicao));
+        Assert.Equal([1, 5], resumo.Classificacao.Select(c => c.DiasSeguidos));
+        Assert.Equal([1, 5], classificacao.Participantes.Select(c => c.DiasSeguidos));
+        Assert.Equal(1, resumo.MeusDiasSeguidos);
+        Assert.Equal(5, (await GetResumoAsync(bia, grupoId)).MeusDiasSeguidos);
+    }
+
+    [Fact]
     public async Task ResumoGrupo_TrazTodosNaOrdemEADisputa()
     {
         var ana = await _host.CreateUsuarioAsync("Ana");

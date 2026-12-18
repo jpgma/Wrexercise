@@ -62,10 +62,10 @@ Os dias seguidos (`SequenciaDias`) só apareciam no calendário do Perfil e da p
 - **Visibilidade:**
   - o calendário do Perfil mostra o dia do Descanso (a página do membro, só com o grupo, não mostra Descansos);
   - o Início mostra "🔥 N";
-  - a praça mostra a chama sobre o Avatar a partir de 3 dias, e o Foco "N dias seguidos";
-  - a classificação mostra o número, sem mudar a ordem;
-  - depois de registrar o treino, uma mensagem com os dias seguidos;
-  - o treino verificado que bate 7, 14 ou 30 dias pela primeira vez ganha o selo "🔥 N dias seguidos" no feed e na página dele.
+  - a praça mostra o fogo e o número ao lado do nome a partir de 3 dias (a bateria da FADIGA tem prioridade), e o Foco "N dias seguidos" a partir de 2;
+  - a classificação mostra "N dias seguidos" embaixo do nome, em texto, sem mudar a ordem (o ícone do fogo, ali, já é das semanas seguidas);
+  - depois de registrar ou terminar o treino, o fogo e "N dias seguidos!" na própria tela de conclusão (não um toast), relidos do resumo do grupo; nos marcos, o lembrete de que a Energia chega com a verificação;
+  - o treino verificado que bate 7, 14 ou 30 dias pela primeira vez ganha o selo "🔥 N dias seguidos" no feed e na página dele: `marcoDiasSeguidos`, calculado na leitura, no primeiro treino verificado do dia do marco.
 - **Aviso:**
   - Às 20:00 no fuso do grupo, uma vez por dia, para quem tem 3 ou mais dias seguidos e ainda não treinou hoje (pendente vale).
   - Notificação `SequenciaEmRisco`, com push.
