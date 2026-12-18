@@ -26,7 +26,8 @@ internal static class TestHostDefaults
                         || service.ImplementationType == typeof(LimpezaAvataresBackgroundService)
                         || service.ImplementationType == typeof(EnvioPushBackgroundService)
                         || service.ImplementationType == typeof(ExpiracaoTreinosBackgroundService)
-                        || service.ImplementationType == typeof(CartasNaoCumpridasBackgroundService))
+                        || service.ImplementationType == typeof(CartasNaoCumpridasBackgroundService)
+                        || service.ImplementationType == typeof(AvisoSequenciaBackgroundService))
                     .ToList();
                 foreach (var service in periodicos)
                 {

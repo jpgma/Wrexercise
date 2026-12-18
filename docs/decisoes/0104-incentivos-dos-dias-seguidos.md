@@ -68,7 +68,9 @@ Os dias seguidos (`SequenciaDias`) só apareciam no calendário do Perfil e da p
   - o treino verificado que bate 7, 14 ou 30 dias pela primeira vez ganha o selo "🔥 N dias seguidos" no feed e na página dele: `marcoDiasSeguidos`, calculado na leitura, no primeiro treino verificado do dia do marco.
 - **Aviso:**
   - Às 20:00 no fuso do grupo, uma vez por dia, para quem tem 3 ou mais dias seguidos e ainda não treinou hoje (pendente vale).
-  - Notificação `SequenciaEmRisco`, com push.
+  - Notificação `SequenciaEmRisco`, com push: "Seus N dias seguidos acabam hoje 🔥", ou, com um Descanso guardado e a semana ainda sem Descanso, "Sem treino hoje, o seu Descanso segura os N dias 😴" (`situacao` `Descanso`, `total` N). Abre o registro de treino.
+  - O "hoje" e as 20h são os do fuso dos dias seguidos (o primeiro grupo a virar o dia). Quem está num treino ao vivo não recebe. A tabela `avisos_sequencia (usuario_id, dia)` garante um aviso por dia; a varredura (`AvisoSequenciaBackgroundService`) roda a cada 5 minutos.
+  - A notificação fala de todos os grupos e não aponta para nenhum item: a migração 054 libera, só para esse tipo, a regra de "exatamente uma referência". O grupo dela é o do treino mais recente.
 
 ## Impacto
 

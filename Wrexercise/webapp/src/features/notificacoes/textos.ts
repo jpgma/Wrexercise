@@ -89,6 +89,10 @@ export function getTextoNotificacao({
       return situacao === "Falhou"
         ? "Sua pose foi recusada de novo: nesse treino não dá mais 😕"
         : "Sua pose do IMITA EU! foi recusada. Refaz em até 24 h 📸";
+    case "SequenciaEmRisco":
+      return situacao === "Descanso"
+        ? `Sem treino hoje, o seu Descanso segura os ${total} dias 😴`
+        : `Seus ${total} dias seguidos acabam hoje 🔥`;
   }
 }
 
@@ -99,6 +103,8 @@ export function getDestinoNotificacao({
 }: Notificacao): string {
   // O treino ao vivo aparece na praça do grupo; o de quem treina, no cronômetro (decisão 0078).
   if (tipo === "ComecouTreinar") return `/grupos/${grupoId}/inicio`;
+  // A sequência em risco leva a registrar um treino (ADR 0104).
+  if (tipo === "SequenciaEmRisco") return `/grupos/${grupoId}/atividades/nova`;
   if (
     tipo === "TreinoLongo" ||
     tipo === "TreinoAppConcluido" ||

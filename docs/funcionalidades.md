@@ -1099,6 +1099,7 @@ The system makes a notification for these events:
 | A live workout ended in a connected app 30 minutes ago and is still open. | The author. | `TreinoAppConcluido` |
 
 - `CartaNaoCumprida` has the text "{name} não cumpriu a sua carta · +N EN de volta" for `Falhou`, and "A sua carta para {name} venceu · +N EN de volta" for `Expirada`. The system creates one for each play. It creates them only for outcomes from 2026-11-22 00:00 (UTC−3), only up to 7 days after the deadline, and only when the refund is more than 0. A background task runs each 5 minutes. The notification row has the column `energia` (migration 046).
+- `SequenciaEmRisco` (ADR 0104): at 20:00 or later, a user with a day streak of 3 days or more and no activity today gets "Seus N dias seguidos acabam hoje 🔥". A pending activity counts as an activity today. A live workout now stops the notification. When the user has a rest day (`Descanso`) and the current week did not use one, `situacao` is `Descanso` and the text is "Sem treino hoje, o seu Descanso segura os N dias 😴". `total` is the number of days. The time and "today" use the time zone of the day streak (see 10.1). The system sends it one time each day (table `avisos_sequencia`). A background task runs each 5 minutes. The notification has no activity, play, rival, poke or group call. Its group is the group of the most recent activity. It opens the page to record an activity.
 - When an activity becomes `Verificada`, the author does not get a notification.
 - The system joins unread reactions and comments of one activity into one notification with a total.
 - A card or rival notification opens the home screen of the group.
@@ -1119,12 +1120,12 @@ The system makes a notification for these events:
 - The bell and the list update when the window becomes active again. The application does not poll the server.
 - The user does not see notifications from groups that he or she left.
 - The system deletes notifications 90 days after the last change.
-- There are no e-mails, no reminders and no settings for each type of notification.
+- There are no e-mails and no settings for each type of notification. The only reminders are the live workout reminders (7.1) and `SequenciaEmRisco`.
 
 ### 11.1. Push notifications
 
 - The phone or the computer can show a notification from the system, also when the application is closed. This is a push notification.
-- These types make a push notification: `NovaAtividade`, `Reacao`, `Comentario`, `SituacaoAlterada`, `Disputa`, `CartaRecebida`, `RivalEscolhido`, `Cutucada`, `ComecouTreinar`, `TreinoLongo` and `TreinoAppConcluido`. The types `CartaAceita`, `CartaRecusada`, `CartaNaoCumprida`, `JogadaConcluida` and `Torcida` show only in the list of the application. `ComecouTreinar` opens the home screen of the group. `TreinoLongo`, `TreinoAppConcluido` and `Torcida` open the timer page.
+- These types make a push notification: `NovaAtividade`, `Reacao`, `Comentario`, `SituacaoAlterada`, `Disputa`, `CartaRecebida`, `RivalEscolhido`, `Cutucada`, `ComecouTreinar`, `TreinoLongo`, `TreinoAppConcluido`, `Convocacao`, `PoseRecusada` and `SequenciaEmRisco`. The types `CartaAceita`, `CartaRecusada`, `CartaNaoCumprida`, `JogadaConcluida` and `Torcida` show only in the list of the application. `ComecouTreinar` opens the home screen of the group. `TreinoLongo`, `TreinoAppConcluido` and `Torcida` open the timer page.
 - The title is the name of the group. The text is the same as in the list.
 - A background task sends new notifications each 30 seconds. It sends a notification only if it is not read, it changed less than 1 hour before, the user is still a member of the group and the user turned on push on one or more devices.
 - When a new reaction or comment adds to an unread notification, the device gets the notification again. The new notification replaces the old one on the screen and does not make a sound again.

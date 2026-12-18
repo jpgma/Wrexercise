@@ -301,9 +301,10 @@ Avisos dentro do aplicativo. Reações e comentários não lidos de uma atividad
 | `jogada_id` | `uuid` | Opcional. Referencia `jogadas`, com `ON DELETE CASCADE` |
 | `rival_id` | `uuid` | Opcional. Referencia `rivais`, com `ON DELETE CASCADE` |
 | `cutucada_id` | `uuid` | Opcional. Referencia `cutucadas`, com `ON DELETE CASCADE` |
-| `tipo` | `text` | `NovaAtividade`, `Reacao`, `Comentario`, `SituacaoAlterada`, `Disputa`, `CartaRecebida`, `CartaAceita`, `CartaRecusada`, `JogadaConcluida`, `RivalEscolhido`, `Cutucada`, `ComecouTreinar`, `Torcida`, `TreinoLongo`, `TreinoAppConcluido`, `CartaNaoCumprida` |
+| `convocacao_id` | `uuid` | Opcional. Referencia `convocacoes`, com `ON DELETE CASCADE` (ADR 0091) |
+| `tipo` | `text` | `NovaAtividade`, `Reacao`, `Comentario`, `SituacaoAlterada`, `Disputa`, `CartaRecebida`, `CartaAceita`, `CartaRecusada`, `JogadaConcluida`, `RivalEscolhido`, `Cutucada`, `ComecouTreinar`, `Torcida`, `TreinoLongo`, `TreinoAppConcluido`, `CartaNaoCumprida`, `Convocacao`, `PoseRecusada`, `SequenciaEmRisco` |
 | `ator_id` | `uuid` | Opcional. Quem causou, ou a última pessoa, nas agrupadas |
-| `situacao` | `text` | Só em `SituacaoAlterada`, e em `CartaNaoCumprida` (`Falhou` ou `Expirada`) |
+| `situacao` | `text` | Só em `SituacaoAlterada`, em `CartaNaoCumprida` (`Falhou` ou `Expirada`), em `Convocacao`, em `PoseRecusada` e em `SequenciaEmRisco` (`Descanso` quando um Descanso segura a sequência) |
 | `energia` | `integer` | Energia devolvida, para o texto "+N EN de volta" (ADR 0087). Positiva |
 | `total` | `integer` | Eventos agrupados na linha |
 | `created_at` | `timestamptz` | Padrão `now()` |
@@ -311,7 +312,7 @@ Avisos dentro do aplicativo. Reações e comentários não lidos de uma atividad
 | `read_at` | `timestamptz` | Vazia enquanto não lida |
 | `push_enviado_em` | `timestamptz` | Vazia enquanto o aviso não foi ao telefone (ADR 0049) |
 
-Exatamente uma das referências (`atividade_id`, `jogada_id`, `rival_id`, `cutucada_id`) está preenchida. Um aviso `CartaNaoCumprida` existe no máximo um por Jogada.
+Exatamente uma das referências (`atividade_id`, `jogada_id`, `rival_id`, `cutucada_id`, `convocacao_id`) está preenchida, menos no `SequenciaEmRisco`, que não tem nenhuma (ADR 0104). Um aviso `CartaNaoCumprida` existe no máximo um por Jogada.
 
 ## `avisos_atividade`
 
@@ -361,6 +362,16 @@ Descansos da Loja e dos marcos de dias seguidos (ADR 0104). O uso é calculado n
 | `origem` | `text` | `Compra`, `Marco7` ou `Marco30`. Cada marco é único por pessoa |
 | `preco` | `integer` | O preço pago na compra; 0 nos marcos |
 | `created_at` | `timestamptz` | Padrão `now()`. O dia da obtenção decide que dias ele pode cobrir |
+
+## `avisos_sequencia`
+
+Um aviso das 20h por pessoa e por dia (ADR 0104): os dias seguidos acabam hoje sem treino.
+
+| Coluna | Tipo | Observações |
+|---|---|---|
+| `usuario_id` | `uuid` | Referencia `usuarios`, com `ON DELETE CASCADE`. Chave primária com `dia` |
+| `dia` | `date` | Hoje no fuso dos dias seguidos da pessoa |
+| `created_at` | `timestamptz` | Padrão `now()` |
 
 ## `jogadas`
 

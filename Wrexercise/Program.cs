@@ -83,6 +83,7 @@ builder.Services.AddHostedService<LimpezaAvataresBackgroundService>();
 builder.Services.AddHostedService<EnvioPushBackgroundService>();
 builder.Services.AddHostedService<ExpiracaoTreinosBackgroundService>();
 builder.Services.AddHostedService<CartasNaoCumpridasBackgroundService>();
+builder.Services.AddHostedService<AvisoSequenciaBackgroundService>();
 
 var app = builder.Build();
 

@@ -24,7 +24,9 @@ export type Notificacao = {
     /** Alguém jogou o TODO MUNDO no grupo; `situacao` traz o tipo de treino (decisão 0091). */
     | "Convocacao"
     /** O grupo recusou a foto da pose do IMITA EU!; `situacao` `Falhou` na segunda recusa (decisão 0094). */
-    | "PoseRecusada";
+    | "PoseRecusada"
+    /** Às 20h, os dias seguidos acabam hoje sem treino; `total` é o número e `situacao` `Descanso` quando um Descanso segura (ADR 0104). */
+    | "SequenciaEmRisco";
   /** Nas notificações de Jogadas, vem `jogadaId` no lugar de `atividadeId`; no Rival e na Cutucada, nenhum dos dois. */
   atividadeId: string | null;
   jogadaId: string | null;

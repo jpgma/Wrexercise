@@ -33,6 +33,7 @@ internal static class TextosPush
         "TreinoAppConcluido",
         "Convocacao",
         "PoseRecusada",
+        "SequenciaEmRisco",
     ];
 
     public static string GetTexto(AvisoPush aviso)
@@ -61,6 +62,9 @@ internal static class TextosPush
             "Convocacao" => $"{nome} jogou o TODO MUNDO: a galera foi convocada! Tô dentro?",
             "PoseRecusada" when aviso.Situacao == "Falhou" => "Sua pose foi recusada de novo: nesse treino não dá mais 😕",
             "PoseRecusada" => "Sua pose do IMITA EU! foi recusada. Refaz em até 24 h 📸",
+            "SequenciaEmRisco" when aviso.Situacao == "Descanso" =>
+                $"Sem treino hoje, o seu Descanso segura os {aviso.Total} dias 😴",
+            "SequenciaEmRisco" => $"Seus {aviso.Total} dias seguidos acabam hoje 🔥",
             _ => "Você tem uma nova notificação",
         };
     }
@@ -69,6 +73,8 @@ internal static class TextosPush
     {
         // O treino ao vivo aparece na praça do grupo; o de quem treina, no cronômetro (decisão 0078).
         _ when aviso.Tipo == "ComecouTreinar" => $"/grupos/{aviso.GrupoId}/inicio",
+        // A sequência em risco leva a registrar um treino (ADR 0104).
+        _ when aviso.Tipo == "SequenciaEmRisco" => $"/grupos/{aviso.GrupoId}/atividades/nova",
         _ when aviso.Tipo is "TreinoLongo" or "TreinoAppConcluido" or "Torcida" => $"/grupos/{aviso.GrupoId}/treino",
         // As cartas, o Rival e a Cutucada aparecem na cena do grupo.
         null => $"/grupos/{aviso.GrupoId}/inicio",
