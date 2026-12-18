@@ -41,6 +41,8 @@ type PerfilMembro = {
   joinedAt: string;
   totalTreinos: number;
   totalSegundos: number;
+  /** Só os treinos deste grupo. */
+  calendario: Calendario;
   desafio: {
     id: string;
     nome: string;
@@ -53,13 +55,6 @@ type PerfilMembro = {
     semanasCumpridas: number;
     semanasDisputadas: number;
     sequenciaSemanas: number;
-    semanas: {
-      numero: number;
-      inicio: string;
-      sessoesVerificadas: number;
-      sessoesProvisorias: number;
-      participou: boolean;
-    }[];
   } | null;
 };
 

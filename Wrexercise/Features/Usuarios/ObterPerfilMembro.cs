@@ -67,10 +67,11 @@ internal static class ObterPerfilMembro
             totalSegundos = reader.GetInt64(1);
         }
 
+        var calendario = await CalendarioTreinos.LoadAsync(connection, usuarioId, id, cancellationToken);
         var desafio = await LoadDesafioAsync(connection, id, usuarioId, cancellationToken);
 
         return Results.Json(
-            new PerfilMembroResponse(usuarioId, nome, papel, joinedAt, totalTreinos, totalSegundos, desafio),
+            new PerfilMembroResponse(usuarioId, nome, papel, joinedAt, totalTreinos, totalSegundos, calendario, desafio),
             AppJsonContext.Default.PerfilMembroResponse);
     }
 
@@ -141,9 +142,10 @@ internal static class ObterPerfilMembro
 
         var totalSemanas = CalculoSemanaDesafio.CountSemanas(inicio, fim);
         var indiceRecente = CalculoSemanaDesafio.GetIndiceSemanaMaisRecente(inicio, fim, hoje);
-        var semanas = new List<SemanaMembroResponse>(totalSemanas);
+        var atual = CalculoSemanaDesafio.GetSemana(inicio, fim, hoje);
         var cumpridas = new bool[totalSemanas];
         var semanasDisputadas = 0;
+        (int Verificadas, int Provisorias, bool Participou) semanaAtual = default;
         for (var indice = 0; indice < totalSemanas; indice++)
         {
             contagens.TryGetValue(indice, out var contagem);
@@ -151,37 +153,30 @@ internal static class ObterPerfilMembro
                 contagem.Verificadas,
                 contagem.Pendentes,
                 sessoesPorSemana);
-            var inicioSemana = inicio.AddDays(indice * 7);
-            var participou = CalculoSemanaDesafio.ParticipaDaSemana(inicioSemana, entrada);
+            var participou = CalculoSemanaDesafio.ParticipaDaSemana(inicio.AddDays(indice * 7), entrada);
             cumpridas[indice] = progresso.MetaCumprida;
             if (participou && indice <= indiceRecente)
             {
                 semanasDisputadas++;
             }
 
-            semanas.Add(new SemanaMembroResponse(
-                indice + 1,
-                inicioSemana,
-                progresso.Verificadas,
-                progresso.Provisorias,
-                participou));
+            if (atual is not null && indice == atual.Numero - 1)
+            {
+                semanaAtual = (progresso.Verificadas, progresso.Provisorias, participou);
+            }
         }
-
-        var atual = CalculoSemanaDesafio.GetSemana(inicio, fim, hoje);
-        var semanaAtual = atual is null ? null : semanas[atual.Numero - 1];
 
         return new DesafioMembroResponse(
             desafioId,
             desafioNome,
             fuso,
             sessoesPorSemana,
-            semanaAtual?.SessoesVerificadas ?? 0,
-            semanaAtual?.SessoesProvisorias ?? 0,
+            semanaAtual.Verificadas,
+            semanaAtual.Provisorias,
             atual is not null,
-            semanaAtual?.Participou ?? false,
+            semanaAtual.Participou,
             cumpridas.Count(cumprida => cumprida),
             semanasDisputadas,
-            CalculoSemanaDesafio.GetSequenciaAtual(cumpridas, indiceRecente, atual is not null),
-            semanas);
+            CalculoSemanaDesafio.GetSequenciaAtual(cumpridas, indiceRecente, atual is not null));
     }
 }

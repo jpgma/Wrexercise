@@ -1019,7 +1019,8 @@ The profile shows the data of the current user in all his or her groups:
 ### 10.2. Member page
 
 - Only active members of the group can open it.
-- It shows only data from that group: name, role, progress in this week, completed weeks, a chart and the activities of the member.
+- It shows only data from that group: name, role, progress in this week, completed weeks, the card "Calendário de treinos" and the activities of the member.
+- The calendar has the same rules as in the profile (see 10.1), but it uses only the activities of the member in this group. "Today" comes from the time zone of the group. `GET /api/grupos/{id}/membros/{usuarioId}/perfil` returns `calendario` with the same fields.
 - It does not show the e-mail or the achievements.
 
 ### 10.3. Achievements

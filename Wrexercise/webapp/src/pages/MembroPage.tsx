@@ -4,13 +4,11 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
-import { HistoryChart } from "@/components/HistoryChart";
 import { PageHeader, SectionTitle } from "@/components/PageHeader";
 import { ProgressRing } from "@/components/ProgressRing";
 import { SplashScreen } from "@/components/SplashScreen";
 import { useAtividadesFeed } from "@/features/atividades";
 import { useSessao } from "@/features/autenticacao";
-import { formatarSemanaCurta } from "@/features/desafios";
 import { FeedAtividade } from "@/features/feed";
 import {
   canAlterarPapel,
@@ -23,7 +21,7 @@ import {
 } from "@/features/grupos";
 import { RedefinirAvatar } from "@/features/jogo";
 import { SituacaoParticipante } from "@/features/progresso";
-import { usePerfilMembro } from "@/features/usuarios";
+import { CalendarioTreinos, usePerfilMembro } from "@/features/usuarios";
 import { ApiError, getErrorMessage } from "@/services/api";
 
 type Acao = "promover" | "rebaixar" | "remover" | "transferir";
@@ -198,40 +196,29 @@ export function MembroPage() {
           </div>
 
           {desafio && (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="card p-4">
-                  <Flame aria-hidden="true" className="size-5 text-warning" />
-                  <p className="mt-2 font-display text-2xl">
-                    {desafio.sequenciaSemanas}
-                  </p>
-                  <p className="text-xs text-muted">
-                    {desafio.sequenciaSemanas === 1
-                      ? "semana seguida"
-                      : "semanas seguidas"}
-                  </p>
-                </div>
-                <div className="card p-4">
-                  <Trophy aria-hidden="true" className="size-5 text-link" />
-                  <p className="mt-2 font-display text-2xl">
-                    {desafio.semanasCumpridas}/{desafio.semanasDisputadas}
-                  </p>
-                  <p className="text-xs text-muted">metas batidas</p>
-                </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="card p-4">
+                <Flame aria-hidden="true" className="size-5 text-warning" />
+                <p className="mt-2 font-display text-2xl">
+                  {desafio.sequenciaSemanas}
+                </p>
+                <p className="text-xs text-muted">
+                  {desafio.sequenciaSemanas === 1
+                    ? "semana seguida"
+                    : "semanas seguidas"}
+                </p>
               </div>
-              <HistoryChart
-                titulo={desafio.nome}
-                meta={desafio.sessoesPorSemana}
-                colunas={desafio.semanas.map((semana) => ({
-                  chave: semana.numero,
-                  rotulo: formatarSemanaCurta(semana.inicio),
-                  valor: semana.sessoesVerificadas,
-                  provisorio: semana.sessoesProvisorias,
-                  naoParticipou: !semana.participou,
-                }))}
-              />
-            </>
+              <div className="card p-4">
+                <Trophy aria-hidden="true" className="size-5 text-link" />
+                <p className="mt-2 font-display text-2xl">
+                  {desafio.semanasCumpridas}/{desafio.semanasDisputadas}
+                </p>
+                <p className="text-xs text-muted">metas batidas</p>
+              </div>
+            </div>
           )}
+
+          <CalendarioTreinos calendario={perfil.data.calendario} />
 
           {podeRedefinirAvatar && (
             <RedefinirAvatar

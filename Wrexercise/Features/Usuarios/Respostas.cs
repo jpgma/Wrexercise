@@ -32,13 +32,6 @@ internal sealed record MeuPerfilResponse(
     CalendarioResponse Calendario,
     IReadOnlyList<ConquistaResponse> Conquistas);
 
-internal sealed record SemanaMembroResponse(
-    int Numero,
-    DateOnly Inicio,
-    int SessoesVerificadas,
-    int SessoesProvisorias,
-    bool Participou);
-
 /// <param name="SemanasDisputadas">Semanas já iniciadas que contam para o membro.</param>
 internal sealed record DesafioMembroResponse(
     Guid Id,
@@ -51,10 +44,10 @@ internal sealed record DesafioMembroResponse(
     bool ContaNestaSemana,
     int SemanasCumpridas,
     int SemanasDisputadas,
-    int SequenciaSemanas,
-    IReadOnlyList<SemanaMembroResponse> Semanas);
+    int SequenciaSemanas);
 
 /// <summary>Só dados deste grupo: nada de e-mail, conquistas ou treinos de outros grupos.</summary>
+/// <param name="Calendario">Só os treinos deste grupo, no fuso dele.</param>
 internal sealed record PerfilMembroResponse(
     Guid UsuarioId,
     string NomeExibicao,
@@ -62,4 +55,5 @@ internal sealed record PerfilMembroResponse(
     DateTimeOffset JoinedAt,
     int TotalTreinos,
     long TotalSegundos,
+    CalendarioResponse Calendario,
     DesafioMembroResponse? Desafio);

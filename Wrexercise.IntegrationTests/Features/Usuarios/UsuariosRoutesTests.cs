@@ -47,6 +47,31 @@ public sealed class UsuariosRoutesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task PerfilMembro_Calendario_SoComTreinosDoGrupo()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        var outroGrupoId = await _host.CreateGrupoAsync(ana);
+        var bia = await _host.AddMembroAsync(grupoId, nome: "Bia");
+        await CriarAtividadeSoloAsync(ana, outroGrupoId);
+        await CriarAtividadeAsync(ana, grupoId);
+        // Ontem, só no outro grupo; hoje, neste grupo, esperando a avaliação.
+        await _host.ExecuteAsync($"""
+            UPDATE atividades
+            SET started_at = (({HojeNoGrupo} - 1) + time '12:00') AT TIME ZONE 'America/Sao_Paulo'
+            WHERE grupo_id = '{outroGrupoId}'
+            """);
+        await _host.ExecuteAsync($"UPDATE atividades SET started_at = now() WHERE grupo_id = '{grupoId}'");
+
+        var calendario = (await GetPerfilAsync(bia, grupoId, ana.Id)).Calendario;
+
+        var hoje = Assert.Single(calendario.Dias);
+        Assert.Equal((calendario.Hoje, false), (hoje.Data, hoje.Verificado));
+        Assert.Equal(1, calendario.DiasSeguidos);
+        Assert.Equal(2, (await GetMeuPerfilAsync(ana)).Calendario.DiasSeguidos);
+    }
+
+    [Fact]
     public async Task PerfilMembro_ForaDoGrupo_NaoEncontrado()
     {
         var ana = await _host.CreateUsuarioAsync("Ana");
@@ -100,9 +125,9 @@ public sealed class UsuariosRoutesTests : IAsyncLifetime
         Assert.Equal(2, doAna.Desafio.SemanasDisputadas);
         Assert.Equal(1, doAna.Desafio.SequenciaSemanas);
 
+        // Bia entrou no domingo da semana passada: só a semana atual conta para ela.
         var daBia = await GetPerfilAsync(ana, grupoId, bia.Id);
-        Assert.Equal([false, true, true], daBia.Desafio!.Semanas.Select(s => s.Participou));
-        Assert.Equal(1, daBia.Desafio.SemanasDisputadas);
+        Assert.Equal(1, daBia.Desafio!.SemanasDisputadas);
     }
 
     [Fact]
