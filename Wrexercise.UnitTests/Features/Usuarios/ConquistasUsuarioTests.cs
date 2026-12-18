@@ -38,7 +38,7 @@ public class ConquistasUsuarioTests
         var todas = ConquistasUsuario.Listar(
             new EstatisticasConquistas(0, 5, 3, TreinosPorTipo: new Dictionary<string, int> { ["Corrida"] = 25 }, DiasComTreino: 23));
 
-        Assert.Equal(25, todas.Count);
+        Assert.Equal(26, todas.Count);
         Assert.Equal((4, 4, true), Progresso(todas, "Sequencia4"));
         Assert.Equal((5, 8, false), Progresso(todas, "Sequencia8"));
         Assert.Equal((23, 50, false), Progresso(todas, "Treinos50"));
@@ -129,6 +129,7 @@ public class ConquistasUsuarioTests
         Assert.Equal("Faltam 10 treinos de corrida", falta["Corredor"]);
         Assert.Equal("Faltam 10 treinos antes das 7h", falta["Madrugador"]);
         Assert.Equal("Faltam 10 treinos a partir das 20h", falta["Noturno"]);
+        Assert.Equal("Faltam 10 treinos a partir das 22h", falta["Notivago"]);
         Assert.Equal("Faltam 5 tipos de treino diferentes", falta["Ecletico"]);
     }
 

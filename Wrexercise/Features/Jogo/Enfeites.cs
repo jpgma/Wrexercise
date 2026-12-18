@@ -48,6 +48,7 @@ internal static class Enfeites
         ("bicicletario", [("Estradeiro", "Bicicletário")]),
         ("galo", [("Madrugador", "Galo")]),
         ("poste", [("Noturno", "Poste de luz da praça")]),
+        ("morcego", [("Notivago", "Morcego")]),
         ("caixa-de-som", [("FimDeSemana", "Caixa de som")]),
         ("mochila", [("Ecletico", "Bolsa de academia")]),
     ];

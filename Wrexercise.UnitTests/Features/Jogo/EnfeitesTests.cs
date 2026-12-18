@@ -25,6 +25,15 @@ public sealed class EnfeitesTests
     }
 
     [Fact]
+    public void Liberados_NotivagoLiberaOMorcego_SemTirarOPoste()
+    {
+        var liberados = Enfeites.Liberados(["Noturno", "Notivago"]);
+
+        Assert.Equal(["poste", "morcego"], liberados.Select(e => e.Codigo));
+        Assert.Equal("Morcego", liberados[1].Nome);
+    }
+
+    [Fact]
     public void Liberados_SemConquistas_EVazio() => Assert.Empty(Enfeites.Liberados([]));
 
     [Fact]

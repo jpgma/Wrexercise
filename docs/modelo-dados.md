@@ -346,7 +346,7 @@ Cartas compradas na Loja. O preço pago fica na linha: mudar o catálogo não al
 |---|---|---|
 | `id` | `uuid` | Chave primária |
 | `usuario_id` | `uuid` | Referencia `usuarios`. Indexada |
-| `codigo` | `text` | `Mais10Min`, `Mais20Min`, `Variedade`, `FimDeSemana`, `AntesDas8`, `DesafioDuplo`, `Aposta`, `PrazoExtra`, `MudancaDePlanos` |
+| `codigo` | `text` | `Mais10Min`, `Mais20Min`, `Variedade`, `FimDeSemana`, `AntesDas8`, `DepoisDas18`, `DesafioDuplo`, `Aposta`, `PrazoExtra`, `MudancaDePlanos` |
 | `preco` | `integer` | Positivo |
 | `created_at` | `timestamptz` | Padrão `now()` |
 
@@ -366,7 +366,7 @@ Uma Provocação jogada para um colega. A situação é calculada na leitura (`d
 | `respondida_em` | `timestamptz` | Preenchida junto com `resposta` |
 | `carta_resposta_id` | `uuid` | Única. A Resposta usada, gasta ao ser usada. Referencia `cartas` |
 | `origem_id` | `uuid` | Única. Jogada original do DESAFIO DUPLO. Referencia `jogadas` |
-| `codigo_objetivo` | `text` | Objetivo trocado pela MUDANÇA DE PLANOS: `Mais10Min`, `Mais20Min`, `Variedade`, `FimDeSemana`, `AntesDas8`. Nulo: vale o objetivo da carta |
+| `codigo_objetivo` | `text` | Objetivo trocado pela MUDANÇA DE PLANOS: `Mais10Min`, `Mais20Min`, `Variedade`, `FimDeSemana`, `AntesDas8`, `DepoisDas18`. Nulo: vale o objetivo da carta |
 | `duracao_alvo_segundos` | `integer` | Positiva. Fixada no envio para +10 MIN e +20 MIN: o alvo dos tipos sem mínimo próprio |
 | `desafio_id` | `uuid` | Referencia `desafios`. O desafio de onde saem os mínimos por tipo de +10 MIN e +20 MIN (ADR 0097). Nulo: vale só `duracao_alvo_segundos` |
 | `tipo_evitar` | `text` | Fixado no envio para a VARIEDADE |

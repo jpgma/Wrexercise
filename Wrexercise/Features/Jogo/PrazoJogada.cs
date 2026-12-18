@@ -31,6 +31,8 @@ internal static class PrazoJogada
         CodigoCarta.FimDeSemana => enviadaLocal.Date.AddDays(DiasAteODomingoSeguinte(enviadaLocal.DayOfWeek) + 1),
         // Até as 08:00 da segunda manhã depois do envio: sempre há duas manhãs inteiras.
         CodigoCarta.AntesDas8 => enviadaLocal.Date.AddDays(2).AddHours(8),
+        // Até a meia-noite do fim do segundo dia depois do envio: sempre há duas noites inteiras (decisão 0102).
+        CodigoCarta.DepoisDas18 => enviadaLocal.Date.AddDays(3),
         _ => enviadaLocal + Padrao,
     };
 

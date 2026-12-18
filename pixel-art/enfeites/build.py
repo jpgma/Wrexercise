@@ -39,6 +39,7 @@ from desenhados import DESENHOS  # noqa: E402
 
 BASE = AQUI / "fonte" / "base.png"
 BASE_2 = AQUI / "fonte" / "base-2.png"
+BASE_3 = AQUI / "fonte" / "base-3.png"
 ANTIGA = AQUI / "fonte" / "folha.png"
 PUBLICO = AQUI.parents[1] / "Wrexercise/webapp/public/enfeites.png"
 LADO = 40  # célula do atlas: o maior Enfeite tem a altura de um avatar
@@ -76,6 +77,7 @@ ENFEITES = [
     ("craque", 240),  # cones com bola (folha-base 2)
     ("levantador", 260),  # redinha de vôlei (folha-base 2)
     ("faixapreta", 260),  # saco de pancada (folha-base 2)
+    ("notivago", 220),  # morcego num poleiro (folha-base 3, decisão 0102)
 ]
 # Os Enfeites desenhados por código (desenhados.py), logo depois dos da folha: (conquista, ms por quadro).
 DESENHADOS = [
@@ -84,7 +86,8 @@ DESENHADOS = [
     ("estradeiro", 260),  # bicicletário com cadeado
 ]
 
-NA_BASE_1 = 19  # os primeiros de ENFEITES vêm de fonte/base.png; os outros, de fonte/base-2.png
+NA_BASE_1 = 19  # os primeiros de ENFEITES vêm de fonte/base.png; os três seguintes, de fonte/base-2.png
+NA_BASE_2 = 3  # craque, levantador e faixapreta; o último (notivago) vem de fonte/base-3.png
 REGUA = "noturno"  # o poste, que a folha-base 2 repete à esquerda
 
 # Linhas extras, depois dos Enfeites: (nome no atlas, ms, tira, Enfeite de origem, altura do quadro 1 em
@@ -121,6 +124,14 @@ BRILHO = {
     "pesodocorpo": (0, 1),
 }
 GIZ, GIZ_SOMBRA = "#f5f1e8", "#d6d0c0"
+
+# Enfeites que pairam no ar, sem tira: os quadros saem da base, por código. O objeto sobe e desce 1 px, e as
+# linhas de baixo (a sombra no chão) ficam paradas. O valor é a altura da sombra em px da célula. Uma tira
+# em fonte/ (o bater de asas, gerado no ChatGPT) tem prioridade sobre isso.
+FLUTUAR = {
+    "notivago": 3,  # morcego voando
+}
+DESLOCAMENTOS_FLUTUAR = (0, -1, 0, 1)
 
 # A ordem dos quadros da tira (0 a 3), quando o quadro 1 do ChatGPT não combina com os outros: por
 # exemplo, [1, 2, 3, 2] para usar os quadros 2, 3, 4, 3.
@@ -167,10 +178,16 @@ def main():
 
     if BASE.exists() and BASE_2.exists():
         poste = bases[[c for c, _ in ENFEITES].index(REGUA)].getbbox()
-        lidos = recortar_grade(BASE_2, 4, 1, 1 + len(ENFEITES) - NA_BASE_1, LADO, cores,
+        lidos = recortar_grade(BASE_2, 4, 1, 1 + NA_BASE_2, LADO, cores,
                                altura_do_primeiro=poste[3] - poste[1], soltos=True)
         bases = bases[:NA_BASE_1] + lidos[1:]
         print("fonte:", BASE_2.name)
+        if BASE_3.exists():
+            # Duas células: o poste de régua e o morcego.
+            lidos = recortar_grade(BASE_3, 2, 1, 2, LADO, cores,
+                                   altura_do_primeiro=poste[3] - poste[1], soltos=True)
+            bases = bases + lidos[1:]
+            print("fonte:", BASE_3.name)
     else:
         print("sem", BASE_2.name, ": os Enfeites de Futebol, Vôlei e Luta ficam de fora")
     enfeites = ENFEITES[:len(bases)]
@@ -198,6 +215,8 @@ def main():
             quadros = [_deslocar(q, dx, dy) for q in quadros]
             if conquista in PARADO_EMBAIXO:
                 quadros = _fixar_embaixo(quadros, PARADO_EMBAIXO[conquista])
+        elif BASE.exists() and conquista in FLUTUAR:
+            quadros = _fixar_embaixo([_deslocar(base, 0, dy) for dy in DESLOCAMENTOS_FLUTUAR], FLUTUAR[conquista])
         else:
             quadros = [base] * QUADROS
         for coluna, quadro in enumerate(quadros):

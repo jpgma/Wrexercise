@@ -9,8 +9,9 @@ public class CatalogoCartasTests
     [InlineData(CodigoCarta.Mais10Min, new[] { CodigoCarta.Variedade, CodigoCarta.FimDeSemana })]
     [InlineData(CodigoCarta.Variedade, new[] { CodigoCarta.Mais10Min, CodigoCarta.FimDeSemana })]
     [InlineData(CodigoCarta.FimDeSemana, new[] { CodigoCarta.Mais10Min, CodigoCarta.Variedade })]
-    [InlineData(CodigoCarta.Mais20Min, new[] { CodigoCarta.AntesDas8 })]
-    [InlineData(CodigoCarta.AntesDas8, new[] { CodigoCarta.Mais20Min })]
+    [InlineData(CodigoCarta.Mais20Min, new[] { CodigoCarta.AntesDas8, CodigoCarta.DepoisDas18 })]
+    [InlineData(CodigoCarta.AntesDas8, new[] { CodigoCarta.Mais20Min, CodigoCarta.DepoisDas18 })]
+    [InlineData(CodigoCarta.DepoisDas18, new[] { CodigoCarta.Mais20Min, CodigoCarta.AntesDas8 })]
     public void MudancaDePlanos_TrocaDentroDaMesmaFaixa(string codigo, string[] esperados) =>
         Assert.Equal(esperados, CatalogoCartas.GetEquivalentes(codigo));
 
@@ -36,6 +37,9 @@ public class CatalogoCartasTests
     [Theory]
     [InlineData(CodigoCarta.AntesDas8, CodigoCarta.Variedade, true)]
     [InlineData(CodigoCarta.Mais10Min, CodigoCarta.Mais20Min, true)]
+    [InlineData(CodigoCarta.DepoisDas18, CodigoCarta.Variedade, true)]
+    [InlineData(CodigoCarta.DepoisDas18, CodigoCarta.FimDeSemana, true)]
+    [InlineData(CodigoCarta.DepoisDas18, CodigoCarta.AntesDas8, false)]
     [InlineData(CodigoCarta.Variedade, CodigoCarta.Variedade, false)]
     [InlineData(CodigoCarta.Variedade, CodigoCarta.Aposta, false)]
     [InlineData(CodigoCarta.PrazoExtra, CodigoCarta.Aposta, false)]

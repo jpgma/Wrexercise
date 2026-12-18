@@ -356,6 +356,39 @@ public sealed class JogadasRoutesTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task DepoisDas18_TreinoDaTarde_ForaDaJanela_NaoFalha()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        var carta = await JogoTestes.ComprarAsync(ana, CodigoCarta.DepoisDas18);
+        var jogadaId = await JogarAsync(ana, grupoId, carta.Id, bia.Id);
+        Assert.Equal(HttpStatusCode.NoContent, (await PutRespostaAsync(bia, jogadaId, "Aceita")).StatusCode);
+        var atividade = await PostAtividadeAsync(bia, grupoId);
+
+        // O prazo é 24:00 do segundo dia depois do envio: enviada e aceita às 10:00 do dia do envio, treino às 15:00.
+        await _host.ExecuteAsync(
+            $"UPDATE jogadas SET enviada_em = expira_em - interval '62 hours', respondida_em = expira_em - interval '61 hours 50 minutes' WHERE id = '{jogadaId}'");
+        await _host.ExecuteAsync(
+            $"UPDATE atividades SET started_at = (SELECT expira_em - interval '57 hours' FROM jogadas WHERE id = '{jogadaId}') WHERE id = '{atividade.Id}'");
+
+        // Decisão 0102: o treino da tarde está fora da janela da DEPOIS DAS 18. Não conta nem faz falhar.
+        Assert.Equal(SituacaoJogada.Aceita, Assert.Single(await GetJogadasAsync(bia, grupoId)).Situacao);
+        Assert.Equal(0, (await GetEnergiaAsync(bia)).FadigaRestante);
+    }
+
+    [Fact]
+    public async Task DepoisDas18_NaoSeFundeComAntesDas8()
+    {
+        var (ana, bia, grupoId) = await CriarParAsync();
+        var noite = await JogoTestes.ComprarAsync(ana, CodigoCarta.DepoisDas18);
+        var manha = await JogoTestes.ComprarAsync(ana, CodigoCarta.AntesDas8);
+
+        await ApiTestHost.AssertProblemAsync(
+            await PostJogadaAsync(ana, grupoId, noite.Id, bia.Id, manha.Id),
+            HttpStatusCode.BadRequest,
+            "FUSAO_INVALIDA");
+    }
+
+    [Fact]
     public async Task CartaSemResposta_BloqueiaTreinoNovoEmQualquerGrupo()
     {
         var (ana, bia, grupoId) = await CriarParAsync();

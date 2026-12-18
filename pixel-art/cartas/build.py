@@ -32,6 +32,7 @@ from pixelstudio import Sprite  # noqa: E402
 FONTE = AQUI / "fonte" / "icones.png"
 FONTE_GLOBAIS = AQUI / "fonte" / "todo-mundo.png"
 FONTE_IMITA_EU = AQUI / "fonte" / "imita-eu.png"  # decisão 0094; ver prompts-gemini.md
+FONTE_DEPOIS_DAS_18 = AQUI / "fonte" / "depois-das-18.png"  # decisão 0102; ver prompts-gemini.md
 LADO = 32  # tamanho final de cada ícone
 
 TINTA = "#14161f"  # contorno
@@ -217,6 +218,28 @@ def antes_das_8():
     for x in range(2, 14):
         if x % 4 < 3:
             s.px(x, 13, CINZA)
+    return s
+
+
+def depois_das_18():
+    """Lua minguante sobre a silhueta da cidade, com janelas acesas: treino à noite (decisão 0102)."""
+    import math
+
+    s = icone()
+    # Lua: um disco amarelo com uma mordida deslocada para cima e para a direita.
+    for y in range(16):
+        for x in range(16):
+            if math.hypot(x - 8.0, y - 5.5) <= 4.6 and math.hypot(x - 10.2, y - 4.4) > 3.5:
+                s.px(x, y, AMARELO if x + y < 13 else AMARELO_ESCURO)
+    # Cidade: três blocos de alturas diferentes.
+    s.rect(0, 10, 4, 14, VIOLETA_ESCURO)
+    s.rect(5, 8, 9, 14, VIOLETA)
+    s.rect(10, 11, 15, 14, VIOLETA_ESCURO)
+    s.outline(TINTA, where="outside")
+    for x, y in [(2, 12), (7, 10), (12, 13)]:  # janelas acesas
+        s.px(x, y, AMARELO)
+    for x, y in [(2, 2), (14, 4)]:  # estrelas
+        s.px(x, y, GIZ)
     return s
 
 
@@ -428,6 +451,17 @@ else:
     imita_eu().save_png(str(AQUI / "saida" / "carta-imitaeu.png"), scale=LADO // 16)
     imita_eu().preview(str(AQUI / "preview" / "carta-imitaeu-8x.png"), scale=16, bg="#f5f1e8", labels=False)
 globais["carta-imitaeu"] = imita_eu
+
+# A DEPOIS DAS 18 (decisão 0102) tem o ícone gerado no ChatGPT, fora da grade 3×3; sem ele, sai do desenho deste script.
+if FONTE_DEPOIS_DAS_18.exists():
+    cores = cores_do_script(globals(), Sprite(1, 1, palette="wrexercise").palette)
+    for imagem in recortar_grade(FONTE_DEPOIS_DAS_18, 1, 1, 1, LADO, cores, na_base=False):
+        imagem.save(AQUI / "saida" / "carta-depoisdas18.png")
+    print("fonte:", FONTE_DEPOIS_DAS_18.name)
+else:
+    depois_das_18().save_png(str(AQUI / "saida" / "carta-depoisdas18.png"), scale=LADO // 16)
+depois_das_18().preview(str(AQUI / "preview" / "carta-depoisdas18-8x.png"), scale=16, bg="#f5f1e8", labels=False)
+globais["carta-depoisdas18"] = depois_das_18
 
 # As cartas da decisão 0093 não estão na fonte gerada: saem do desenho deste script.
 novas = {"carta-vocevaide": voce_vai_de, "carta-contraproposta": contraproposta}

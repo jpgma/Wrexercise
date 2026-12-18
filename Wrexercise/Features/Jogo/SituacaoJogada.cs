@@ -258,7 +258,8 @@ internal static class ObjetivoCarta
     /// <summary>
     /// A janela da carta (decisão 0086): se o momento do treino permite cumprir o objetivo. Um treino fora dela não
     /// é o próximo treino: não conta nem faz falhar. A ANTES DAS 8 pede um treino que comece antes das 08:00, e a
-    /// FIM DE SEMANA, um treino no sábado ou no domingo. As outras cartas aceitam qualquer treino. Na Fusão, o treino
+    /// FIM DE SEMANA, um treino no sábado ou no domingo; a DEPOIS DAS 18, um treino que comece a partir das 18:00
+    /// (decisão 0102). As outras cartas aceitam qualquer treino. Na Fusão, o treino
     /// precisa estar na janela das duas cartas.
     /// </summary>
     public static bool IsNaJanela(JogadaEstado jogada, AtividadeJogada atividade) =>
@@ -268,6 +269,7 @@ internal static class ObjetivoCarta
     private static bool IsNaJanela(string codigo, AtividadeJogada atividade) => codigo switch
     {
         CodigoCarta.AntesDas8 => atividade.InicioLocal.Hour < 8,
+        CodigoCarta.DepoisDas18 => atividade.InicioLocal.Hour >= 18,
         CodigoCarta.FimDeSemana => atividade.InicioLocal.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday,
         _ => true,
     };
@@ -287,6 +289,9 @@ internal static class ObjetivoCarta
         CodigoCarta.AntesDas8 => IsProximoTreino(jogada)
             ? atividade.InicioLocal.AddSeconds(atividade.DuracaoSegundos) <= atividade.InicioLocal.Date.AddHours(8)
             : atividade.InicioLocal.Hour < 8,
+        // Decisão 0102: começa a partir das 18:00 e termina até a meia-noite do dia em que começou.
+        CodigoCarta.DepoisDas18 => atividade.InicioLocal.Hour >= 18
+            && atividade.InicioLocal.AddSeconds(atividade.DuracaoSegundos) <= atividade.InicioLocal.Date.AddDays(1),
         // Decisão 0093: o próximo treino é do tipo escolhido.
         CodigoCarta.VoceVaiDe => atividade.Tipo == jogada.TipoAtividade,
         _ => false,

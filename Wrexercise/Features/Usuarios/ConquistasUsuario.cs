@@ -16,7 +16,8 @@ internal readonly record struct EstatisticasConquistas(
     int DesafiosCompletos = 0,
     IReadOnlyDictionary<string, int>? TreinosPorTipo = null,
     int DiasComTreino = 0,
-    IReadOnlyDictionary<string, int>? MetrosPorTipo = null);
+    IReadOnlyDictionary<string, int>? MetrosPorTipo = null,
+    int TreinosNotivagos = 0);
 
 /// <summary>Conquistas são só reconhecimento: calculadas na leitura, sem efeito na classificação.</summary>
 internal static class ConquistasUsuario
@@ -24,15 +25,18 @@ internal static class ConquistasUsuario
     public const string DesafioCompleto = "DesafioCompleto";
     public const string Madrugador = "Madrugador";
     public const string Noturno = "Noturno";
+    public const string Notivago = "Notivago";
     public const string FimDeSemana = "FimDeSemana";
     public const string Ecletico = "Ecletico";
 
     public const int TreinosMadrugador = 10;
     public const int TreinosNoturno = 10;
+    public const int TreinosNotivago = 10;
     public const int TreinosDeFimDeSemana = 10;
     public const int TreinosPorTipoMarco = 10;
     public const int TiposEcletico = 5;
     public const int HoraNoturno = 20;
+    public const int HoraNotivago = 22;
 
     /// <summary>
     /// A partir deste dia, as medalhas contam dias com treino, não atividades (decisão 0040): dividir um
@@ -153,6 +157,14 @@ internal static class ConquistasUsuario
             estatisticas.TreinosNoturnos,
             TreinosNoturno,
             ($"treino a partir das {HoraNoturno}h", $"treinos a partir das {HoraNoturno}h")));
+
+        conquistas.Add(Criar(
+            Notivago,
+            "Notívago",
+            $"{TreinosNotivago} treinos verificados a partir das {HoraNotivago}h",
+            estatisticas.TreinosNotivagos,
+            TreinosNotivago,
+            ($"treino a partir das {HoraNotivago}h", $"treinos a partir das {HoraNotivago}h")));
 
         conquistas.Add(Criar(
             FimDeSemana,

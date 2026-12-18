@@ -24,7 +24,7 @@ type TreinoPostado = {
 
 /**
  * O Enfeite bloqueado de que este treino mais aproxima a pessoa, para a tela de "registrado". Só as
- * conquistas que contam por atividade: o tipo, o fim de semana, antes das 7h e a partir das 20h. As
+ * conquistas que contam por atividade: o tipo, o fim de semana, antes das 7h, a partir das 20h e a partir das 22h. As
  * conquistas só contam treino verificado, então o texto diz "quando o grupo verificar". É uma
  * orientação, com o fuso do aparelho; o Perfil mostra a contagem real.
  */
@@ -40,6 +40,7 @@ function getAvanco(
     dia === 0 || dia === 6 ? "FimDeSemana" : undefined,
     hora < 7 ? "Madrugador" : undefined,
     hora >= 20 ? "Noturno" : undefined,
+    hora >= 22 ? "Notivago" : undefined,
   ];
   const [maisPerto] = bloqueados
     .filter((e) => conquistas.includes(e.conquista))

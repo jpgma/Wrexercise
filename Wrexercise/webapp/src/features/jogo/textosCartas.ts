@@ -21,6 +21,7 @@ export const objetivoCurto: Record<CodigoProvocacao, string> = {
   Variedade: "Treino de outro tipo",
   FimDeSemana: "Treino no fim de semana",
   AntesDas8: "Treino antes das 8h",
+  DepoisDas18: "Treino depois das 18h",
   VoceVaiDe: "Treino do tipo escolhido",
 };
 
@@ -34,7 +35,8 @@ const BonusFusaoPorCento = 20;
 
 /**
  * Duas Provocações diferentes podem ser jogadas juntas, numa Fusão (decisão 0070). VOCÊ VAI DE… e
- * VARIEDADE se contradizem e não se fundem (decisão 0093).
+ * VARIEDADE se contradizem e não se fundem (decisão 0093); ANTES DAS 8 e DEPOIS DAS 18 também não
+ * (decisão 0102).
  */
 export function podeFundir(a: Carta, b: Carta): boolean {
   const par = [a.codigo, b.codigo];
@@ -42,7 +44,8 @@ export function podeFundir(a: Carta, b: Carta): boolean {
     a.tipo === "Provocacao" &&
     b.tipo === "Provocacao" &&
     a.codigo !== b.codigo &&
-    !(par.includes("VoceVaiDe") && par.includes("Variedade"))
+    !(par.includes("VoceVaiDe") && par.includes("Variedade")) &&
+    !(par.includes("AntesDas8") && par.includes("DepoisDas18"))
   );
 }
 
@@ -74,6 +77,7 @@ function partesDaFusao(
     tipo: string;
     dia: string;
     hora: string;
+    noite: string;
   },
 ): string[] {
   const partes: string[] = [];
@@ -82,6 +86,7 @@ function partesDaFusao(
   if (codigos.includes("Variedade")) partes.push(textos.tipo);
   if (codigos.includes("FimDeSemana")) partes.push(textos.dia);
   if (codigos.includes("AntesDas8")) partes.push(textos.hora);
+  if (codigos.includes("DepoisDas18")) partes.push(textos.noite);
   return partes;
 }
 
@@ -96,6 +101,7 @@ export function getEfeitoFusao(a: Carta, b: Carta): string {
     tipo: "de outro tipo",
     dia: "no fim de semana",
     hora: "terminado até as 8h",
+    noite: "depois das 18h, até a meia-noite",
   });
   return `FUSÃO · ${getPremioFusao(a, b)} EN: um mesmo treino ${partes.join(" e ")}.`;
 }
@@ -166,6 +172,7 @@ function getObjetivoDe(dados: DadosObjetivo): string {
       tipo: outroTipo,
       dia: "no sábado ou no domingo",
       hora: "que termine até as 8h",
+      noite: "que comece depois das 18h e termine até a meia-noite",
     });
     return `Um mesmo treino ${partes.join(" e ")}`;
   }
@@ -181,6 +188,8 @@ function getObjetivoDe(dados: DadosObjetivo): string {
       return "Um treino no sábado ou no domingo";
     case "AntesDas8":
       return "Um treino que termine até as 8h";
+    case "DepoisDas18":
+      return "Um treino que comece depois das 18h e termine até a meia-noite";
     case "VoceVaiDe":
       return `Um treino ${escolhido}`;
   }
@@ -210,10 +219,14 @@ export function getObjetivoCurto(jogada: Jogada): string {
  */
 export function getVez(codigos: CodigoCarta[]): string {
   const cedo = codigos.includes("AntesDas8");
+  const noite = codigos.includes("DepoisDas18");
   const fimDeSemana = codigos.includes("FimDeSemana");
   if (cedo && fimDeSemana)
     return "o próximo treino no sábado ou no domingo que começar antes das 8h";
+  if (noite && fimDeSemana)
+    return "o próximo treino no sábado ou no domingo que começar depois das 18h";
   if (cedo) return "o próximo treino que começar antes das 8h";
+  if (noite) return "o próximo treino que começar depois das 18h";
   if (fimDeSemana) return "o próximo treino no sábado ou no domingo";
   return "o próximo treino";
 }

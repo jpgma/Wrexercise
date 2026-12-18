@@ -30,8 +30,8 @@ public sealed class LojaRoutesTests : IAsyncLifetime
 
         var loja = await JogoTestes.GetLojaAsync(ana);
 
-        Assert.Equal(13, loja.Catalogo.Count);
-        Assert.Equal(6, loja.Catalogo.Count(c => c.Tipo == TipoCarta.Provocacao));
+        Assert.Equal(14, loja.Catalogo.Count);
+        Assert.Equal(7, loja.Catalogo.Count(c => c.Tipo == TipoCarta.Provocacao));
         Assert.Equal(5, loja.Catalogo.Count(c => c.Tipo == TipoCarta.Resposta));
         Assert.Equal(2, loja.Catalogo.Count(c => c.Tipo == TipoCarta.Global));
         Assert.Equal(LimitesJogada.CartasNaMao, loja.LimiteMao);

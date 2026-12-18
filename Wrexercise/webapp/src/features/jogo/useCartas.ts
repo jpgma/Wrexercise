@@ -9,6 +9,8 @@ export type CodigoProvocacao =
   | "Variedade"
   | "FimDeSemana"
   | "AntesDas8"
+  /** Um treino que começa a partir das 18h e termina até a meia-noite (decisão 0102). */
+  | "DepoisDas18"
   /** Quem joga escolhe o tipo do próximo treino (decisão 0093). */
   | "VoceVaiDe";
 

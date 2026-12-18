@@ -32,6 +32,12 @@ public class PrazoJogadaTests
     public void AntesDas8_SempreTemDuasManhas(int hora) =>
         Assert.Equal(Em(2, 8), PrazoJogada.Calcular(CodigoCarta.AntesDas8, Em(0, hora)));
 
+    [Theory]
+    [InlineData(6)]
+    [InlineData(23)]
+    public void DepoisDas18_SempreTemDuasNoitesInteiras(int hora) =>
+        Assert.Equal(Em(3, 0), PrazoJogada.Calcular(CodigoCarta.DepoisDas18, Em(0, hora)));
+
     [Fact]
     public void Mudanca_ParaFimDeSemana_EstendeAteODomingo() =>
         Assert.Equal(

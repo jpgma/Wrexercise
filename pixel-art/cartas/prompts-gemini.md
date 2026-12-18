@@ -228,6 +228,24 @@ As peças da carta Global (decisão 0091) foram geradas no ChatGPT, numa convers
   #FF00FF background filling the whole image.
   ```
 
+## DEPOIS DAS 18 (ChatGPT)
+
+O ícone da DEPOIS DAS 18 (decisão 0102) é o par noturno da ANTES DAS 8: uma lua sobre a cidade. Salve a imagem em `fonte/depois-das-18.png` e rode `python build.py`: ele a reduz como o TODO MUNDO e grava `saida/carta-depoisdas18.png`. Copie esse arquivo para `Wrexercise/webapp/public/`. Sem a fonte, o ícone sai do desenho de 16 × 16 do `build.py` (`depois_das_18`).
+
+Na mesma conversa, anexe como referência `carta-antesdas8.png` e `carta-todomundo.png` (de `Wrexercise/webapp/public/`), ampliados 16× com vizinho mais próximo sobre branco.
+
+```text
+Create an image: ONE pixel-art icon in exactly the same style as these two attached reference icons
+(32x32 icons drawn on a 16x16 grid, shown enlarged 16x). Subject: "DEPOIS DAS 18" (after 6 pm), the
+night counterpart of the first reference (a sun rising): a yellow #ffd34e crescent moon rising over
+a dark violet #4b35a6 city skyline silhouette with two tiny lit windows in yellow, and two small
+chalk #f5f1e8 stars. Bold 1px dark outline #14161f, flat 2-tone shading, light from the top left,
+every pixel a perfect square block, no anti-aliasing, no gradients, no text. Put the icon centered on
+a solid flat magenta #FF00FF background filling the whole image.
+```
+
+O ChatGPT devolve duas opções: escolha a que tem a silhueta mais limpa (a outra veio com uma linha solta no horizonte). Conferência: lê em 32 px sobre o giz `#f5f1e8`; as estrelas em giz somem sobre giz, e é esperado.
+
 ## IMITA EU! (ChatGPT)
 
 O ícone do IMITA EU! (decisão 0094) ainda sai do desenho de 16 × 16 do `build.py`: dois atletas fazendo o mesmo muque, com um flash entre eles. Para trocar pela arte gerada, salve a imagem em `fonte/imita-eu.png` e rode `python build.py`: ele a reduz como o TODO MUNDO e grava `saida/carta-imitaeu.png`. Copie esse arquivo para `Wrexercise/webapp/public/`.

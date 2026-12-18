@@ -47,10 +47,20 @@ function terminaAte8(treino: TreinoPrevisto): boolean {
   );
 }
 
+/** O treino termina até a meia-noite do dia em que começou (decisão 0102). */
+function terminaAteMeiaNoite(treino: TreinoPrevisto): boolean {
+  const limite = new Date(treino.inicio);
+  limite.setHours(24, 0, 0, 0);
+  return (
+    treino.inicio.getTime() + treino.duracaoSegundos * 1000 <= limite.getTime()
+  );
+}
+
 /**
  * Por que o treino está fora da janela da carta (decisão 0086), ou `null` se está dentro. A ANTES
- * DAS 8 só olha treinos que começam antes das 8h, e a FIM DE SEMANA, treinos no sábado ou no
- * domingo. Na Fusão, o treino precisa estar na janela das duas cartas.
+ * DAS 8 só olha treinos que começam antes das 8h, a DEPOIS DAS 18, treinos que começam a partir das
+ * 18h, e a FIM DE SEMANA, treinos no sábado ou no domingo. Na Fusão, o treino precisa estar na
+ * janela das duas cartas.
  */
 function getForaDaJanela(
   codigos: CodigoCarta[],
@@ -58,6 +68,8 @@ function getForaDaJanela(
 ): string | null {
   if (codigos.includes("AntesDas8") && treino.inicio.getHours() >= 8)
     return "começa depois das 8h";
+  if (codigos.includes("DepoisDas18") && treino.inicio.getHours() < 18)
+    return "começa antes das 18h";
   const dia = treino.inicio.getDay();
   if (codigos.includes("FimDeSemana") && dia !== 0 && dia !== 6)
     return "não é no fim de semana";
@@ -149,6 +161,8 @@ export function getAvisoCarta(
     return naoCumpre("não é no fim de semana");
   if (codigos.includes("AntesDas8") && !terminaAte8(treino))
     return naoCumpre("não termina até as 8h");
+  if (codigos.includes("DepoisDas18") && !terminaAteMeiaNoite(treino))
+    return naoCumpre("não termina até a meia-noite");
 
   const alvo = descreverAlvo(jogada, treino.tipo);
   if (alvo && treino.duracaoSegundos < alvo.segundos) {
@@ -195,6 +209,8 @@ export function getAvisoCartaAoComecar(
   if (jogada.cartaFusao) codigos.push(jogada.cartaFusao.codigo);
   const lembretes: string[] = [];
   if (codigos.includes("AntesDas8")) lembretes.push("termine até as 8h");
+  if (codigos.includes("DepoisDas18"))
+    lembretes.push("termine até a meia-noite");
   const alvo = descreverAlvo(jogada, treino.tipo);
   if (alvo) {
     lembretes.push(

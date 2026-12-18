@@ -40,6 +40,7 @@ internal static class ConquistasDoUsuario
         var porTipo = new Dictionary<string, int>();
         var antesDas7 = 0;
         var noturnos = 0;
+        var notivagos = 0;
         var fimDeSemana = 0;
 
         await using (var command = new NpgsqlCommand($"""
@@ -47,6 +48,7 @@ internal static class ConquistasDoUsuario
                 count(*)::int,
                 count(*) FILTER (WHERE (a.started_at AT TIME ZONE g.fuso_horario)::time < time '07:00')::int,
                 count(*) FILTER (WHERE (a.started_at AT TIME ZONE g.fuso_horario)::time >= time '{ConquistasUsuario.HoraNoturno}:00')::int,
+                count(*) FILTER (WHERE (a.started_at AT TIME ZONE g.fuso_horario)::time >= time '{ConquistasUsuario.HoraNotivago}:00')::int,
                 count(*) FILTER (WHERE extract(isodow FROM a.started_at AT TIME ZONE g.fuso_horario) >= 6)::int
             FROM atividades a
             JOIN grupos g ON g.id = a.grupo_id
@@ -61,7 +63,8 @@ internal static class ConquistasDoUsuario
                 porTipo[reader.GetString(0)] = reader.GetInt32(1);
                 antesDas7 += reader.GetInt32(2);
                 noturnos += reader.GetInt32(3);
-                fimDeSemana += reader.GetInt32(4);
+                notivagos += reader.GetInt32(4);
+                fimDeSemana += reader.GetInt32(5);
             }
         }
 
@@ -111,6 +114,7 @@ internal static class ConquistasDoUsuario
             desafios.Count(d => d.IsConcluido()),
             porTipo,
             diasComTreino,
-            metrosPorTipo);
+            metrosPorTipo,
+            notivagos);
     }
 }

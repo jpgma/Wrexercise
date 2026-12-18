@@ -27,7 +27,7 @@ public sealed class TodoMundoFlagTests : IAsyncLifetime
 
         var loja = await JogoTestes.GetLojaAsync(ana);
 
-        Assert.Equal(12, loja.Catalogo.Count);
+        Assert.Equal(13, loja.Catalogo.Count);
         Assert.DoesNotContain(loja.Catalogo, c => c.Codigo == CodigoCarta.TodoMundo);
         Assert.Contains(loja.Catalogo, c => c.Codigo == CodigoCarta.ImitaEu);
     }

@@ -20,6 +20,9 @@ internal static class CodigoCarta
     public const string FimDeSemana = "FimDeSemana";
     public const string AntesDas8 = "AntesDas8";
 
+    /// <summary>Um treino que começa a partir das 18h e termina até a meia-noite (decisão 0102).</summary>
+    public const string DepoisDas18 = "DepoisDas18";
+
     /// <summary>Quem joga escolhe o tipo do próximo treino de quem recebe (decisão 0093).</summary>
     public const string VoceVaiDe = "VoceVaiDe";
     public const string DesafioDuplo = "DesafioDuplo";
@@ -55,6 +58,8 @@ internal static class CatalogoCartas
             "Um treino no sábado ou no domingo."),
         new(CodigoCarta.AntesDas8, "ANTES DAS 8", TipoCarta.Provocacao, 40,
             "Um treino que termine até as 8h."),
+        new(CodigoCarta.DepoisDas18, "DEPOIS DAS 18", TipoCarta.Provocacao, 40,
+            "Um treino que comece depois das 18h e termine até a meia-noite."),
         new(CodigoCarta.VoceVaiDe, "VOCÊ VAI DE…", TipoCarta.Provocacao, 50,
             "Você escolhe o tipo do próximo treino do colega."),
         new(CodigoCarta.DesafioDuplo, "DESAFIO DUPLO", TipoCarta.Resposta, 40,
@@ -85,10 +90,14 @@ internal static class CatalogoCartas
     public const int BonusFusaoPorCento = 20;
 
     /// <summary>Uma Fusão junta duas Provocações diferentes numa Jogada só (decisão 0070).</summary>
-    /// <remarks>VOCÊ VAI DE… e VARIEDADE se contradizem e não se fundem (decisão 0093).</remarks>
+    /// <remarks>
+    /// VOCÊ VAI DE… e VARIEDADE se contradizem e não se fundem (decisão 0093). ANTES DAS 8 e DEPOIS DAS 18 também
+    /// não: nenhum treino cabe nas duas janelas (decisão 0102).
+    /// </remarks>
     public static bool PodeFundir(Carta a, Carta b) =>
         a.Tipo == TipoCarta.Provocacao && b.Tipo == TipoCarta.Provocacao && a.Codigo != b.Codigo
-        && !(IsPar(a, b, CodigoCarta.VoceVaiDe, CodigoCarta.Variedade));
+        && !(IsPar(a, b, CodigoCarta.VoceVaiDe, CodigoCarta.Variedade))
+        && !(IsPar(a, b, CodigoCarta.AntesDas8, CodigoCarta.DepoisDas18));
 
     private static bool IsPar(Carta a, Carta b, string x, string y) =>
         (a.Codigo == x && b.Codigo == y) || (a.Codigo == y && b.Codigo == x);
@@ -124,8 +133,9 @@ internal static class CatalogoCartas
         CodigoCarta.Mais10Min => [CodigoCarta.Variedade, CodigoCarta.FimDeSemana],
         CodigoCarta.Variedade => [CodigoCarta.Mais10Min, CodigoCarta.FimDeSemana],
         CodigoCarta.FimDeSemana => [CodigoCarta.Mais10Min, CodigoCarta.Variedade],
-        CodigoCarta.Mais20Min => [CodigoCarta.AntesDas8],
-        CodigoCarta.AntesDas8 => [CodigoCarta.Mais20Min],
+        CodigoCarta.Mais20Min => [CodigoCarta.AntesDas8, CodigoCarta.DepoisDas18],
+        CodigoCarta.AntesDas8 => [CodigoCarta.Mais20Min, CodigoCarta.DepoisDas18],
+        CodigoCarta.DepoisDas18 => [CodigoCarta.Mais20Min, CodigoCarta.AntesDas8],
         _ => [],
     };
 

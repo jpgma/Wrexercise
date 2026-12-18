@@ -449,6 +449,64 @@ public class ProximoTreinoTests
                 [Atividade(dia: 23, hora: 19, registro: 4), Atividade(dia: 24, hora: 18, registro: 27)],
                 Prazo.AddMinutes(1)));
 
+    // Decisão 0102: a DEPOIS DAS 18 olha treinos que começam a partir das 18h e pede o fim até a meia-noite.
+
+    [Fact]
+    public void DepoisDas18_TreinoDaTarde_NaoContaNemFalha()
+    {
+        var (situacao, falhouEm) = SituacaoJogada.Avaliar(
+            Jogada(CodigoCarta.DepoisDas18), [Atividade(dia: 24, hora: 15)], Em(24, 17));
+
+        Assert.Equal(SituacaoJogada.Aceita, situacao);
+        Assert.Null(falhouEm);
+    }
+
+    [Theory]
+    [InlineData(18, 0, 3600, SituacaoJogada.Concluida)]
+    [InlineData(22, 30, 5400, SituacaoJogada.Concluida)] // termina às 00:00 em ponto
+    [InlineData(23, 30, 3600, SituacaoJogada.Falhou)] // atravessa a meia-noite
+    public void DepoisDas18_FimAteAMeiaNoite(int hora, int minuto, int duracao, string esperada) =>
+        Assert.Equal(
+            esperada,
+            SituacaoJogada.Calcular(
+                Jogada(CodigoCarta.DepoisDas18),
+                [Atividade(dia: 24, hora: hora, minuto: minuto, duracao: duracao)],
+                Em(25, 12)));
+
+    [Fact]
+    public void DepoisDas18_TardeEDepoisNoite_Concluida() =>
+        Assert.Equal(
+            SituacaoJogada.Concluida,
+            SituacaoJogada.Calcular(
+                Jogada(CodigoCarta.DepoisDas18),
+                [Atividade(dia: 24, hora: 10, registro: 20), Atividade(dia: 24, hora: 19, registro: 28)],
+                Em(24, 21)));
+
+    [Fact]
+    public void DepoisDas18_SoTreinosForaDaJanela_ExpiraNoPrazo() =>
+        Assert.Equal(
+            SituacaoJogada.Expirada,
+            SituacaoJogada.Calcular(
+                Jogada(CodigoCarta.DepoisDas18, prazo: Em(26, 0)),
+                [Atividade(dia: 24, hora: 8, registro: 20), Atividade(dia: 25, hora: 12, registro: 44)],
+                Em(26, 0).AddMinutes(1)));
+
+    [Fact]
+    public void Fusao_DepoisDas18EFimDeSemana_SoSabadoOuDomingoAPartirDas18()
+    {
+        var jogada = Jogada(CodigoCarta.FimDeSemana, fusao: CodigoCarta.DepoisDas18, prazo: FimDoDomingo);
+        List<AtividadeJogada> fora =
+        [
+            Atividade(dia: 24, hora: 19, registro: 20), // quarta à noite: fora do fim de semana
+            Atividade(dia: 28, hora: 10, registro: 120), // sábado de manhã: fora da DEPOIS DAS 18
+        ];
+
+        Assert.Equal(SituacaoJogada.Aceita, SituacaoJogada.Calcular(jogada, fora, Em(28, 12)));
+        Assert.Equal(
+            SituacaoJogada.Concluida,
+            SituacaoJogada.Calcular(jogada, [.. fora, Atividade(dia: 29, hora: 19, registro: 150)], Em(29, 21)));
+    }
+
     [Fact]
     public void FimDeSemana_TreinosNaSemana_NaoFalham_EOSabadoDecide()
     {
