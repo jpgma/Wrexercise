@@ -27,7 +27,7 @@ O Perfil mostrava o gráfico de barras "Consistência semanal": quantos dias a p
 - Hoje vem do fuso dos grupos da pessoa, como antes: com fusos diferentes, vale o primeiro a virar o dia; sem grupo, o UTC. O dia de cada atividade é o do fuso do grupo dela.
 - Contam as atividades em qualquer situação menos `Rejeitada`, `Anulada` e `EmAndamento`. O dia é `verificado` quando tem pelo menos uma atividade `Verificada`.
 - `diasSeguidos` (`SequenciaDias`, regra pura): os dias seguidos com treino, para trás a partir de hoje; se hoje ainda não teve treino, a partir de ontem. Pode começar antes da grade.
-- Na interface: "Calendário de treinos", "N dias seguidos", "Sem sequência agora" e a legenda "Verificado", "Aguardando avaliação", "Dias seguidos". A faixa aparece a partir de 2 dias e fecha no fim de cada linha da semana; o fogo fica no último dia da sequência, mesmo com 1 dia. O pendente também tem a borda tracejada, para não depender só da cor.
+- Na interface: "Calendário de treinos", "N dias seguidos", "Sem sequência agora" e a legenda "Verificado", "Aguardando avaliação", "Dias seguidos". A faixa aparece a partir de 2 dias e fecha no fim de cada linha da semana; o fogo fica no último dia da sequência, mesmo com 1 dia. O pendente também tem a borda tracejada, para não depender só da cor, e um fundo opaco, para não sumir sobre a faixa. A faixa usa o token `streak`: o `warning-soft` no tema claro e um âmbar mais quente no escuro, onde o `warning-soft` ficava marrom-oliva.
 - O cartão "melhor sequência de semanas" continua: é outra medida (semanas com a meta cumprida num desafio).
 
 ## Impacto

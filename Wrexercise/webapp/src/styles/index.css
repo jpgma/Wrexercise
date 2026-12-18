@@ -129,6 +129,7 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-on-warning-soft: var(--on-warning-soft);
+  --color-streak: var(--streak);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-on-info-soft: var(--on-info-soft);
@@ -206,6 +207,8 @@
   --warning: #a86a0a;
   --warning-soft: #fff2c8;
   --on-warning-soft: #6e4a00;
+  /* Faixa dos dias seguidos no calendário do Perfil. */
+  --streak: var(--warning-soft);
   --info: #6446d6;
   --info-soft: #ece6ff;
   --on-info-soft: #4b2fb0;
@@ -263,6 +266,8 @@
     --warning: #f0b54a;
     --warning-soft: #45391f;
     --on-warning-soft: #ffe19a;
+    /* O warning-soft escuro fica marrom-oliva atrás do coral: um âmbar mais quente lembra o fogo. */
+    --streak: #7a4a17;
     --info: #9c82f5;
     --info-soft: #3a3366;
     --on-info-soft: #d6ccff;

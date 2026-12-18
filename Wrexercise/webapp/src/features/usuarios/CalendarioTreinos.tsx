@@ -116,7 +116,7 @@ export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
               {ligado && (
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-y-0 bg-warning-soft ${
+                  className={`absolute inset-y-0 bg-streak ${
                     ligaAntes ? "left-0" : "left-0.5 rounded-l-lg"
                   } ${ligaDepois ? "right-0" : "right-0.5 rounded-r-lg"}`}
                 />
@@ -127,7 +127,7 @@ export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
                   treinou
                     ? verificado
                       ? "border-2 border-outline bg-primary text-on-primary"
-                      : "border-2 border-dashed border-outline bg-primary/35 text-foreground"
+                      : "border-2 border-dashed border-outline bg-surface bg-linear-to-r from-primary/35 to-primary/35 text-foreground"
                     : eHoje
                       ? "border-2 border-dashed border-muted text-foreground"
                       : futuro
@@ -156,11 +156,11 @@ export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
           Verificado
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3.5 shrink-0 rounded-[3px] border border-dashed border-outline bg-primary/35" />
+          <span className="size-3.5 shrink-0 rounded-[3px] border border-dashed border-outline bg-surface bg-linear-to-r from-primary/35 to-primary/35" />
           Aguardando avaliação
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3.5 w-6 shrink-0 rounded-[3px] bg-warning-soft" />
+          <span className="h-3.5 w-6 shrink-0 rounded-[3px] bg-streak" />
           Dias seguidos
         </span>
       </p>
