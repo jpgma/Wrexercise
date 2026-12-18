@@ -124,8 +124,10 @@ public sealed class UsuariosRoutesTests : IAsyncLifetime
 
         Assert.Equal(12, perfil!.TotalTreinos);
         Assert.Equal(12 * 3600, perfil.TotalSegundos);
-        Assert.Equal(8, perfil.Semanas.Count);
-        Assert.Equal(12, perfil.Semanas.Sum(s => s.SessoesVerificadas));
+        // Doze treinos no mesmo dia, em dois grupos: um dia só no calendário.
+        var hoje = Assert.Single(perfil.Calendario.Dias);
+        Assert.Equal((perfil.Calendario.Hoje, true), (hoje.Data, hoje.Verificado));
+        Assert.Equal(1, perfil.Calendario.DiasSeguidos);
 
         // As medalhas contam dias com treino em cada grupo: hoje, nos dois grupos, são 2. A medalha de bronze
         // aparece bloqueada, com o progresso; a de prata e a de ouro ainda não aparecem.
@@ -167,11 +169,13 @@ public sealed class UsuariosRoutesTests : IAsyncLifetime
     [Theory]
     [InlineData("Pacific/Kiritimati")] // UTC+14
     [InlineData("Pacific/Pago_Pago")] // UTC−11
-    public async Task MeuPerfil_SemanasComecamNaSegunda_NoFusoDoGrupo(string fusoHorario)
+    public async Task MeuPerfil_CalendarioComecaNaSegunda_NoFusoDoGrupo(string fusoHorario)
     {
         var ana = await _host.CreateUsuarioAsync("Ana");
         var grupoId = await _host.CreateGrupoAsync(ana);
         await _host.ExecuteAsync($"UPDATE grupos SET fuso_horario = '{fusoHorario}' WHERE id = '{grupoId}'");
+        var hojeNoFuso = await _host.ScalarAsync<DateTime>(
+            $"SELECT (now() AT TIME ZONE '{fusoHorario}')::date::timestamp");
         var segundaNoFuso = await _host.ScalarAsync<DateTime>(
             $"SELECT date_trunc('week', (now() AT TIME ZONE '{fusoHorario}')::date)::date::timestamp");
 
@@ -180,8 +184,78 @@ public sealed class UsuariosRoutesTests : IAsyncLifetime
             AppJsonContext.Default.MeuPerfilResponse,
             Token);
 
-        Assert.All(perfil!.Semanas, s => Assert.Equal(DayOfWeek.Monday, s.Inicio.DayOfWeek));
-        Assert.Equal(DateOnly.FromDateTime(segundaNoFuso), perfil.Semanas[^1].Inicio);
+        Assert.Equal(DateOnly.FromDateTime(hojeNoFuso), perfil!.Calendario.Hoje);
+        Assert.Equal(DayOfWeek.Monday, perfil.Calendario.Inicio.DayOfWeek);
+        Assert.Equal(DateOnly.FromDateTime(segundaNoFuso).AddDays(-28), perfil.Calendario.Inicio);
+        Assert.Empty(perfil.Calendario.Dias);
+        Assert.Equal(0, perfil.Calendario.DiasSeguidos);
+    }
+
+    [Fact]
+    public async Task MeuPerfil_DiasSeguidos_ContamPendentesEPassamDaGrade()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        // Hoje sem treino; um treino ao meio-dia em cada um dos 36 dias antes. A grade tem no máximo
+        // 35 dias até hoje, então a sequência passa dela.
+        const int DiasNaSequencia = 36;
+        for (var diasAtras = 1; diasAtras <= DiasNaSequencia; diasAtras++)
+        {
+            await CriarAtividadeSoloAsync(ana, grupoId);
+            await _host.ExecuteAsync($"""
+                UPDATE atividades
+                SET started_at = (({HojeNoGrupo} - {diasAtras}) + time '12:00') AT TIME ZONE 'America/Sao_Paulo'
+                WHERE id = (SELECT id FROM atividades WHERE started_at > now() - interval '1 hour' LIMIT 1)
+                """);
+        }
+
+        // Ontem só tem treino pendente: conta, mas não vem verificado.
+        await _host.ExecuteAsync($"""
+            UPDATE atividades SET situacao_verificacao = 'AguardandoFeedback'
+            WHERE usuario_id = '{ana.Id}'
+                AND (started_at AT TIME ZONE 'America/Sao_Paulo')::date = {HojeNoGrupo} - 1
+            """);
+
+        var calendario = (await GetMeuPerfilAsync(ana)).Calendario;
+
+        Assert.Equal(DiasNaSequencia, calendario.DiasSeguidos);
+        Assert.Equal(calendario.Hoje.DayNumber - calendario.Inicio.DayNumber, calendario.Dias.Count);
+        Assert.Equal(calendario.Inicio, calendario.Dias[0].Data);
+        Assert.True(calendario.Dias[0].Verificado);
+        Assert.Equal((calendario.Hoje.AddDays(-1), false), (calendario.Dias[^1].Data, calendario.Dias[^1].Verificado));
+
+        // Uma rejeição há 3 dias quebra a sequência: sobram ontem e anteontem.
+        await _host.ExecuteAsync($"""
+            UPDATE atividades SET situacao_verificacao = 'Rejeitada'
+            WHERE usuario_id = '{ana.Id}'
+                AND (started_at AT TIME ZONE 'America/Sao_Paulo')::date = {HojeNoGrupo} - 3
+            """);
+
+        Assert.Equal(2, (await GetMeuPerfilAsync(ana)).Calendario.DiasSeguidos);
+    }
+
+    private static async Task<MeuPerfilResponse> GetMeuPerfilAsync(TestUsuario usuario) =>
+        (await usuario.Client.GetFromJsonAsync(
+            "/api/usuarios/eu/perfil",
+            AppJsonContext.Default.MeuPerfilResponse,
+            Token))!;
+
+    [Fact]
+    public async Task MeuPerfil_SemTreinoHoje_SequenciaQuebradaAnteontem_EZero()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        await CriarAtividadeSoloAsync(ana, grupoId);
+        await _host.ExecuteAsync($"""
+            UPDATE atividades
+            SET started_at = (({HojeNoGrupo} - 2) + time '12:00') AT TIME ZONE 'America/Sao_Paulo'
+            WHERE usuario_id = '{ana.Id}'
+            """);
+
+        var calendario = (await GetMeuPerfilAsync(ana)).Calendario;
+
+        Assert.Equal(0, calendario.DiasSeguidos);
+        Assert.Equal(calendario.Hoje.AddDays(-2), Assert.Single(calendario.Dias).Data);
     }
 
     [Fact]

@@ -8,7 +8,7 @@ namespace Wrexercise.Features.Usuarios;
 
 internal static class ObterMeuPerfil
 {
-    private const int SemanasNoGrafico = 8;
+    private const int SemanasNoCalendario = 5;
 
     public static async Task<IResult> HandleAsync(
         HttpContext context,
@@ -37,7 +37,7 @@ internal static class ObterMeuPerfil
         }
 
         var estatisticas = await ConquistasDoUsuario.LoadEstatisticasAsync(connection, usuarioId, cancellationToken);
-        var semanas = await LoadSemanasAsync(connection, usuarioId, cancellationToken);
+        var calendario = await LoadCalendarioAsync(connection, usuarioId, cancellationToken);
 
         return Results.Json(
             new MeuPerfilResponse(
@@ -45,20 +45,20 @@ internal static class ObterMeuPerfil
                 estatisticas.TotalTreinos,
                 totalSegundos,
                 estatisticas.MelhorSequencia,
-                semanas,
+                calendario,
                 ConquistasUsuario.Visiveis(ConquistasUsuario.Listar(estatisticas))),
             AppJsonContext.Default.MeuPerfilResponse);
     }
 
-    private static async Task<List<SemanaConsistenciaResponse>> LoadSemanasAsync(
+    private static async Task<CalendarioResponse> LoadCalendarioAsync(
         NpgsqlConnection connection,
         Guid usuarioId,
         CancellationToken cancellationToken)
     {
-        // date_trunc('week') segue a semana ISO, de segunda a domingo. A semana atual vem do fuso
-        // dos grupos da pessoa, como as atividades; com fusos diferentes, vale o primeiro a virar
-        // a semana. Sem grupo, vale o UTC.
-        await using var command = new NpgsqlCommand($"""
+        // Hoje vem do fuso dos grupos da pessoa, como as atividades; com fusos diferentes, vale o
+        // primeiro a virar o dia. Sem grupo, vale o UTC. Vêm todos os dias com treino, e não só os
+        // da grade, porque a sequência pode começar antes dela; são poucas linhas por pessoa.
+        await using var command = new NpgsqlCommand("""
             WITH hoje AS (
                 SELECT COALESCE(
                     (SELECT max((now() AT TIME ZONE g.fuso_horario)::date)
@@ -67,35 +67,41 @@ internal static class ObterMeuPerfil
                      WHERE m.usuario_id = $1 AND m.removed_at IS NULL),
                     (now() AT TIME ZONE 'UTC')::date) AS dia
             ),
-            semanas AS (
-                SELECT generate_series(
-                    date_trunc('week', hoje.dia) - interval '{SemanasNoGrafico - 1} weeks',
-                    date_trunc('week', hoje.dia),
-                    interval '1 week')::date AS inicio
-                FROM hoje
+            dias AS (
+                SELECT (a.started_at AT TIME ZONE g.fuso_horario)::date AS dia,
+                    bool_or(a.situacao_verificacao = 'Verificada') AS verificado
+                FROM atividades a
+                JOIN grupos g ON g.id = a.grupo_id
+                WHERE a.usuario_id = $1
+                    AND a.situacao_verificacao NOT IN ('Rejeitada', 'Anulada', 'EmAndamento')
+                GROUP BY 1
             )
-            SELECT s.inicio,
-                count(a.id) FILTER (WHERE a.situacao_verificacao = 'Verificada')::int,
-                count(a.id) FILTER (WHERE a.situacao_verificacao NOT IN ('Rejeitada', 'Anulada', 'EmAndamento'))::int
-            FROM semanas s
-            LEFT JOIN (atividades a JOIN grupos g ON g.id = a.grupo_id)
-                ON a.usuario_id = $1
-                AND date_trunc('week', a.started_at AT TIME ZONE g.fuso_horario)::date = s.inicio
-            GROUP BY s.inicio
-            ORDER BY s.inicio
+            SELECT hoje.dia, d.dia, d.verificado
+            FROM hoje
+            LEFT JOIN dias d ON d.dia <= hoje.dia
+            ORDER BY d.dia
             """, connection);
         command.Parameters.AddWithValue(usuarioId);
 
-        var semanas = new List<SemanaConsistenciaResponse>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
+        var hoje = default(DateOnly);
+        var dias = new List<DiaCalendarioResponse>();
+        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
         {
-            semanas.Add(new SemanaConsistenciaResponse(
-                reader.GetFieldValue<DateOnly>(0),
-                reader.GetInt32(1),
-                reader.GetInt32(2)));
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                hoje = reader.GetFieldValue<DateOnly>(0);
+                if (!reader.IsDBNull(1))
+                {
+                    dias.Add(new DiaCalendarioResponse(reader.GetFieldValue<DateOnly>(1), reader.GetBoolean(2)));
+                }
+            }
         }
 
-        return semanas;
+        var inicio = SequenciaDias.GetSegunda(hoje).AddDays(-7 * (SemanasNoCalendario - 1));
+        return new CalendarioResponse(
+            hoje,
+            inicio,
+            SequenciaDias.Calcular(dias.Select(d => d.Data).ToList(), hoje),
+            dias.Where(d => d.Data >= inicio).ToList());
     }
 }

@@ -10,12 +10,10 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
-import { HistoryChart } from "@/components/HistoryChart";
 import { ProgressBar } from "@/components/ProgressBar";
 import { PageHeader, SectionTitle } from "@/components/PageHeader";
 import { useSessao } from "@/features/autenticacao";
 import { ConviteForm } from "@/features/convites";
-import { formatarSemanaCurta } from "@/features/desafios";
 import { papelLabels, useGrupos } from "@/features/grupos";
 import {
   EnergiaPerfil,
@@ -23,7 +21,11 @@ import {
   EnfeiteIcone,
 } from "@/features/jogo";
 import { SinoNotificacoes } from "@/features/notificacoes";
-import { useMeuPerfil, type Conquista } from "@/features/usuarios";
+import {
+  CalendarioTreinos,
+  useMeuPerfil,
+  type Conquista,
+} from "@/features/usuarios";
 import { getErrorMessage } from "@/services/api";
 
 function Numero({
@@ -171,15 +173,7 @@ export function PerfilPage() {
                 />
               </div>
               <div className="mt-4">
-                <HistoryChart
-                  titulo="Consistência semanal"
-                  colunas={perfil.data.semanas.map((semana) => ({
-                    chave: semana.inicio,
-                    rotulo: formatarSemanaCurta(semana.inicio),
-                    valor: semana.sessoesVerificadas,
-                    provisorio: semana.sessoesProvisorias,
-                  }))}
-                />
+                <CalendarioTreinos calendario={perfil.data.calendario} />
               </div>
             </>
           )}

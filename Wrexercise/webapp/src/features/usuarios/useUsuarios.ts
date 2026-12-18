@@ -14,16 +14,23 @@ export type Conquista = {
   falta: string | null;
 };
 
+export type Calendario = {
+  /** Hoje, no fuso dos grupos da pessoa. */
+  hoje: string;
+  /** A segunda-feira da primeira das 5 semanas. */
+  inicio: string;
+  /** Conta até hoje, ou até ontem se hoje ainda não teve treino; pode passar da grade. */
+  diasSeguidos: number;
+  /** Só os dias com treino na grade; `verificado` falso quando todos esperam a avaliação. */
+  dias: { data: string; verificado: boolean }[];
+};
+
 type MeuPerfil = {
   membroDesde: string;
   totalTreinos: number;
   totalSegundos: number;
   melhorSequencia: number;
-  semanas: {
-    inicio: string;
-    sessoesVerificadas: number;
-    sessoesProvisorias: number;
-  }[];
+  calendario: Calendario;
   conquistas: Conquista[];
 };
 

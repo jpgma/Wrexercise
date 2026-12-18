@@ -1007,7 +1007,11 @@ The profile shows the data of the current user in all his or her groups:
 - Total time.
 - Best streak.
 - The date when the user joined Wrexercise: "No Wrexercise desde".
-- Chart of the last 8 weeks, from Monday to Sunday. The current week comes from the time zone of the groups of the user. If the groups have different time zones, the first time zone that starts a new week is used. The chart does not show a goal line, because each group can have a different goal. A lighter part of each bar shows the registered activities that are not verified yet.
+- The card "Calendário de treinos": a calendar of the last 5 weeks, from Monday to Sunday (see ADR 0103). "Today" comes from the time zone of the groups of the user. If the groups have different time zones, the first time zone that starts a new day is used. Without a group, UTC is used.
+  - A day with a verified activity has a full color. A day with only activities that wait for review (`AguardandoFeedback`, `EmRevisao`, `Contestada`) has a lighter color and a dashed border. Activities with the status `Rejeitada`, `Anulada` or `EmAndamento` do not show.
+  - The streak ("dias seguidos") counts the consecutive days with an activity that shows in the calendar, back from today. If today has no activity yet, the streak counts back from yesterday. The streak can start before the calendar.
+  - When the streak has 2 days or more, a band connects its days in the calendar. The band closes at the end of each week row. The last day of the streak shows a fire badge. The header of the card shows the number and the text "dias seguidos". With no streak, it shows "Sem sequência agora".
+  - `GET /api/usuarios/eu/perfil` returns `calendario`: `hoje`, `inicio` (the Monday of the first week), `diasSeguidos` and `dias` (only the days with an activity in the calendar, each with `data` and `verificado`).
 - In the mode `Jogo`, the Energia of the user (see 3.3.3).
 - Achievements.
 - List of groups, with the button to create a group and the invitation form.

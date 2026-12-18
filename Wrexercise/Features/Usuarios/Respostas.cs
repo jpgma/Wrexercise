@@ -11,7 +11,17 @@ internal sealed record ConquistaResponse(
     bool Liberada,
     string? Falta = null);
 
-internal sealed record SemanaConsistenciaResponse(DateOnly Inicio, int SessoesVerificadas, int SessoesProvisorias);
+/// <param name="Verificado">Falso quando o dia só tem treinos que ainda esperam a avaliação.</param>
+internal sealed record DiaCalendarioResponse(DateOnly Data, bool Verificado);
+
+/// <param name="Inicio">A segunda-feira da primeira semana da grade.</param>
+/// <param name="DiasSeguidos">Pode passar da grade: conta todos os dias seguidos até hoje (ou até ontem).</param>
+/// <param name="Dias">Só os dias com treino dentro da grade, do mais antigo ao mais novo.</param>
+internal sealed record CalendarioResponse(
+    DateOnly Hoje,
+    DateOnly Inicio,
+    int DiasSeguidos,
+    IReadOnlyList<DiaCalendarioResponse> Dias);
 
 /// <summary>O próprio perfil cruza todos os grupos, por isso só o dono o vê.</summary>
 internal sealed record MeuPerfilResponse(
@@ -19,7 +29,7 @@ internal sealed record MeuPerfilResponse(
     int TotalTreinos,
     long TotalSegundos,
     int MelhorSequencia,
-    IReadOnlyList<SemanaConsistenciaResponse> Semanas,
+    CalendarioResponse Calendario,
     IReadOnlyList<ConquistaResponse> Conquistas);
 
 internal sealed record SemanaMembroResponse(
