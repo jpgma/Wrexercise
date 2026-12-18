@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Wrexercise.Features.Atividades;
 using Wrexercise.Features.Atividades.Contracts;
 using Wrexercise.Features.Grupos.Contracts;
+using Wrexercise.Features.Jogo;
 using Wrexercise.Features.Usuarios;
 using Wrexercise.Infrastructure.Json;
 
@@ -257,6 +258,41 @@ public sealed class UsuariosRoutesTests : IAsyncLifetime
             """);
 
         Assert.Equal(2, (await GetMeuPerfilAsync(ana)).Calendario.DiasSeguidos);
+    }
+
+    [Fact]
+    public async Task MeuPerfil_Descanso_LigaASequencia_ERendeMarcos()
+    {
+        var ana = await _host.CreateUsuarioAsync("Ana");
+        var grupoId = await _host.CreateGrupoAsync(ana);
+        // Treinos verificados de 9 a 1 dia atrás, menos há 5 dias. Hoje sem treino.
+        foreach (var diasAtras in new[] { 9, 8, 7, 6, 4, 3, 2, 1 })
+        {
+            await CriarAtividadeSoloAsync(ana, grupoId);
+            await _host.ExecuteAsync($"""
+                UPDATE atividades
+                SET started_at = (({HojeNoGrupo} - {diasAtras}) + time '12:00') AT TIME ZONE 'America/Sao_Paulo'
+                WHERE id = (SELECT id FROM atividades WHERE started_at > now() - interval '1 hour' LIMIT 1)
+                """);
+        }
+
+        Assert.Equal(4, (await GetMeuPerfilAsync(ana)).Calendario.DiasSeguidos);
+
+        // ADR 0104: um Descanso obtido antes cobre o dia sem treino.
+        await _host.ExecuteAsync($"""
+            INSERT INTO descansos (usuario_id, origem, preco, created_at)
+            VALUES ('{ana.Id}', 'Compra', 60, now() - interval '20 days')
+            """);
+
+        var perfil = await GetMeuPerfilAsync(ana);
+
+        Assert.Equal(8, perfil.Calendario.DiasSeguidos);
+        Assert.Equal(perfil.Calendario.Hoje.AddDays(-5), Assert.Single(perfil.Calendario.Descansos));
+        Assert.Contains(perfil.Conquistas, c => c.Codigo == "DiasSeguidos7" && c.Liberada);
+
+        var energia = (await ana.Client.GetFromJsonAsync(
+            "/api/jogo/energia", AppJsonContext.Default.EnergiaResponse, Token))!;
+        Assert.Equal(15, energia.Detalhamento.DiasSeguidos);
     }
 
     private static async Task<MeuPerfilResponse> GetMeuPerfilAsync(TestUsuario usuario) =>

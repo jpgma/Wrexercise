@@ -31,7 +31,8 @@ internal static class ObterEnergia
                     ganha.Fadiga,
                     ganha.Despertador,
                     ganha.Devolucoes,
-                    ganha.Convocacoes),
+                    ganha.Convocacoes,
+                    ganha.DiasSeguidos),
                 estado.FadigaRestante),
             AppJsonContext.Default.EnergiaResponse);
     }

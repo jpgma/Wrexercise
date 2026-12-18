@@ -46,6 +46,7 @@ internal sealed record CenaResponse(Guid GrupoId, IReadOnlyList<MembroCenaRespon
 /// <param name="Despertador">O que rendeu acordar colegas com a Cutucada.</param>
 /// <param name="Devolucoes">Metade do preço das cartas enviadas e não cumpridas (decisão 0087).</param>
 /// <param name="Convocacoes">As recompensas e as devoluções das Convocações (decisão 0091).</param>
+/// <param name="DiasSeguidos">Os marcos de 7, 14 e 30 dias seguidos verificados (ADR 0104).</param>
 internal sealed record EnergiaDetalhamentoResponse(
     int Atividades,
     int Bonus,
@@ -57,7 +58,8 @@ internal sealed record EnergiaDetalhamentoResponse(
     int Fadiga = 0,
     int Despertador = 0,
     int Devolucoes = 0,
-    int Convocacoes = 0);
+    int Convocacoes = 0,
+    int DiasSeguidos = 0);
 
 /// <param name="FadigaRestante">Quantos dos próximos dias verificados ainda não rendem nada do treino (0 a 5).</param>
 internal sealed record EnergiaResponse(int Saldo, EnergiaDetalhamentoResponse Detalhamento, int FadigaRestante = 0);

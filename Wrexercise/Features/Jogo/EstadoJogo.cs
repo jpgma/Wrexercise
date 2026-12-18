@@ -1,5 +1,6 @@
 using Npgsql;
 using Wrexercise.Features.Progresso.Contracts;
+using Wrexercise.Features.Usuarios.Contracts;
 using Wrexercise.Infrastructure.Database;
 
 namespace Wrexercise.Features.Jogo;
@@ -14,16 +15,20 @@ internal sealed record CartaComprada(Guid Id, string Codigo, int Preco, DateTime
 /// Quantos dos próximos dias verificados ainda não rendem nada do treino (decisões 0059, 0089 e 0095). Com FADIGA, a pessoa
 /// não joga Provocações.
 /// </param>
+/// <param name="GastoDescansos">O que a pessoa pagou pelos Descansos da Loja (ADR 0104).</param>
+/// <param name="DiasSeguidos">Os dias seguidos e os Descansos da pessoa (ADR 0104).</param>
 internal sealed record EstadoJogo(
     Guid UsuarioId,
     EnergiaGanha Ganha,
     IReadOnlyList<CartaComprada> Cartas,
     IReadOnlyList<JogadaCarregada> Jogadas,
     int FadigaRestante = 0,
-    IReadOnlyList<ConvocacaoCarregada>? Convocacoes = null)
+    IReadOnlyList<ConvocacaoCarregada>? Convocacoes = null,
+    int GastoDescansos = 0,
+    DiasSeguidosCarregados? DiasSeguidos = null)
 {
-    /// <summary>Usar uma carta não muda o saldo: o custo entrou na compra.</summary>
-    public int Saldo => Ganha.Total - Cartas.Sum(c => c.Preco);
+    /// <summary>Usar uma carta não muda o saldo: o custo entrou na compra. O Descanso também.</summary>
+    public int Saldo => Ganha.Total - Cartas.Sum(c => c.Preco) - GastoDescansos;
 
     /// <summary>
     /// Desde quando a carta jogada não volta (decisão 0074). A Provocação recusada ou expirada antes disso
@@ -95,10 +100,29 @@ internal sealed record EstadoJogo(
         // Decisão 0091: a recompensa de quem cumpriu a Convocação e a devolução do anfitrião.
         var energiaConvocacoes = convocacoes.Sum(c => c.GetEnergia(usuarioId));
 
+        // ADR 0104: os marcos de dias seguidos e o que foi pago pelos Descansos.
+        var diasSeguidos = await DiasSeguidosDoUsuario.LoadAsync(connection, transaction, usuarioId, cancellationToken);
+        var gastoDescansos = await LoadGastoDescansosAsync(connection, transaction, usuarioId, cancellationToken);
+
         var ganha = CalculoEnergia.Calcular(
             atividades, desafios, recompensas, rivaisVencidos, fadiga.Dias, despertares, devolucoes,
-            energiaConvocacoes);
-        return new EstadoJogo(usuarioId, ganha, cartas, jogadas, fadiga.Restantes, convocacoes);
+            energiaConvocacoes, diasSeguidos.Resultado.MelhorVerificado);
+        return new EstadoJogo(
+            usuarioId, ganha, cartas, jogadas, fadiga.Restantes, convocacoes, gastoDescansos, diasSeguidos);
+    }
+
+    private static async Task<int> LoadGastoDescansosAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction? transaction,
+        Guid usuarioId,
+        CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand(
+            "SELECT COALESCE(sum(preco), 0)::int FROM descansos WHERE usuario_id = $1",
+            connection,
+            transaction);
+        command.Parameters.AddWithValue(usuarioId);
+        return (int)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
     /// <summary>

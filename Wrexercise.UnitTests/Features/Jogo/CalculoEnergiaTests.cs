@@ -40,6 +40,21 @@ public class CalculoEnergiaTests
         Assert.Equal(105, ganha.Total);
     }
 
+    // ADR 0104: os marcos de dias seguidos verificados pagam uma vez, pela melhor sequência.
+    [Theory]
+    [InlineData(6, 0)]
+    [InlineData(7, 15)]
+    [InlineData(13, 15)]
+    [InlineData(14, 45)]
+    [InlineData(30, 105)]
+    [InlineData(200, 105)]
+    public void DiasSeguidos_SomaOsMarcosAlcancados(int melhor, int energia)
+    {
+        var ganha = CalculoEnergia.Calcular([], [], melhorDiasSeguidos: melhor);
+        Assert.Equal(energia, ganha.DiasSeguidos);
+        Assert.Equal(energia, ganha.Total);
+    }
+
     // Decisão 0088: o desafio cancelado mantém a Energia das semanas cumpridas até o cancelamento.
 
     [Fact]

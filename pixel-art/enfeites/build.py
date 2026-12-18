@@ -1,6 +1,6 @@
-"""Enfeites do modo Jogo (docs/gamificacao.md §9): 25 objetos apoiados no chão da praça, animados.
+"""Enfeites do modo Jogo (docs/gamificacao.md §9): 29 objetos apoiados no chão da praça, animados.
 
-Gera um atlas de 4 quadros × 28 linhas, em células de 40×40 (escala do mestre da praça, mostrada em 2×),
+Gera um atlas de 4 quadros × 32 linhas, em células de 40×40 (escala do mestre da praça, mostrada em 2×),
 com cada objeto apoiado na base da célula: saida/enfeites.png, copiado para webapp/public/. A ordem das
 linhas é a de ENFEITES, a de DESENHADOS, a de EXTRAS e a de DERIVADOS. O quadro 1 também é o ícone da vitrine.
 
@@ -12,7 +12,8 @@ Fontes (geradas no ChatGPT, ver prompts-chatgpt.md):
   régua: a escala é a que deixa o poste com a altura dele na base, e o poste é descartado.
 - fonte/tira-NN-<conquista>.png: os 4 quadros de um objeto, numa grade de 2×2, reduzidos com a escala do
   objeto na base. Sem a tira, o quadro da base se repete e o objeto fica parado.
-- desenhados.py: os Enfeites das conquistas de distância do Percurso (ADR 0084), desenhados por código
+- desenhados.py: os Enfeites das conquistas de distância do Percurso (ADR 0084) e dos dias seguidos
+  (ADR 0104), desenhados por código
   com a paleta da folha (DESENHADOS).
 - EXTRAS: linhas que não são Enfeites do catálogo, mas outra forma de um deles durante o treino ao vivo
   (o cachorro andando, o tapete se abrindo), cada uma de uma tira de 2×2.
@@ -84,6 +85,9 @@ DESENHADOS = [
     ("fundista", 220),  # marco de quilômetro com bandeirinha
     ("peregrino", 320),  # placa de trilha
     ("estradeiro", 260),  # bicicletário com cadeado
+    ("diasseguidos7", 160),  # fogueirinha (ADR 0104)
+    ("diasseguidos30", 160),  # fogueira com pedras
+    ("diasseguidos100", 160),  # braseiro
 ]
 
 NA_BASE_1 = 19  # os primeiros de ENFEITES vêm de fonte/base.png; os três seguintes, de fonte/base-2.png

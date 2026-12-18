@@ -1,6 +1,6 @@
 # 0103 — Calendário de treinos no Perfil
 
-**Status:** DECIDIDA. Substitui, na `0018-perfil-e-pagina-do-membro.md`, o gráfico das últimas 8 semanas do Perfil e o gráfico das semanas do desafio na página do membro. A página do desafio continua com o gráfico.
+**Status:** DECIDIDA. Substitui, na `0018-perfil-e-pagina-do-membro.md`, o gráfico das últimas 8 semanas do Perfil e o gráfico das semanas do desafio na página do membro. A página do desafio continua com o gráfico. A `0104-incentivos-dos-dias-seguidos.md` acrescenta o Descanso, que liga os dias seguidos no calendário do Perfil, e as recompensas dos dias seguidos; a regra `SequenciaDias` passa para `Usuarios/Contracts`.
 
 ## Contexto
 

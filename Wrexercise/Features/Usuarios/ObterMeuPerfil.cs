@@ -36,7 +36,7 @@ internal static class ObterMeuPerfil
         }
 
         var estatisticas = await ConquistasDoUsuario.LoadEstatisticasAsync(connection, usuarioId, cancellationToken);
-        var calendario = await CalendarioTreinos.LoadAsync(connection, usuarioId, null, cancellationToken);
+        var calendario = await CalendarioTreinos.LoadAsync(connection, usuarioId, cancellationToken);
 
         return Results.Json(
             new MeuPerfilResponse(

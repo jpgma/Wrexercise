@@ -350,6 +350,18 @@ Cartas compradas na Loja. O preço pago fica na linha: mudar o catálogo não al
 | `preco` | `integer` | Positivo |
 | `created_at` | `timestamptz` | Padrão `now()` |
 
+## `descansos`
+
+Descansos da Loja e dos marcos de dias seguidos (ADR 0104). O uso é calculado na leitura: a tabela só guarda a obtenção. Ver `docs/gamificacao.md` §6.7.
+
+| Coluna | Tipo | Observações |
+|---|---|---|
+| `id` | `uuid` | Chave primária |
+| `usuario_id` | `uuid` | Referencia `usuarios`. Indexada |
+| `origem` | `text` | `Compra`, `Marco7` ou `Marco30`. Cada marco é único por pessoa |
+| `preco` | `integer` | O preço pago na compra; 0 nos marcos |
+| `created_at` | `timestamptz` | Padrão `now()`. O dia da obtenção decide que dias ele pode cobrir |
+
 ## `jogadas`
 
 Uma Provocação jogada para um colega. A situação é calculada na leitura (`docs/gamificacao.md` §6.4).

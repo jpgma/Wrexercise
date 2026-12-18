@@ -104,6 +104,7 @@ internal static class ConquistasDoUsuario
         }
 
         var desafios = await DesafiosDaPessoa.LoadAsync(connection, null, usuarioId, cancellationToken);
+        var diasSeguidos = await DiasSeguidosDoUsuario.LoadAsync(connection, null, usuarioId, cancellationToken);
 
         return new EstatisticasConquistas(
             porTipo.Values.Sum(),
@@ -115,6 +116,7 @@ internal static class ConquistasDoUsuario
             porTipo,
             diasComTreino,
             metrosPorTipo,
-            notivagos);
+            notivagos,
+            diasSeguidos.Resultado.MelhorVerificado);
     }
 }

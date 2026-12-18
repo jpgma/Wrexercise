@@ -33,12 +33,24 @@ public class ConquistasUsuarioTests
             Codigos(100, 12, 0));
 
     [Fact]
+    public void DiasSeguidos_LiberaOsNiveisPelaMelhorSequenciaVerificada() =>
+        Assert.Equal(
+            ["DiasSeguidos30", "DiasSeguidos7"],
+            ConquistasUsuario
+                .Calcular(new EstatisticasConquistas(0, 0, 0, MelhorDiasSeguidos: 30))
+                .Select(c => c.Codigo));
+
+    [Fact]
     public void Listar_TrazTodas_ComProgressoLimitadoAoAlvo()
     {
         var todas = ConquistasUsuario.Listar(
-            new EstatisticasConquistas(0, 5, 3, TreinosPorTipo: new Dictionary<string, int> { ["Corrida"] = 25 }, DiasComTreino: 23));
+            new EstatisticasConquistas(
+                0, 5, 3, TreinosPorTipo: new Dictionary<string, int> { ["Corrida"] = 25 }, DiasComTreino: 23,
+                MelhorDiasSeguidos: 9));
 
-        Assert.Equal(26, todas.Count);
+        Assert.Equal(29, todas.Count);
+        Assert.Equal((7, 7, true), Progresso(todas, "DiasSeguidos7"));
+        Assert.Equal((9, 30, false), Progresso(todas, "DiasSeguidos30"));
         Assert.Equal((4, 4, true), Progresso(todas, "Sequencia4"));
         Assert.Equal((5, 8, false), Progresso(todas, "Sequencia8"));
         Assert.Equal((23, 50, false), Progresso(todas, "Treinos50"));

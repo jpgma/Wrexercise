@@ -7,6 +7,7 @@ namespace Wrexercise.Features.Usuarios;
 /// <see cref="ConquistasUsuario.InicioTreinosPorDia"/>, cada atividade conta um.
 /// </param>
 /// <param name="MetrosPorTipo">A distância do Percurso das atividades verificadas, por tipo (ADR 0084).</param>
+/// <param name="MelhorDiasSeguidos">A maior sequência de dias seguidos verificados, com os Descansos (ADR 0104).</param>
 internal readonly record struct EstatisticasConquistas(
     int TotalTreinos,
     int MelhorSequencia,
@@ -17,7 +18,8 @@ internal readonly record struct EstatisticasConquistas(
     IReadOnlyDictionary<string, int>? TreinosPorTipo = null,
     int DiasComTreino = 0,
     IReadOnlyDictionary<string, int>? MetrosPorTipo = null,
-    int TreinosNotivagos = 0);
+    int TreinosNotivagos = 0,
+    int MelhorDiasSeguidos = 0);
 
 /// <summary>Conquistas são só reconhecimento: calculadas na leitura, sem efeito na classificação.</summary>
 internal static class ConquistasUsuario
@@ -46,6 +48,7 @@ internal static class ConquistasUsuario
 
     private static readonly int[] MarcosSequencia = [12, 8, 4];
     private static readonly int[] MarcosTreinos = [100, 50, 10];
+    private static readonly int[] MarcosDiasSeguidos = [100, 30, 7];
 
     /// <summary>Uma conquista por tipo de atividade; <c>Outro</c> não tem.</summary>
     private static readonly (string Tipo, string Codigo, string Titulo)[] ConquistasDeTipo =
@@ -95,6 +98,17 @@ internal static class ConquistasUsuario
                 estatisticas.MelhorSequencia,
                 marco,
                 ("semana seguida com a meta batida", "semanas seguidas com a meta batida")));
+        }
+
+        foreach (var marco in MarcosDiasSeguidos)
+        {
+            conquistas.Add(Criar(
+                $"DiasSeguidos{marco}",
+                $"{marco} dias seguidos",
+                "Dias seguidos com treino verificado; o Descanso liga a sequência",
+                estatisticas.MelhorDiasSeguidos,
+                marco,
+                ("dia seguido", "dias seguidos")));
         }
 
         foreach (var marco in MarcosTreinos)
@@ -187,7 +201,7 @@ internal static class ConquistasUsuario
 
     /// <summary>
     /// O que o Perfil mostra: as liberadas, na ordem de <see cref="Listar"/>, e depois as bloqueadas, da mais
-    /// perto à mais longe de sair. Nos níveis (Sequência, Treinos), só o próximo nível bloqueado aparece.
+    /// perto à mais longe de sair. Nos níveis (Sequência, Dias seguidos, Treinos), só o próximo nível bloqueado aparece.
     /// </summary>
     public static IReadOnlyList<ConquistaResponse> Visiveis(IReadOnlyList<ConquistaResponse> todas)
     {

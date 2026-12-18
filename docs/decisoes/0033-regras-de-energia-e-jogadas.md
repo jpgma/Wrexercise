@@ -1,6 +1,6 @@
 # 0033 — Regras de Energia e Jogadas antes da implementação
 
-**Status:** DECIDIDA. Complementa e substitui partes de `0024-cartas-e-avatar-importado.md` (recompensas das Jogadas e notificações). Detalhes em `../gamificacao.md` §5 e §6. A `0059-fadiga.md` dá consequência à recusa e à expiração para quem recebeu. A `0074-carta-jogada-nao-volta.md` substitui "a carta volta para a Mão" e a recompensa de 0,5 × de quem enviou.
+**Status:** DECIDIDA. Complementa e substitui partes de `0024-cartas-e-avatar-importado.md` (recompensas das Jogadas e notificações). Detalhes em `../gamificacao.md` §5 e §6. A `0059-fadiga.md` dá consequência à recusa e à expiração para quem recebeu. A `0074-carta-jogada-nao-volta.md` substitui "a carta volta para a Mão" e a recompensa de 0,5 × de quem enviou. A `0104-incentivos-dos-dias-seguidos.md` acrescenta os marcos de dias seguidos (15, 30 e 60 EN aos 7, 14 e 30 dias).
 
 ## Contexto
 

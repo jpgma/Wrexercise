@@ -98,6 +98,7 @@ WHERE convocacao_id IN (SELECT id FROM velhas_convocacoes) OR usuario_id IN (SEL
 DELETE FROM convocacoes WHERE id IN (SELECT id FROM velhas_convocacoes);
 
 DELETE FROM cartas WHERE usuario_id IN (SELECT id FROM velhos_usuarios);
+DELETE FROM descansos WHERE usuario_id IN (SELECT id FROM velhos_usuarios);
 
 DELETE FROM reacoes_atividade
 WHERE atividade_id IN (SELECT id FROM velhas_atividades) OR usuario_id IN (SELECT id FROM velhos_usuarios);

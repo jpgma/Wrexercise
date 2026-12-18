@@ -25,6 +25,7 @@ internal sealed record RecompensaJogada(int Preco, bool ComoDestinatario, bool A
 /// <param name="Despertador">O que rendeu acordar colegas com a Cutucada (decisão 0063).</param>
 /// <param name="Devolucoes">Metade do preço das cartas enviadas e não cumpridas (decisão 0087).</param>
 /// <param name="Convocacoes">As recompensas e as devoluções das Convocações (decisão 0091).</param>
+/// <param name="DiasSeguidos">Os marcos de dias seguidos verificados (ADR 0104).</param>
 internal sealed record EnergiaGanha(
     int Atividades,
     int Bonus,
@@ -36,11 +37,12 @@ internal sealed record EnergiaGanha(
     int Fadiga = 0,
     int Despertador = 0,
     int Devolucoes = 0,
-    int Convocacoes = 0)
+    int Convocacoes = 0,
+    int DiasSeguidos = 0)
 {
     public int Total =>
         Atividades + Bonus + Metas + Sequencias + Desafios + Jogadas + Rivais + Fadiga + Despertador + Devolucoes
-        + Convocacoes;
+        + Convocacoes + DiasSeguidos;
 }
 
 /// <summary>
@@ -85,6 +87,11 @@ internal static class CalculoEnergia
 
     private static readonly (int Semanas, int Energia)[] MarcosSequencia = [(4, 25), (8, 50), (12, 100)];
 
+    /// <summary>
+    /// Os marcos de dias seguidos verificados (ADR 0104). Pagam uma vez por pessoa, pela melhor sequência da história.
+    /// </summary>
+    public static readonly (int Dias, int Energia)[] MarcosDiasSeguidos = [(7, 15), (14, 30), (30, 60)];
+
     /// <param name="atividades">As atividades não rejeitadas de todos os grupos, em ordem de registro.</param>
     /// <param name="jogadas">As Jogadas concluídas de que a pessoa participou.</param>
     /// <param name="rivaisVencidos">
@@ -94,6 +101,7 @@ internal static class CalculoEnergia
     /// <param name="despertares">Quantos colegas cutucados voltaram a treinar (<see cref="Despertador"/>).</param>
     /// <param name="devolucoes">A soma das devoluções das cartas enviadas e não cumpridas (<see cref="GetDevolucao"/>).</param>
     /// <param name="convocacoes">A Energia das Convocações (<see cref="ConvocacaoCarregada.GetEnergia"/>).</param>
+    /// <param name="melhorDiasSeguidos">A maior sequência de dias seguidos verificados, com os Descansos (ADR 0104).</param>
     public static EnergiaGanha Calcular(
         IReadOnlyList<AtividadeEnergia> atividades,
         IReadOnlyList<DesafioDaPessoa> desafios,
@@ -102,7 +110,8 @@ internal static class CalculoEnergia
         IReadOnlyCollection<DiaVerificado>? diasComFadiga = null,
         int despertares = 0,
         int devolucoes = 0,
-        int convocacoes = 0)
+        int convocacoes = 0,
+        int melhorDiasSeguidos = 0)
     {
         var bonus = GetBonusPorAtividade(atividades);
         var melhorSequencia = desafios
@@ -121,7 +130,8 @@ internal static class CalculoEnergia
             -GetDescontoFadiga(atividades, bonus, diasComFadiga ?? []),
             despertares * PorDespertar,
             devolucoes,
-            convocacoes);
+            convocacoes,
+            MarcosDiasSeguidos.Where(m => melhorDiasSeguidos >= m.Dias).Sum(m => m.Energia));
     }
 
     /// <summary>

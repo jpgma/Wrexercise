@@ -224,7 +224,7 @@ Todo o bundle é CC0, com o arquivo `LICENSE` junto dos sprites. Nada é carrega
 | Moldura de carta (mesma forma, acento coral ou violeta; ver §1.3) | 24×32 | 2 (Provocação, Resposta) |
 | Ícone de carta | 32×32 | 9 |
 | Faíscas da Fusão (folha `fusao.png`, `pixel-art/fusao/build.py`; §6.5) | 32×32 por quadro, mostrado em 2× | 6 quadros |
-| Enfeite (atlas `enfeites.png`: 4 quadros por linha, objeto apoiado na base da célula; o quadro 1 é o ícone) | 40×40 por quadro, mostrado em 2× | 25 linhas de Enfeite (§9.1); o atlas tem 28 linhas, com as de apoio (extras e derivados) |
+| Enfeite (atlas `enfeites.png`: 4 quadros por linha, objeto apoiado na base da célula; o quadro 1 é o ícone) | 40×40 por quadro, mostrado em 2× | 29 linhas de Enfeite (§9.1); o atlas tem 32 linhas, com as de apoio (extras e derivados) |
 
 ## 5. Energia
 
@@ -239,6 +239,7 @@ Energia (EN) é a moeda do Jogo. É única por usuário, somando todos os grupos
 | Sequência de 4 semanas | 25 |
 | Sequência de 8 semanas | 50 |
 | Sequência de 12 semanas | 100 |
+| 7, 14 e 30 dias seguidos verificados (`decisoes/0104-incentivos-dos-dias-seguidos.md`) | 15, 30 e 60 |
 | Desafio concluído | 75 |
 | Missão semanal concluída (§7, G5, ainda não implementada) | 5 a 15 |
 | Rival da semana vencido (§8), em cada grupo | 15 |
@@ -251,6 +252,7 @@ Energia (EN) é a moeda do Jogo. É única por usuário, somando todos os grupos
 | Jogada `Recusada`, para quem enviou (§6.4, decisão 0089) | o preço inteiro (Fusão: a soma) |
 
 - As sequências seguem a mesma regra das conquistas: a melhor sequência num único desafio, sem somar desafios. Cada marco paga **uma vez por pessoa**, então as sequências rendem no máximo 175 EN no total.
+- **Dias seguidos** (`0104`): a melhor sequência da história, em todos os grupos, só com dias de treino `Verificada`, ligados pelos Descansos (§6.7). Cada marco paga uma vez por pessoa: no máximo 105 EN.
 - **Desafio concluído:** um desafio `Encerrado` com todas as semanas que contavam para a pessoa cumpridas. Paga uma vez por desafio.
 - **Desafio cancelado** (`decisoes/0088-desafio-cancelado-mantem-energia.md`): um desafio cancelado depois de começar conta até o dia do cancelamento, no fuso do grupo.
   - As semanas cumpridas até esse dia, com atividades verificadas, mantêm a Energia da meta semanal. A semana atual também vale, se já foi cumprida. As sequências contam essas semanas.
@@ -287,7 +289,7 @@ Energia (EN) é a moeda do Jogo. É única por usuário, somando todos os grupos
 Não existe carteira nem livro-razão. O saldo é calculado a cada consulta, como as conquistas (`decisoes/0018-perfil-e-pagina-do-membro.md`):
 
 ```text
-saldo = Energia ganha (calculada) − soma de cartas.preco
+saldo = Energia ganha (calculada) − soma de cartas.preco − soma de descansos.preco
 ```
 
 Regras que garantem um saldo estável:
@@ -296,6 +298,7 @@ Regras que garantem um saldo estável:
 - Os qualificadores ("primeira da semana", "dia novo", "tipo novo") e os bônus de horário são calculados sobre as atividades **não rejeitadas**, em **ordem de registro** (`created_at`, `id`), e não de `started_at`: assim uma atividade registrada com data passada nunca toma o bônus de outra já verificada (`decisoes/0034-ordem-dos-bonus-de-energia.md`). Uma atividade pendente já ocupa sua posição. Se ela for rejeitada, a seguinte pode ganhar o bônus, mas nenhum crédito é perdido.
 - Uma Jogada só rende Energia quando fica `Concluida`, e isso depende de uma atividade `Verificada`. Esse crédito também nunca desaparece.
 - Por isso a Energia ganha **só cresce**, e o saldo nunca fica negativo se cada compra verificar `saldo >= preço`.
+- Exceção (`0104`): se um treino pendente é rejeitado, um Descanso pode passar a cobrir outro dia, e uma sequência de dias seguidos já paga pode encolher. É raro: a rejeição chega em até 24 horas, e o Descanso cobre um dia de cada vez.
 - Exceção (decisão 0068): quando um administrador corrige a duração de uma atividade e o dia deixa de alcançar a meta, a Energia que dependia dele sai, e o saldo pode ficar negativo até a pessoa ganhar mais.
 - Usar uma carta não muda o saldo: o custo entrou na compra. Uma Provocação perdida numa Jogada `Falhou` ou expirada (§6.2) não volta inteira: quem enviou recebe só metade do preço de volta. Numa Jogada recusada, recebe o preço inteiro (§6.4, `decisoes/0087-meia-devolucao-da-carta.md`, `decisoes/0089-fadiga-visivel-e-recusa-com-peso.md`).
 - Atividades de grupos que a pessoa deixou continuam valendo, como as conquistas.
@@ -482,6 +485,15 @@ Uma carta `Global` vale para o grupo inteiro (`decisoes/0091-cartas-globais-todo
 - **"A pose vale?":** quem revisa o treino vota depois de reagir com 💪 ou 🤨; quem rejeitou o treino não vota. A pose é recusada com tantos "Não vale" quanto a rejeição do treino pede; é aprovada quando todos votam ou quando as 48 horas fecham (o silêncio aprova). A pose recusada pode ser refeita uma vez, no mesmo treino, em até 24 horas ("Refazer a pose"); depois da segunda recusa, só a pose de outro treino do mesmo dia salva o dia.
 - **Álbum e melhor pose:** encerrada a Convocação, o "Álbum do IMITA EU!" junta a original e uma foto de quem cumpriu: a que a pessoa escolheu ("⭐ Essa vai pro álbum") ou a aprovada mais recente. Com 2 fotos ou mais, o grupo todo vota na melhor pose por 48 horas (não vale votar em si). Quem tem mais votos ganha +10 EN; no empate, todos os primeiros ganham.
 
+### 6.7. Descanso
+
+O Descanso (`decisoes/0104-incentivos-dos-dias-seguidos.md`) segura os dias seguidos num dia sem treino. Não é uma carta: não ocupa a Mão.
+
+- **Obter:** só no modo Jogo. Na Loja, por 60 EN, ou de graça nos marcos de 7 e 30 dias seguidos verificados (uma vez por marco). A pessoa guarda no máximo 1: com um guardado, a Loja não vende outro, e o marco não dá outro. O Descanso grátis é gravado quando a pessoa abre o Jogo (a Loja ou a Energia).
+- **Usar:** é automático. Um Descanso cobre um dia sem treino quando a sequência até a véspera tem pelo menos 3 dias com treino, a semana (segunda a domingo) ainda não usou um, a pessoa já tinha o Descanso até o fim do dia seguinte e o dia seguinte tem treino (ou é hoje). Dá para comprar hoje e salvar ontem.
+- Dois dias seguidos sem treino quebram a sequência, e o Descanso volta. O dia do Descanso liga a sequência no calendário, mas não soma.
+- O uso é calculado na leitura, como a FADIGA: a tabela `descansos` só guarda a obtenção.
+
 ## 7. Missões semanais
 
 - Toda semana (de segunda a domingo, no fuso do grupo), cada pessoa recebe de 2 a 3 missões, sorteadas de uma lista fixa no código. O sorteio é determinístico por usuário e semana, então não precisa ser gravado.
@@ -528,6 +540,9 @@ As conquistas marcadas como **nova** ainda não existem em `ConquistasUsuario` e
 | `Treinos10` | 10 dias com treino | Kettlebell de bronze |
 | `Treinos50` | 50 dias com treino | Kettlebell de prata (substitui o de bronze) |
 | `Treinos100` | 100 dias com treino | Kettlebell de ouro (substitui o de prata) |
+| `DiasSeguidos7` | 7 dias seguidos verificados (`0104`; o Descanso liga) | Fogueirinha |
+| `DiasSeguidos30` | 30 dias seguidos verificados | Fogueira com pedras (substitui a fogueirinha) |
+| `DiasSeguidos100` | 100 dias seguidos verificados | Braseiro (substitui a fogueira) |
 | `DesafioCompleto` (nova) | Um desafio `Encerrado` com todas as semanas que contavam cumpridas (a mesma regra do desafio concluído, §5.1) | Troféu no pedestal |
 
 **Tipo de atividade**, uma por tipo, com **10 atividades** daquele tipo. `Outro` não tem conquista.

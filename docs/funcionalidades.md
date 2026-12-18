@@ -225,14 +225,15 @@ The user cannot change the e-mail.
 ### 3.3.3. Energy (`Energia`)
 
 - Energy (EN) is the currency of the game. Each user has one balance for all groups. All users get Energy, also in the mode `App`.
-- The server calculates the Energy at each read. There is no wallet table. Energy that the user earned never decreases, with one exception: an administrator corrects the duration of an activity (see 7.7). Fatigue (`Fadiga`, below) does not decrease it.
-- The balance is the earned Energy minus the prices of all the cards that the user bought (see 3.3.4).
-- `GET /api/jogo/energia` returns the balance of the current user and the Energy for each source: `{ "saldo": 73, "detalhamento": { "atividades": 30, "bonus": 23, "metas": 20, "sequencias": 0, "desafios": 0, "jogadas": 0, "devolucoes": 0, "rivais": 0, "fadiga": 0, "despertador": 0, "convocacoes": 0 }, "fadigaRestante": 0 }`. `convocacoes` is the Energy from group calls (see 3.3.9). `devolucoes` is the Energy that the senders get back from plays that did not complete (see the sources below). `despertador` is the Energy from the wake-up bonus (see 3.3.8). `fadiga` is the Energy that fatigue removed, as zero or a negative number. `fadigaRestante` is the number of next verified days with fatigue (0 to 5). A user without a session gets 401.
+- The server calculates the Energy at each read. There is no wallet table. Energy that the user earned never decreases, with one exception: an administrator corrects the duration of an activity (see 7.7). Fatigue (`Fadiga`, below) does not decrease it. A second exception: a pending activity is rejected, a rest day (`Descanso`) then covers a different day, and a day streak that already paid becomes shorter (ADR 0104).
+- The balance is the earned Energy minus the prices of all the cards and rest days (`Descanso`) that the user bought (see 3.3.4 and 3.3.10).
+- `GET /api/jogo/energia` returns the balance of the current user and the Energy for each source: `{ "saldo": 73, "detalhamento": { "atividades": 30, "bonus": 23, "metas": 20, "sequencias": 0, "desafios": 0, "jogadas": 0, "devolucoes": 0, "rivais": 0, "fadiga": 0, "despertador": 0, "convocacoes": 0, "diasSeguidos": 0 }, "fadigaRestante": 0 }`. `diasSeguidos` is the Energy from the day streak milestones. `convocacoes` is the Energy from group calls (see 3.3.9). `devolucoes` is the Energy that the senders get back from plays that did not complete (see the sources below). `despertador` is the Energy from the wake-up bonus (see 3.3.8). `fadiga` is the Energy that fatigue removed, as zero or a negative number. `fadigaRestante` is the number of next verified days with fatigue (0 to 5). A user without a session gets 401.
 - Sources of Energy:
   - Each day with a `Verificada` activity gives 10 EN, in each group. More activities on the same day do not give more. Activities that started before 2026-11-09 give 10 EN each.
   - A week with the goal met gives 20 EN. It counts one time for each user and week, also if the user met the goal in more than one group.
   - The best streak in one challenge gives 25 EN at 4 weeks, 50 EN at 8 weeks and 100 EN at 12 weeks. Each milestone counts one time for each user. The streaks of different challenges do not add.
   - A challenge that is `Encerrado`, with all the weeks that counted for the user met, gives 75 EN, one time for each challenge.
+  - The best day streak ("dias seguidos") gives 15 EN at 7 days, 30 EN at 14 days and 60 EN at 30 days (ADR 0104). Only days with a `Verificada` activity count, in all groups. Rest days (`Descanso`) connect the days. Each milestone counts one time for each user.
 - A challenge that is `Cancelado` after it starts counts up to the day of the cancellation, in the time zone of the group (ADR 0088). The weeks that met the goal with verified activities up to that day keep their Energy. This includes the current week, if it already met the goal. The streak milestones count these weeks too. Activities after the cancellation do not count for this challenge. A cancelled challenge never gives the 75 EN of a completed challenge. A challenge cancelled before it starts gives no Energy. A week of a cancelled challenge pays only if it does not overlap a week that already paid. Two weeks overlap when they start less than 7 days apart.
   - A completed card play (`Jogada`) gives the price of the card to the recipient and the same price to the sender (ADR 0074). This rule also applies to plays that were completed before the change. If the recipient accepted with `Aposta`, the recipient gets 2 × the price.
   - A completed fusion (`Fusao`, see 3.3.4) gives the recipient the sum of the two prices plus 20% of the sum, rounded down. The sender gets the sum, without the 20%. With `Aposta`, the recipient gets 2 × the sum plus 20% of the sum.
@@ -390,7 +391,7 @@ The user cannot change the e-mail.
 ### 3.3.6. Ornaments (`Enfeite`) and showcase (`Vitrine`)
 
 - Each achievement unlocks one `Enfeite`: an object that stands on the floor of the plaza. Its size is the real size of the object: the largest ones are as tall as an `Avatar`. Each `Enfeite` has an idle animation of 4 frames. The system calculates the `Enfeite` items from the achievements each time. No purchase is possible.
-- The plant and the kettlebell evolve. The best streak gives the plant: `Sequencia4` the seedling, `Sequencia8` the plant with a flower, `Sequencia12` the small tree. The number of training days gives the kettlebell (see 10.3): `Treinos10` bronze, `Treinos50` silver, `Treinos100` gold. The kettlebell becomes larger at each level. The user has the highest level only.
+- The plant, the kettlebell and the fire evolve. The best day streak gives the fire (ADR 0104): `DiasSeguidos7` the small campfire ("Fogueirinha"), `DiasSeguidos30` the campfire with stones ("Fogueira"), `DiasSeguidos100` the brazier ("Braseiro"). The best streak gives the plant: `Sequencia4` the seedling, `Sequencia8` the plant with a flower, `Sequencia12` the small tree. The number of training days gives the kettlebell (see 10.3): `Treinos10` bronze, `Treinos50` silver, `Treinos100` gold. The kettlebell becomes larger at each level. The user has the highest level only.
 - The other `Enfeite` items are: trophy on a pedestal (`DesafioCompleto`), dumbbell rack (`RatoDeAcademia`), starting blocks with running shoes (`Corredor`), sitting dog with a collar (`Andarilho`), bicycle (`Ciclista`), kiddie pool with a buoy (`Peixe`), training cones with a ball (`Craque`, "Cones de treino"), small volleyball net with a ball (`Levantador`, "Redinha de vôlei"), red punching bag on a stand (`FaixaPreta`, "Saco de pancada"), mini goal with a ball (`Boleiro`), yoga mat (`Zen`), parallel bars (`PesoDoCorpo`), rooster (`Madrugador`), street lamp (`Noturno`), flying bat with a shadow on the floor (`Notivago`, "Morcego"), party speaker (`FimDeSemana`), gym bag (`Ecletico`), kilometre marker with a small flag (`Fundista`, "Marco de quilômetro"), trail signpost (`Peregrino`, "Placa de trilha"), bicycle rack with a lock (`Estradeiro`, "Bicicletário").
 - The street lamp is off during the day. It is on at dusk and at night, as the plaza lamps.
 - The user has a `Vitrine` of up to 3 `Enfeite` items. It stores the code of the `Enfeite` and not the code of the achievement. An evolution keeps its place.
@@ -503,6 +504,18 @@ The user cannot change the e-mail.
 - Best pose vote: when the call is `Encerrada` and the album has 2 photos or more, the vote opens for 48 hours. The call has `votacao`, with `abreEm`, `fechaEm`, `aberta`, `bonus` and `meuVoto`. `PUT /api/grupos/{id}/convocacoes/{convocacaoId}/melhor-pose` with `{ "evidenciaId": "…" }` saves the vote of an active member of the group. Each member has one vote and can change it while the vote is open. A member cannot vote for the own photo (400 `DADOS_INVALIDOS`). A closed vote returns 409 `VOTACAO_FECHADA`.
 - When the vote closes, the guests with the most votes get 10 EN each (a tie gives 10 EN to each guest in the tie). Without votes, no guest gets the bonus. The bonus is in the Energy of the group calls.
 - The panel in the game screen shows the photo of the pose (a tap shows it large) and "Imita a pose de {nome} em todo dia de treino!". The host sees "Faz a sua pose de novo em todo dia de treino!". After the end, it shows the album as a row of photos, with 👑 on the winners and the button "Votar na melhor pose". The page `/grupos/{id}/convocacoes/{convocacaoId}` shows "Álbum do IMITA EU!", with the original first, "Votar nessa", "Seu voto", the votes and "👑 Melhor pose".
+
+### 3.3.10. Rest day (`Descanso`)
+
+- A rest day keeps the day streak ("dias seguidos", see 10.1) on one day without an activity (ADR 0104). It is not a card. It does not use a place in the hand.
+- The system uses a rest day automatically on a day D without an activity when all of these are true:
+  - The streak up to the day before D has 3 or more days with an activity.
+  - The week of D (Monday to Sunday) did not use a rest day yet.
+  - The user had the rest day before the end of the day after D. Thus the user can get a rest day today and save yesterday.
+  - The day after D has an activity, or it is today.
+- Two consecutive days without an activity stop the streak. The rest day then returns to the user.
+- The day of the rest day connects the streak, but it does not add to the number.
+- The system calculates the use of each rest day at each read. The table `descansos` keeps only when and how the user got each rest day.
 
 ### 3.4. Forgotten password
 
@@ -1010,8 +1023,9 @@ The profile shows the data of the current user in all his or her groups:
 - The card "Calendário de treinos": a calendar of the last 5 weeks, from Monday to Sunday (see ADR 0103). "Today" comes from the time zone of the groups of the user. If the groups have different time zones, the first time zone that starts a new day is used. Without a group, UTC is used.
   - A day with a verified activity has a full color. A day with only activities that wait for review (`AguardandoFeedback`, `EmRevisao`, `Contestada`) has a lighter color and a dashed border. Activities with the status `Rejeitada`, `Anulada` or `EmAndamento` do not show.
   - The streak ("dias seguidos") counts the consecutive days with an activity that shows in the calendar, back from today. If today has no activity yet, the streak counts back from yesterday. The streak can start before the calendar.
+  - A rest day (`Descanso`, see 3.3.10) covers one day without an activity. The day connects the streak, but it does not add to the number.
   - When the streak has 2 days or more, a band connects its days in the calendar. The band closes at the end of each week row. The last day of the streak shows a fire badge. The header of the card shows the number and the text "dias seguidos". With no streak, it shows "Sem sequência agora".
-  - `GET /api/usuarios/eu/perfil` returns `calendario`: `hoje`, `inicio` (the Monday of the first week), `diasSeguidos` and `dias` (only the days with an activity in the calendar, each with `data` and `verificado`).
+  - `GET /api/usuarios/eu/perfil` returns `calendario`: `hoje`, `inicio` (the Monday of the first week), `diasSeguidos`, `dias` (only the days with an activity in the calendar, each with `data` and `verificado`) and `descansos` (the days in the calendar that a rest day covered).
 - In the mode `Jogo`, the Energia of the user (see 3.3.3).
 - Achievements.
 - List of groups, with the button to create a group and the invitation form.
@@ -1020,7 +1034,7 @@ The profile shows the data of the current user in all his or her groups:
 
 - Only active members of the group can open it.
 - It shows only data from that group: name, role, progress in this week, completed weeks, the card "Calendário de treinos" and the activities of the member.
-- The calendar has the same rules as in the profile (see 10.1), but it uses only the activities of the member in this group. "Today" comes from the time zone of the group. `GET /api/grupos/{id}/membros/{usuarioId}/perfil` returns `calendario` with the same fields.
+- The calendar has the same rules as in the profile (see 10.1), but it uses only the activities of the member in this group. "Today" comes from the time zone of the group. `GET /api/grupos/{id}/membros/{usuarioId}/perfil` returns `calendario` with the same fields. This calendar does not use rest days (`Descanso`): `descansos` is always empty.
 - It does not show the e-mail or the achievements.
 
 ### 10.3. Achievements
@@ -1032,6 +1046,7 @@ Each locked achievement has the text `falta`, which tells what is missing: "Falt
 | Achievement | Condition |
 |---|---|
 | Streak of 4, 8 and 12 weeks | The best streak in one challenge. The system does not add streaks from different challenges. |
+| `DiasSeguidos7`, `DiasSeguidos30`, `DiasSeguidos100` | The best day streak of 7, 30 and 100 days, with only days with a verified activity, in all groups (ADR 0104). Rest days (`Descanso`) connect the days but do not add. The title is "N dias seguidos". |
 | 10, 50 and 100 training days | Number of days with a verified activity, in each group. Activities that started before 2026-11-09 count one each. |
 | Madrugador | 10 verified activities that started before 07:00 in the time zone of the group. |
 | `DesafioCompleto` | One `Encerrado` challenge in which the user met the goal in every week that counted for the user. |
@@ -1045,7 +1060,7 @@ Each locked achievement has the text `falta`, which tells what is missing: "Falt
 - Each achievement has a progress: `atual` of `alvo`. The value `atual` is never more than `alvo`. The streak achievements use the best streak.
 - The profile shows the first 4 unlocked achievements. The button "Ver todas as N conquistas" shows all of them, and "Mostrar menos" hides them again. The section "Próximas" shows the first 3 locked achievements, and the button "Ver as outras N" shows the others.
 - The profile shows the unlocked achievements first. Below them, the section "Próximas" shows the locked achievements, from the nearest to the farthest. Each one shows a gray, faded `Enfeite` image with a lock, the description and a progress bar.
-- For the achievements with levels (`Sequencia4`, `Sequencia8`, `Sequencia12` and `Treinos10`, `Treinos50`, `Treinos100`), the profile shows only the next locked level.
+- For the achievements with levels (`Sequencia4`, `Sequencia8`, `Sequencia12`, `DiasSeguidos7`, `DiasSeguidos30`, `DiasSeguidos100` and `Treinos10`, `Treinos50`, `Treinos100`), the profile shows only the next locked level.
 - `GET /api/usuarios/eu/perfil` returns `atual`, `alvo` and `liberada` for each achievement.
 - Achievements do not change the ranking.
 - Only the user sees his or her achievements and progress. Other members see only the `Enfeite` items in the `Vitrine` (see 3.3.6).

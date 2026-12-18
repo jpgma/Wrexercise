@@ -67,7 +67,7 @@ internal static class ObterPerfilMembro
             totalSegundos = reader.GetInt64(1);
         }
 
-        var calendario = await CalendarioTreinos.LoadAsync(connection, usuarioId, id, cancellationToken);
+        var calendario = await CalendarioTreinos.LoadDoGrupoAsync(connection, usuarioId, id, cancellationToken);
         var desafio = await LoadDesafioAsync(connection, id, usuarioId, cancellationToken);
 
         return Results.Json(

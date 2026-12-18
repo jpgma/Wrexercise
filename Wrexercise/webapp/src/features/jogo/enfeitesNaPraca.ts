@@ -34,16 +34,19 @@ const atlas = {
   fundista: { linha: 23, esquerda: 12, largura: 25, altura: 28, ms: 220 },
   peregrino: { linha: 24, esquerda: 6, largura: 27, altura: 31, ms: 320 },
   estradeiro: { linha: 25, esquerda: 5, largura: 30, altura: 22, ms: 260 },
+  diasseguidos7: { linha: 26, esquerda: 12, largura: 16, altura: 19, ms: 160 },
+  diasseguidos30: { linha: 27, esquerda: 6, largura: 29, altura: 27, ms: 160 },
+  diasseguidos100: { linha: 28, esquerda: 9, largura: 23, altura: 37, ms: 160 },
   "andarilho-andando": {
-    linha: 26,
+    linha: 29,
     esquerda: 9,
     largura: 22,
     altura: 20,
     ms: 140,
   },
-  "zen-aberto": { linha: 27, esquerda: 1, largura: 38, altura: 18, ms: 160 },
+  "zen-aberto": { linha: 30, esquerda: 1, largura: 38, altura: 18, ms: 160 },
   "craque-sem-bola": {
-    linha: 28,
+    linha: 31,
     esquerda: 13,
     largura: 20,
     altura: 13,
@@ -60,7 +63,7 @@ type DesenhoEnfeite = {
 };
 
 /** O lado da célula do atlas e a quantidade de quadros por linha. */
-export const atlasEnfeites = { celula: 40, quadros: 4, linhas: 29 } as const;
+export const atlasEnfeites = { celula: 40, quadros: 4, linhas: 32 } as const;
 
 /**
  * As linhas extras do atlas, que não são Enfeites do catálogo: outra forma de um Enfeite no treino ao vivo

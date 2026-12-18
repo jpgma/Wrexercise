@@ -34,6 +34,15 @@ public sealed class EnfeitesTests
     }
 
     [Fact]
+    public void Liberados_DiasSeguidos_EvoluiAFogueira()
+    {
+        var liberados = Enfeites.Liberados(["DiasSeguidos7", "DiasSeguidos30"]);
+
+        Assert.Equal(["fogueira"], liberados.Select(e => e.Codigo));
+        Assert.Equal(("DiasSeguidos30", "Fogueira"), (liberados[0].Conquista, liberados[0].Nome));
+    }
+
+    [Fact]
     public void Liberados_SemConquistas_EVazio() => Assert.Empty(Enfeites.Liberados([]));
 
     [Fact]

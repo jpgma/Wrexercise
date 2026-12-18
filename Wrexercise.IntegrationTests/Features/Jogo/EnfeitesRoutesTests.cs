@@ -177,5 +177,9 @@ public sealed class EnfeitesRoutesTests : IAsyncLifetime
         var morcego = (await GetMeuAsync(ana)).Bloqueados.Single(e => e.Codigo == "morcego");
 
         Assert.Equal("Faltam 10 treinos a partir das 22h", morcego.Falta);
+
+        var fogueira = (await GetMeuAsync(ana)).Bloqueados.Single(e => e.Codigo == "fogueira");
+
+        Assert.Equal(("DiasSeguidos7", "Fogueirinha"), (fogueira.Conquista, fogueira.Nome));
     }
 }

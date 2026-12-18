@@ -107,6 +107,7 @@ const origens: { chave: keyof DetalhamentoEnergia; rotulo: string }[] = [
   { chave: "bonus", rotulo: "Bônus de treino" },
   { chave: "metas", rotulo: "Semanas com a meta cumprida" },
   { chave: "sequencias", rotulo: "Sequências de semanas" },
+  { chave: "diasSeguidos", rotulo: "Dias seguidos (7, 14 e 30)" },
   { chave: "desafios", rotulo: "Desafios concluídos" },
   { chave: "jogadas", rotulo: "Cartas cumpridas" },
   { chave: "rivais", rotulo: "Rivais vencidos" },

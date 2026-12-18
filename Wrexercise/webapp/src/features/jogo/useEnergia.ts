@@ -19,6 +19,8 @@ export type DetalhamentoEnergia = {
   devolucoes: number;
   /** As recompensas e as devoluções das Convocações (decisão 0091). */
   convocacoes: number;
+  /** Os marcos de 7, 14 e 30 dias seguidos verificados (ADR 0104). */
+  diasSeguidos: number;
 };
 
 type Energia = {

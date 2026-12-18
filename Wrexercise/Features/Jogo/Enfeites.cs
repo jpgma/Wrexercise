@@ -20,7 +20,7 @@ internal readonly record struct EnfeiteBloqueado(
 
 /// <summary>
 /// Os Enfeites liberados pelas conquistas e a vitrine (docs/gamificacao.md §9). A vitrine guarda o código do
-/// Enfeite, e não o da conquista: quando a planta ou o kettlebell evolui, ela continua no mesmo lugar.
+/// Enfeite, e não o da conquista: quando a planta, o kettlebell ou a fogueira evolui, ela continua no mesmo lugar.
 /// </summary>
 internal static class Enfeites
 {
@@ -31,6 +31,7 @@ internal static class Enfeites
     [
         ("planta", [("Sequencia4", "Muda num vaso"), ("Sequencia8", "Planta com flor"), ("Sequencia12", "Árvore em vaso")]),
         ("kettlebell", [("Treinos10", "Kettlebell de bronze"), ("Treinos50", "Kettlebell de prata"), ("Treinos100", "Kettlebell de ouro")]),
+        ("fogueira", [("DiasSeguidos7", "Fogueirinha"), ("DiasSeguidos30", "Fogueira"), ("DiasSeguidos100", "Braseiro")]),
         ("trofeu", [("DesafioCompleto", "Troféu no pedestal")]),
         ("haltere", [("RatoDeAcademia", "Suporte de halteres")]),
         ("largada", [("Corredor", "Bloco de largada")]),
