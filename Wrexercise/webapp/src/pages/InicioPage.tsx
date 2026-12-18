@@ -265,15 +265,15 @@ function InicioJogo({
 }
 
 /** Os dias seguidos de quem vê, em todos os grupos (ADR 0104): leva ao calendário do Perfil. */
-function DiasSeguidosChip({ dias }: { dias: number }) {
+function DiasSeguidosSelo({ dias }: { dias: number }) {
   return (
     <Link
       to="/perfil"
       aria-label={`${dias} ${dias === 1 ? "dia seguido" : "dias seguidos"}: ver o calendário`}
-      className="flex h-11 shrink-0 items-center gap-1 rounded-full bg-surface px-3 shadow-card tap"
+      className="alvo-toque absolute -right-2 -bottom-1 flex items-center gap-0.5 rounded-full border-2 border-outline bg-surface py-0.5 pr-1.5 pl-1 tap"
     >
-      <Flame aria-hidden="true" className="size-5 text-warning" />
-      <span aria-hidden="true" className="font-score text-lg leading-none">
+      <Flame aria-hidden="true" className="size-3.5 text-warning" />
+      <span aria-hidden="true" className="font-score text-sm leading-none">
         {dias}
       </span>
     </Link>
@@ -335,21 +335,27 @@ export function InicioPage() {
   return (
     <>
       <header className="flex items-center gap-3">
-        {jogoComMeta ? (
-          <ProgressRing
-            label="Seu progresso nesta semana"
-            valor={progresso.sessoesVerificadas}
-            provisorio={progresso.sessoesProvisorias}
-            max={meta}
-            size={58}
-            stroke={5}
-            segmentado
-          >
-            {avatar}
-          </ProgressRing>
-        ) : (
-          avatar
-        )}
+        {/* ADR 0104: os dias seguidos num selo no canto do avatar, sem roubar a largura da saudação. */}
+        <div className="relative shrink-0">
+          {jogoComMeta ? (
+            <ProgressRing
+              label="Seu progresso nesta semana"
+              valor={progresso.sessoesVerificadas}
+              provisorio={progresso.sessoesProvisorias}
+              max={meta}
+              size={58}
+              stroke={5}
+              segmentado
+            >
+              {avatar}
+            </ProgressRing>
+          ) : (
+            avatar
+          )}
+          {(resumo.data?.meusDiasSeguidos ?? 0) > 0 && (
+            <DiasSeguidosSelo dias={resumo.data!.meusDiasSeguidos} />
+          )}
+        </div>
         {jogoComMeta ? (
           <SaudacaoAlternada
             saudacao={{ linha: hoje, titulo: saudacao }}
@@ -375,9 +381,6 @@ export function InicioPage() {
             <p className="text-sm text-muted first-letter:uppercase">{hoje}</p>
             <h1 className="truncate text-3xl uppercase">{saudacao}</h1>
           </div>
-        )}
-        {(resumo.data?.meusDiasSeguidos ?? 0) > 0 && (
-          <DiasSeguidosChip dias={resumo.data!.meusDiasSeguidos} />
         )}
         <SinoNotificacoes />
       </header>

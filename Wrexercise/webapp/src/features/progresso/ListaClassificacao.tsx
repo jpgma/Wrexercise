@@ -48,7 +48,7 @@ export function ListaClassificacao({
               to={`/grupos/${grupoId}/membros/${item.usuarioId}`}
               className={`block p-3 transition-colors hover:bg-surface-muted ${voce ? "bg-surface-muted" : ""}`}
             >
-              <div className="flex min-h-10 items-center gap-3">
+              <div className="flex min-h-10 items-center gap-2">
                 <span
                   className={`badge-rank ${item.posicao === 1 ? "badge-rank-1" : ""}`}
                 >
@@ -70,7 +70,7 @@ export function ListaClassificacao({
                   {/* ADR 0104: só para mostrar; os dias seguidos não mudam a ordem. Em texto, sem o fogo,
                       que aqui já é das semanas seguidas. */}
                   {item.diasSeguidos >= 2 && (
-                    <p className="text-xs text-muted">
+                    <p className="truncate text-xs text-muted">
                       {item.diasSeguidos} dias seguidos
                     </p>
                   )}

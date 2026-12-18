@@ -1151,7 +1151,7 @@ The system makes a notification for these events:
 | Invitation | `/convite#token` | Preview of the group and "Aceitar convite". |
 | Reset password | `/redefinir-senha#token` | New password. |
 | Root | `/` | Opens the home page of the first group. If the user has no group, it shows the options to create a group or to use an invitation. |
-| Home ("Início") | `/grupos/:id/inicio` | Greeting, day streak chip (fire and number, from 1 day, opens the profile; ADR 0104), bell, weekly progress ring, days of the week, message about activities to examine, recent activities. In the mode `Jogo`: segmented ring around the avatar, header text that changes between greeting and progress, scene. |
+| Home ("Início") | `/grupos/:id/inicio` | Greeting, day streak sticker on the corner of the avatar (fire and number, from 1 day, opens the profile; ADR 0104), bell, weekly progress ring, days of the week, message about activities to examine, recent activities. In the mode `Jogo`: segmented ring around the avatar, header text that changes between greeting and progress, scene. |
 | Group ("Grupo") | `/grupos/:id` | Challenge card with the rules, ranking ("Classificação"), progress of each member, disputes (administrators), members, feed, "Sair do grupo". |
 | Activities | `/grupos/:id/atividades` | Group feed with filters. |
 | Record activity | `/grupos/:id/atividades/nova` | Activity form. |
