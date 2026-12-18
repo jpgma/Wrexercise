@@ -17,6 +17,14 @@ internal static class ObterLoja
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var estado = await EstadoJogo.LoadAsync(connection, null, usuarioId, cancellationToken);
 
+        // ADR 0104: o Descanso grátis do marco é gravado quando a pessoa abre o Jogo.
+        if (await Descansos.GarantirGratisAsync(connection, estado, cancellationToken))
+        {
+            estado = await EstadoJogo.LoadAsync(connection, null, usuarioId, cancellationToken);
+        }
+
+        var modoJogo = await Descansos.IsModoJogoAsync(connection, null, usuarioId, cancellationToken);
+
         return Results.Json(
             new LojaResponse(
                 estado.Saldo,
@@ -26,7 +34,8 @@ internal static class ObterLoja
                     .Select(ErrosJogo.ToResponse)
                     .ToList(),
                 estado.Mao.Select(ToMaoResponse).ToList(),
-                CatalogoCartas.TiposEscolhiveis),
+                CatalogoCartas.TiposEscolhiveis,
+                Descansos.ToResponse(estado, modoJogo)),
             AppJsonContext.Default.LojaResponse);
     }
 

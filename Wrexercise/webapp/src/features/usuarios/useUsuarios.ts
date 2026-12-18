@@ -23,6 +23,8 @@ export type Calendario = {
   diasSeguidos: number;
   /** Só os dias com treino na grade; `verificado` falso quando todos esperam a avaliação. */
   dias: { data: string; verificado: boolean }[];
+  /** Os dias sem treino na grade que um Descanso cobriu (ADR 0104); na página do membro, sempre vazio. */
+  descansos: string[];
 };
 
 type MeuPerfil = {

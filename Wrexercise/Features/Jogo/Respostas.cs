@@ -68,13 +68,20 @@ internal sealed record CartaCatalogoResponse(string Codigo, string Nome, string 
 
 internal sealed record CartaMaoResponse(Guid Id, string Codigo, string Nome, string Tipo, int Preco, string Efeito);
 
+/// <summary>O Descanso da Loja (ADR 0104).</summary>
+/// <param name="Guardados">Quantos Descansos a pessoa tem sem uso, de 0 a <paramref name="MaxGuardados"/>.</param>
+/// <param name="UsadoEstaSemana">Se um Descanso já cobriu um dia nesta semana (no máximo 1 por semana).</param>
+/// <param name="ModoJogo">Fora do modo Jogo, o Descanso não é vendido.</param>
+internal sealed record DescansoResponse(int Preco, int Guardados, int MaxGuardados, bool UsadoEstaSemana, bool ModoJogo);
+
 /// <param name="TiposEscolhiveis">Os tipos que a VOCÊ VAI DE… e a CONTRAPROPOSTA podem escolher (decisão 0093).</param>
 internal sealed record LojaResponse(
     int Saldo,
     int LimiteMao,
     IReadOnlyList<CartaCatalogoResponse> Catalogo,
     IReadOnlyList<CartaMaoResponse> Mao,
-    IReadOnlyList<string> TiposEscolhiveis);
+    IReadOnlyList<string> TiposEscolhiveis,
+    DescansoResponse Descanso);
 
 internal sealed record ComprarCartaRequest(string? Codigo);
 

@@ -1,10 +1,16 @@
-import { Check, Zap } from "lucide-react";
+import { Check, Moon, Zap } from "lucide-react";
 import { Link } from "react-router";
 import { SectionTitle } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { getErrorMessage } from "@/services/api";
 import { CartaJogo, nomeTipoCarta } from "./CartaJogo";
-import { type Carta, useComprarCarta, useLoja } from "./useCartas";
+import {
+  type Carta,
+  type Descanso,
+  useComprarCarta,
+  useComprarDescanso,
+  useLoja,
+} from "./useCartas";
 
 function ItemLoja({
   carta,
@@ -76,6 +82,87 @@ function ItemLoja({
   );
 }
 
+/**
+ * O Descanso (ADR 0104): não é carta e não ocupa a Mão. Segura os dias seguidos num dia sem treino, sozinho.
+ */
+function SecaoDescanso({
+  descanso,
+  saldo,
+}: {
+  descanso: Descanso;
+  saldo: number;
+}) {
+  const comprar = useComprarDescanso();
+  const { showToast } = useToast();
+  if (!descanso.modoJogo) return null;
+  const guardado = descanso.guardados >= descanso.maxGuardados;
+  const faltam = descanso.preco - saldo;
+
+  return (
+    <section>
+      <SectionTitle>Descanso</SectionTitle>
+      <p className="-mt-1 mb-3 text-sm text-muted">
+        Para os seus dias seguidos. Não vai para a Mão.
+      </p>
+      <div className="card flex gap-4 p-4">
+        <div
+          aria-hidden="true"
+          className="grid size-16 shrink-0 place-items-center rounded-xl bg-game text-on-game"
+        >
+          <Moon className="size-8" />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p className="text-sm">
+            Segura os seus dias seguidos num dia sem treino. Entra sozinho
+            quando a sequência tem 3 dias ou mais, no máximo 1 por semana. Dá
+            pra comprar hoje e salvar ontem.
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Você guarda 1. Ganha um de graça aos 7 e aos 30 dias seguidos.
+          </p>
+          {descanso.usadoEstaSemana && (
+            <p className="mt-1 text-xs text-muted">
+              Um Descanso já segurou um dia nesta semana.
+            </p>
+          )}
+          <div className="mt-auto pt-3">
+            {comprar.isError && (
+              <p role="alert" className="form-error mb-2">
+                {getErrorMessage(comprar.error)}
+              </p>
+            )}
+            {guardado ? (
+              <p className="flex h-11 items-center gap-1 text-sm font-semibold">
+                <Check aria-hidden="true" className="size-4 shrink-0" />
+                Descanso guardado
+              </p>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn-secondary h-11 w-full px-3"
+                  disabled={faltam > 0 || comprar.isPending}
+                  onClick={() =>
+                    comprar.mutate(undefined, {
+                      onSuccess: () => showToast("Descanso guardado 😴"),
+                    })
+                  }
+                >
+                  <Zap aria-hidden="true" className="size-4" />
+                  Comprar por {descanso.preco} EN
+                </button>
+                {faltam > 0 && (
+                  <p className="mt-1 text-xs text-muted">Faltam {faltam} EN.</p>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function SecaoLoja({
   titulo,
   descricao,
@@ -129,7 +216,7 @@ export function LojaCartas() {
     );
   }
 
-  const { saldo, limiteMao, catalogo, mao } = loja.data;
+  const { saldo, limiteMao, catalogo, mao, descanso } = loja.data;
   const maoCheia = mao.length >= limiteMao;
 
   return (
@@ -180,6 +267,7 @@ export function LojaCartas() {
         saldo={saldo}
         maoCheia={maoCheia}
       />
+      <SecaoDescanso descanso={descanso} saldo={saldo} />
     </>
   );
 }

@@ -46,6 +46,19 @@ export type Loja = {
   mao: CartaMao[];
   /** Os tipos que a VOCÊ VAI DE… e a CONTRAPROPOSTA podem escolher (decisão 0093). */
   tiposEscolhiveis: TipoAtividade[];
+  descanso: Descanso;
+};
+
+/** O Descanso da Loja (ADR 0104): segura os dias seguidos num dia sem treino. */
+export type Descanso = {
+  preco: number;
+  /** Quantos a pessoa tem sem uso, de 0 a `maxGuardados`. */
+  guardados: number;
+  maxGuardados: number;
+  /** Se um Descanso já cobriu um dia nesta semana (no máximo 1 por semana). */
+  usadoEstaSemana: boolean;
+  /** Fora do modo Jogo, a Loja não vende o Descanso. */
+  modoJogo: boolean;
 };
 
 export type SituacaoJogada =
@@ -145,6 +158,20 @@ export function useComprarCarta() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: lojaKey }),
         queryClient.invalidateQueries({ queryKey: energiaKey }),
+      ]);
+    },
+  });
+}
+
+export function useComprarDescanso() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => postJson<Descanso>("/api/jogo/descansos", {}),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: lojaKey }),
+        queryClient.invalidateQueries({ queryKey: energiaKey }),
+        queryClient.invalidateQueries({ queryKey: ["usuarios"] }),
       ]);
     },
   });

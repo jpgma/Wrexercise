@@ -57,7 +57,8 @@ Os dias seguidos (`SequenciaDias`) só apareciam no calendário do Perfil e da p
   - A família de Enfeites é `fogueira`: Fogueirinha, Fogueira e Braseiro, desenhados por código (`pixel-art/enfeites/desenhados.py`).
 - **Descanso na Loja:**
   - Só no modo Jogo, por 60 EN, e só sem um Descanso guardado.
-  - Os Descansos grátis dos marcos de 7 e 30 dias são gravados quando a pessoa abre o Jogo (a Loja ou a Energia). Isso só acontece no modo Jogo, uma vez por marco, e só sem um Descanso guardado: sem vaga, o marco não dá Descanso.
+  - Os Descansos grátis dos marcos de 7 e 30 dias são gravados quando a pessoa abre o Jogo (a Loja ou a Energia). Isso só acontece no modo Jogo, uma vez por marco, e só sem um Descanso guardado: sem vaga, o marco espera, e o Descanso chega quando a vaga abrir.
+  - `POST /api/jogo/descansos` compra (erros `MODO_JOGO_NECESSARIO`, `DESCANSO_JA_GUARDADO`, `SALDO_INSUFICIENTE`). `GET /api/jogo/loja` devolve `descanso`: `preco`, `guardados`, `maxGuardados`, `usadoEstaSemana` e `modoJogo`.
 - **Visibilidade:**
   - o calendário do Perfil mostra o dia do Descanso (a página do membro, só com o grupo, não mostra Descansos);
   - o Início mostra "🔥 N";

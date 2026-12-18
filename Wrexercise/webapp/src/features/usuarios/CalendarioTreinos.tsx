@@ -1,4 +1,4 @@
-import { Flame } from "lucide-react";
+import { Flame, Moon } from "lucide-react";
 import type { Calendario } from "./useUsuarios";
 
 const letras = ["S", "T", "Q", "Q", "S", "S", "D"];
@@ -23,17 +23,31 @@ function formatarDia(data: string, opcoes: Intl.DateTimeFormatOptions) {
 /**
  * As últimas 5 semanas, de segunda a domingo, com os dias de treino em destaque. Os dias seguidos
  * até hoje (ou até ontem, se hoje ainda não teve treino) ficam ligados por uma faixa, com o fogo no
- * último dia.
+ * último dia com treino. Um Descanso (ADR 0104) liga a faixa, mas não soma.
  */
 export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
   const { hoje, inicio, diasSeguidos } = calendario;
   const porData = new Map(calendario.dias.map((d) => [d.data, d.verificado]));
-  const fimDaSequencia =
-    diasSeguidos === 0 ? null : porData.has(hoje) ? hoje : somarDias(hoje, -1);
-  const naSequencia = (data: string) =>
-    fimDaSequencia !== null &&
-    data <= fimDaSequencia &&
-    data > somarDias(fimDaSequencia, -diasSeguidos);
+  const descansos = new Set(calendario.descansos);
+  // Os dias da sequência, de trás para a frente: os com treino somam, os de Descanso só ligam.
+  const sequencia = new Set<string>();
+  let fimDaSequencia: string | null = null;
+  if (diasSeguidos > 0) {
+    let dia = porData.has(hoje) ? hoje : somarDias(hoje, -1);
+    let contados = 0;
+    while (
+      contados < diasSeguidos &&
+      (porData.has(dia) || descansos.has(dia))
+    ) {
+      if (porData.has(dia)) {
+        contados++;
+        fimDaSequencia ??= dia;
+      }
+      sequencia.add(dia);
+      dia = somarDias(dia, -1);
+    }
+  }
+  const naSequencia = (data: string) => sequencia.has(data);
   const fim = somarDias(inicio, semanas * 7 - 1);
 
   return (
@@ -78,6 +92,7 @@ export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
           const coluna = indice % 7;
           const verificado = porData.get(data);
           const treinou = verificado !== undefined;
+          const descanso = descansos.has(data);
           const eHoje = data === hoje;
           const futuro = data > hoje;
           const ligado = diasSeguidos >= 2 && naSequencia(data);
@@ -96,9 +111,11 @@ export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
               ? verificado
                 ? "treino verificado"
                 : "treino aguardando avaliação"
-              : futuro
-                ? null
-                : "sem treino",
+              : descanso
+                ? "Descanso"
+                : futuro
+                  ? null
+                  : "sem treino",
             eFogo
               ? `${diasSeguidos} ${diasSeguidos === 1 ? "dia seguido" : "dias seguidos"}`
               : null,
@@ -128,14 +145,16 @@ export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
                     ? verificado
                       ? "border-2 border-outline bg-primary text-on-primary"
                       : "border-2 border-dashed border-outline bg-surface bg-linear-to-r from-primary/35 to-primary/35 text-foreground"
-                    : eHoje
-                      ? "border-2 border-dashed border-muted text-foreground"
-                      : futuro
-                        ? "text-muted/50"
-                        : "bg-surface-muted text-muted"
+                    : descanso
+                      ? "border-2 border-outline bg-game-soft text-on-game-soft"
+                      : eHoje
+                        ? "border-2 border-dashed border-muted text-foreground"
+                        : futuro
+                          ? "text-muted/50"
+                          : "bg-surface-muted text-muted"
                 }`}
               >
-                {numero}
+                {descanso ? <Moon className="size-4" /> : numero}
                 {eFogo && (
                   <span className="absolute -top-2 -right-2 grid size-5 animate-pop place-items-center rounded-full border border-outline bg-reward text-on-reward">
                     <Flame className="size-3" />
@@ -163,6 +182,12 @@ export function CalendarioTreinos({ calendario }: { calendario: Calendario }) {
           <span className="h-3.5 w-6 shrink-0 rounded-[3px] bg-streak" />
           Dias seguidos
         </span>
+        {calendario.descansos.length > 0 && (
+          <span className="inline-flex items-center gap-1.5">
+            <Moon className="size-3.5 shrink-0" />
+            Descanso
+          </span>
+        )}
       </p>
     </div>
   );

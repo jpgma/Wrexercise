@@ -15,6 +15,11 @@ internal static class ObterEnergia
         var usuarioId = context.GetSessaoAtual().UsuarioId;
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var estado = await EstadoJogo.LoadAsync(connection, null, usuarioId, cancellationToken);
+        if (await Descansos.GarantirGratisAsync(connection, estado, cancellationToken))
+        {
+            estado = await EstadoJogo.LoadAsync(connection, null, usuarioId, cancellationToken);
+        }
+
         var ganha = estado.Ganha;
 
         return Results.Json(

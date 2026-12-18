@@ -94,6 +94,7 @@ namespace Wrexercise.Infrastructure.Json;
 [JsonSerializable(typeof(JogadasPendentesResponse))]
 [JsonSerializable(typeof(JogarCartaRequest))]
 [JsonSerializable(typeof(LojaResponse))]
+[JsonSerializable(typeof(DescansoResponse))]
 [JsonSerializable(typeof(MarcarJogadasVistasRequest))]
 [JsonSerializable(typeof(ResponderJogadaRequest))]
 [JsonSerializable(typeof(EscolherRivalRequest))]

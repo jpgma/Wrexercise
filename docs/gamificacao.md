@@ -489,7 +489,7 @@ Uma carta `Global` vale para o grupo inteiro (`decisoes/0091-cartas-globais-todo
 
 O Descanso (`decisoes/0104-incentivos-dos-dias-seguidos.md`) segura os dias seguidos num dia sem treino. Não é uma carta: não ocupa a Mão.
 
-- **Obter:** só no modo Jogo. Na Loja, por 60 EN, ou de graça nos marcos de 7 e 30 dias seguidos verificados (uma vez por marco). A pessoa guarda no máximo 1: com um guardado, a Loja não vende outro, e o marco não dá outro. O Descanso grátis é gravado quando a pessoa abre o Jogo (a Loja ou a Energia).
+- **Obter:** só no modo Jogo. Na Loja, por 60 EN, ou de graça nos marcos de 7 e 30 dias seguidos verificados (uma vez por marco). A pessoa guarda no máximo 1: com um guardado, a Loja não vende outro, e o Descanso do marco espera a vaga abrir. O Descanso grátis é gravado quando a pessoa abre o Jogo (a Loja ou a Energia).
 - **Usar:** é automático. Um Descanso cobre um dia sem treino quando a sequência até a véspera tem pelo menos 3 dias com treino, a semana (segunda a domingo) ainda não usou um, a pessoa já tinha o Descanso até o fim do dia seguinte e o dia seguinte tem treino (ou é hoje). Dá para comprar hoje e salvar ontem.
 - Dois dias seguidos sem treino quebram a sequência, e o Descanso volta. O dia do Descanso liga a sequência no calendário, mas não soma.
 - O uso é calculado na leitura, como a FADIGA: a tabela `descansos` só guarda a obtenção.

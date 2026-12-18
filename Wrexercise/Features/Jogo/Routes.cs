@@ -58,6 +58,7 @@ internal static class JogoRoutes
         jogo.MapGet("/energia", ObterEnergia.HandleAsync);
         jogo.MapGet("/loja", ObterLoja.HandleAsync);
         jogo.MapPost("/cartas", ComprarCarta.HandleAsync);
+        jogo.MapPost("/descansos", ComprarDescanso.HandleAsync);
         jogo.MapGet("/avatares", ObterAvatares.HandleAsync);
         jogo.MapGet("/avatar", ObterMeuAvatar.HandleAsync);
         jogo.MapPut("/avatar/vitrine", SalvarVitrine.HandleAsync);
