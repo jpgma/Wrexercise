@@ -1,5 +1,10 @@
 [
   {
+    "versao": "1.18.1",
+    "data": "2026-12-19",
+    "novidades": ["O Morcego do Notívago agora bate as asas na praça 🦇"]
+  },
+  {
     "versao": "1.18.0",
     "data": "2026-12-18",
     "novidades": [

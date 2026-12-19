@@ -18,7 +18,7 @@ A ANTES DAS 8 pede um treino de manhã cedo, e a `Madrugador` premia quem treina
   - *Conquista nova `Notivago` e Enfeite novo `morcego` (escolhida):* como `Madrugador` e Galo, contada por atividade (não por dia), horário no fuso do grupo.
   - *Nível 2 do poste (`Noturno` → `Notivago`):* um só espaço na vitrine. Descartada: o Morcego é um objeto novo, não uma evolução do poste.
   - *Trocar a `Noturno` para 22:00:* quem já tem o poste poderia perdê-lo. Descartada.
-- **Arte do Morcego.** Primeiro, um morcego dormindo num poleiro. O mantenedor preferiu voando. Como todo Enfeite fica no chão da praça, o morcego paira sobre uma sombra oval, que o prende ao piso e entra na caixa do objeto. Sem tira de bater de asas por falta de cota no gerador de imagens, o `build.py` o anima por código (sobe e desce 1 px, sombra parada). Uma tira em `fonte/tira-23-notivago.png` passa na frente quando existir.
+- **Arte do Morcego.** Primeiro, um morcego dormindo num poleiro. O mantenedor preferiu voando. Como todo Enfeite fica no chão da praça, o morcego paira sobre uma sombra oval, que o prende ao piso e entra na caixa do objeto. Sem tira de bater de asas por falta de cota no gerador de imagens, o `build.py` o animava por código (sobe e desce 1 px, sombra parada). Depois, a tira `fonte/tira-23-notivago.png` passou na frente: asas abertas, levantadas, abertas e abaixadas, com o corpo subindo e descendo 1 px. As poses das asas foram desenhadas à mão na paleta do morcego, com o SDXL local só como guia da silhueta.
 
 ## Decisão
 

@@ -575,7 +575,7 @@ As conquistas marcadas como **nova** ainda não existem em `ConquistasUsuario` e
 |---|---|---|
 | `Madrugador` | 10 atividades iniciadas antes das 07:00 (já existe) | Galo |
 | `Noturno` (nova) | 10 atividades iniciadas a partir das 20:00 | Poste de luz da praça (apagado de dia, aceso no entardecer e à noite) |
-| `Notivago` (nova, ADR 0102) | 10 atividades iniciadas a partir das 22:00 | Morcego voando, com a sombra no chão (paira e sobe e desce 1 px) |
+| `Notivago` (nova, ADR 0102) | 10 atividades iniciadas a partir das 22:00 | Morcego voando, com a sombra no chão (bate as asas e sobe e desce 1 px) |
 | `FimDeSemana` (nova) | 10 atividades no sábado ou no domingo | Caixa de som de festa |
 | `Ecletico` (nova) | Atividades verificadas de 5 tipos diferentes, sem contar `Outro` | Bolsa de academia |
 

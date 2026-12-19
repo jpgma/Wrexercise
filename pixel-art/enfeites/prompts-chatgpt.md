@@ -2,7 +2,7 @@
 
 > Prompts para gerar no ChatGPT (geração de imagem) os 19 Enfeites (`docs/gamificacao.md` §9.1), apoiados no chão da praça e animados (`docs/decisoes/0050-enfeites-no-chao.md`). As imagens geradas são só a **fonte**: elas vão para `fonte/`, e o `build.py` recorta cada objeto, o reduz à escala do mestre da praça, o ajusta à paleta `wrexercise` e monta o atlas `saida/enfeites.png` (4 quadros × 19 linhas de 40×40), copiado para `webapp/public/`. Nunca copie uma imagem gerada direto para `saida/` ou `webapp/public/`.
 >
-> **Estado:** os 23 Enfeites estão completos (o 23, o Morcego do `Notivago`, vem da folha-base 3, prompt 6; a tira dele ainda não existe e o `build.py` o faz pairar por código), com o cachorro andando (prompt 4) e o tapete se abrindo (prompt 5). As folhas-base estão em `fonte/base.png` e `fonte/base-2.png`; as tiras 01–03, 09–14, 16–22, `tira-cachorro-andando.png` e `tira-zen-aberto.png` estão em `fonte/`; os Enfeites 04–08 e 15 brilham por código (`BRILHO`). Sem `fonte/base.png`, o `build.py` usa os ícones antigos de `fonte/folha.png` (do Gemini).
+> **Estado:** os 23 Enfeites estão completos (o 23, o Morcego do `Notivago`, vem da folha-base 3, prompt 6, e a tira dele foi desenhada à mão; ver "Estado do 23"), com o cachorro andando (prompt 4) e o tapete se abrindo (prompt 5). As folhas-base estão em `fonte/base.png` e `fonte/base-2.png`; as tiras 01–03, 09–14, 16–22, `tira-cachorro-andando.png` e `tira-zen-aberto.png` estão em `fonte/`; os Enfeites 04–08 e 15 brilham por código (`BRILHO`). Sem `fonte/base.png`, o `build.py` usa os ícones antigos de `fonte/folha.png` (do Gemini).
 
 ## Como usar
 
@@ -204,7 +204,7 @@ Use o prompt 2 com o recorte de cada objeto, como os outros. O `NN` continua a n
 | 22 | a punching bag on a floor stand | the bag swings gently on its chain: 1 still, 2 the bag tilts 1 px right at the bottom, 3 still, 4 tilts 1 px left; the stand never moves. |
 | 23 | a flying bat with a small oval shadow on the floor | only the bat moves, and the shadow never changes: 1 as attached (wings raised a little), 2 wings fully up above the head (narrower), 3 as attached, 4 wings down below the body; the body bobs 1 px up in frame 2 and 1 px down in frame 4. |
 
-**Estado do 23:** a tira do bater de asas ainda não foi gerada (a cota de imagens do ChatGPT acabou). Até lá, o `build.py` anima o morcego por código (`FLUTUAR`: sobe e desce 1 px, com a sombra parada). Quando a tira existir, salve em `fonte/tira-23-notivago.png`: ela passa na frente do `FLUTUAR` e pode ser ajustada com `PARADO_EMBAIXO` (3 linhas) se a sombra tremer.
+**Estado do 23:** a tira `fonte/tira-23-notivago.png` existe e passa na frente do `FLUTUAR`. Não veio do ChatGPT (a cota acabou): os quadros 1 e 3 são o recorte, e as asas levantadas (2) e abaixadas (4) foram desenhadas à mão na paleta do morcego, com o SDXL local (img2img a partir do recorte ampliado 18×) só como guia da silhueta. Em 6 px por pixel de arte, o SDXL borra o objeto: cada pixel de arte fica menor que a célula de 8 px dele.
 
 ### Prompt 4 — o cachorro andando (1024×1024, um chat novo, anexando `preview/recorte-10-andarilho.png`, gerado por `python build.py --recortes`)
 

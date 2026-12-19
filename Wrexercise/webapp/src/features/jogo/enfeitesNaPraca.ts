@@ -30,7 +30,7 @@ const atlas = {
   craque: { linha: 19, esquerda: 6, largura: 27, altura: 13, ms: 240 },
   levantador: { linha: 20, esquerda: 4, largura: 32, altura: 24, ms: 260 },
   faixapreta: { linha: 21, esquerda: 12, largura: 18, altura: 32, ms: 260 },
-  notivago: { linha: 22, esquerda: 1, largura: 38, altura: 27, ms: 220 },
+  notivago: { linha: 22, esquerda: 1, largura: 38, altura: 32, ms: 220 },
   fundista: { linha: 23, esquerda: 12, largura: 25, altura: 28, ms: 220 },
   peregrino: { linha: 24, esquerda: 6, largura: 27, altura: 31, ms: 320 },
   estradeiro: { linha: 25, esquerda: 5, largura: 30, altura: 22, ms: 260 },
