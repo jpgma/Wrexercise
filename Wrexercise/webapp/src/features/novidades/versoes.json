@@ -1,5 +1,14 @@
 [
   {
+    "versao": "1.19.0",
+    "data": "2026-12-21",
+    "novidades": [
+      "Convocação que acabou agora sai da praça na hora",
+      "Se tiver votação da melhor pose, ela ainda fica lá pra galera votar 👑",
+      "As Convocações do grupo agora ficam na página dele, logo abaixo dos desafios"
+    ]
+  },
+  {
     "versao": "1.18.0",
     "data": "2026-12-18",
     "novidades": [

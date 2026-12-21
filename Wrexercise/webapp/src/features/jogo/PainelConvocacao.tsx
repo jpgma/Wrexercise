@@ -52,6 +52,7 @@ const objetivoConvocacao = (c: Convocacao) =>
 
 /**
  * O símbolo da Convocação: o tipo de treino do TODO MUNDO, ou a pose do IMITA EU!, que abre grande ao tocar.
+ * O pequeno, da lista, é só imagem: ali a linha inteira já é um link.
  */
 export function IconeConvocacao({
   convocacao: c,
@@ -76,19 +77,30 @@ export function IconeConvocacao({
       </span>
     );
 
+  const miniatura = (
+    <img
+      src={`${c.referenciaUrl}/miniatura`}
+      alt=""
+      loading="lazy"
+      className="aspect-[3/4] w-full object-cover"
+    />
+  );
+  if (tamanho === "sm")
+    return (
+      <span className="w-8 shrink-0 overflow-hidden rounded-lg border-2 border-outline bg-reward">
+        {miniatura}
+      </span>
+    );
+
   return (
     <>
       <button
         type="button"
         onClick={() => setAberta(true)}
         aria-label={`Ver a pose de ${primeiroNome(c.anfitriaoNome)}`}
-        className={`${tamanho === "sm" ? "w-8" : "w-12"} shrink-0 overflow-hidden rounded-lg border-2 border-outline bg-reward tap`}
+        className="w-12 shrink-0 overflow-hidden rounded-lg border-2 border-outline bg-reward tap"
       >
-        <img
-          src={`${c.referenciaUrl}/miniatura`}
-          alt=""
-          className="aspect-[3/4] w-full object-cover"
-        />
+        {miniatura}
       </button>
       <Dialog
         open={aberta}
@@ -133,8 +145,8 @@ function RostosConvocacao({ convocacao }: { convocacao: Convocacao }) {
 }
 
 /**
- * O painel do TODO MUNDO na praça, acima da Mão (decisão 0091): a Convocação ativa, ou o resultado da última,
- * com o convite que não trava o app ("Tô dentro!" / "Dessa vez não").
+ * O painel da Convocação na praça, acima da Mão (decisão 0091): a ativa, ou a última com votação da melhor pose,
+ * com o convite que não trava o app ("Tô dentro!" / "Dessa vez não"). As outras ficam na página do grupo.
  */
 export function PainelConvocacao({ grupoId }: { grupoId: string }) {
   const convocacoes = useConvocacoes(grupoId);

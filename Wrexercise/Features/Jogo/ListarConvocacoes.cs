@@ -12,9 +12,6 @@ internal static class ListarConvocacoes
 {
     private const int Limite = 10;
 
-    /// <summary>Por quanto tempo o resultado de uma Convocação encerrada continua no painel da praça.</summary>
-    public static readonly TimeSpan ResultadoNoPainel = TimeSpan.FromDays(3);
-
     public static async Task<IResult> HandleAsync(
         Guid grupoId,
         HttpContext context,
@@ -29,9 +26,8 @@ internal static class ListarConvocacoes
         }
 
         var convocacoes = await Convocacoes.LoadDoGrupoAsync(connection, null, grupoId, Limite, cancellationToken);
-        var limite = DateTimeOffset.UtcNow - ResultadoNoPainel;
-        var destaque = convocacoes.FirstOrDefault(c =>
-            c.Situacao != SituacaoConvocacao.Encerrada || c.Fatos.ExpiraEm > limite);
+        var agora = DateTimeOffset.UtcNow;
+        var destaque = convocacoes.FirstOrDefault(c => c.IsNaPraca(agora));
 
         return Results.Json(
             new ConvocacoesResponse(

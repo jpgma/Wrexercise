@@ -75,7 +75,7 @@ Como o resultado só vem no fim, o "Sair" não tem o bloqueio `TREINO_JA_CONTA` 
 - Em "Terminar treino" e em "Já treinei", o quadro "IMITA EU! 📸 · todo treino precisa da pose", com a original e "Tirar a foto da pose". A foto vai junto com o treino, como evidência no prazo. No treino ao vivo, ela sobe antes de terminar.
 - Sem a foto no registro, abre "Hora da pose! 📸" logo depois: a original ao lado de "Sua vez", "Tirar a foto da pose", "Enviar a pose", "Refazer" e "Agora não". Na câmera, a pose fica num canto, aumenta ao tocar, e fica espelhada na câmera frontal, como a imagem da câmera.
 - Na atividade e na fila de avaliação, o quadro "IMITA EU! 📸" mostra "Original" e "Imitação" lado a lado, o selo ("Falta a pose", "A pose não veio", "Pose em avaliação", "Pose aprovada" ou "Pose recusada") e "A pose vale?" com "✅ Vale!" e "❌ Não vale". Antes da reação: "Avalie o treino primeiro ☝️". A fila só segue para a próxima atividade depois do voto na pose. O autor vê "Tirar a foto da pose · até …", "Refazer a pose · até …" e "⭐ Essa vai pro álbum".
-- Na página da Convocação, o "Álbum do IMITA EU!", com a original primeiro, "Votar nessa", "Seu voto" e "👑 Melhor pose". No painel encerrado, a tira do álbum com "Votar na melhor pose".
+- Na página da Convocação, o "Álbum do IMITA EU!", com a original primeiro, "Votar nessa", "Seu voto" e "👑 Melhor pose". No painel encerrado, a tira do álbum com "Votar na melhor pose"; ele só fica na praça quando há votação, até 3 dias depois que ela abre (atualização de 2026-12-21).
 
 ## Impacto
 

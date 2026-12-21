@@ -126,7 +126,7 @@ export const urlEvidencia = (
   `/api/atividades/${atividadeId}/evidencias/${evidenciaId}${miniatura ? "/miniatura" : ""}`;
 
 type Convocacoes = {
-  /** A ativa, ou a última encerrada há até 3 dias: o painel da praça. */
+  /** A ativa, ou a última com votação da melhor pose aberta há até 3 dias: o painel da praça. */
   destaque: Convocacao | null;
   recentes: Convocacao[];
 };

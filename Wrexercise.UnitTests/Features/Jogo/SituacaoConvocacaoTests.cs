@@ -58,6 +58,19 @@ public class SituacaoConvocacaoTests
     }
 
     [Fact]
+    public void NaPraca_SemVotacaoSaiNoPrazo()
+    {
+        IReadOnlyList<ParticipanteConvocacao> outros = [P(Bia, "Aceita", 1)];
+        Assert.True(Avaliar(outros, [], Prazo.AddSeconds(-1)).IsNaPraca(Prazo.AddSeconds(-1)));
+        Assert.False(Avaliar(outros, [], Prazo).IsNaPraca(Prazo));
+
+        // Um treino ainda em verificação não segura o painel.
+        var esperando = Avaliar(outros, [A(Bia, "EmRevisao")], Prazo);
+        Assert.Equal(SituacaoConvocacao.AguardandoVerificacao, esperando.Situacao);
+        Assert.False(esperando.IsNaPraca(Prazo));
+    }
+
+    [Fact]
     public void TreinoVerificado_Conclui()
     {
         var c = Avaliar([P(Bia, "Aceita", 1)], [A(Bia, "Verificada", 5)], Hora(6));

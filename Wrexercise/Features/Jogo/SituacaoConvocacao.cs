@@ -90,6 +90,14 @@ internal sealed record ConvocacaoCarregada(
     /// <summary>Quantos convidados concluíram, com o anfitrião.</summary>
     public int Concluidas => Resultados.Count(r => r.Situacao == SituacaoConvocacao.Concluida);
 
+    /// <summary>
+    /// Se a Convocação aparece no painel da praça: até o prazo e, com votação da melhor pose, por
+    /// <see cref="MelhorPose.ResultadoNaPraca"/> desde que ela abriu. Sem votação, sai no prazo.
+    /// </summary>
+    public bool IsNaPraca(DateTimeOffset agora) =>
+        Situacao == SituacaoConvocacao.Ativa
+        || (Votacao is { } votacao && agora < votacao.AbreEm + MelhorPose.ResultadoNaPraca);
+
     /// <summary>A Energia que a pessoa ganhou cumprindo o objetivo.</summary>
     public int GetRecompensa(Guid usuarioId) =>
         Get(usuarioId)?.Situacao == SituacaoConvocacao.Concluida ? SituacaoConvocacao.RecompensaParticipante : 0;

@@ -53,7 +53,9 @@ A especificação original pedia preferências de modalidade por pessoa, nenhuma
 - **Por que metade** (revisão de 27/11/2026, antes da primeira implantação): com a devolução inteira em qualquer resultado, o anfitrião nunca perdia nada (+30 EN se cumprisse, 0 se não), e a carta virava uma FADIGA de graça para o grupo todo: bastava escolher um tipo que só o anfitrião faz (em produção, Ciclismo e Yoga tinham uma pessoa cada). Com a metade, esse risco custa até 25 EN por convidado num grupo de 4. A recusa continua devolvendo tudo, como na Provocação (decisão 0089): quem paga pela recusa é quem recusa. O preço de 150 EN fica: com a renda de 90 a 115 EN por semana vista em produção, são cerca de 1,5 semana guardando Energia.
 - Sem Revanche e sem a devolução das Provocações.
 
-**Na interface:** a seção "Globais" na Loja (selo amarelo "Global"; o violeta já é da Resposta). Na Mão, tocar na carta fora do Foco abre "Convocar a galera", com o tipo, os convidados e as recompensas. Na praça, acima da Mão, o painel da Convocação ativa, ou da última encerrada há até 3 dias, com "Tô dentro!", "Dessa vez não · FADIGA" e "Sair". O detalhe e as "Convocações anteriores" ficam em `/grupos/{id}/convocacoes/{convocacaoId}`.
+**Na interface:** a seção "Globais" na Loja (selo amarelo "Global"; o violeta já é da Resposta). Na Mão, tocar na carta fora do Foco abre "Convocar a galera", com o tipo, os convidados e as recompensas. Na praça, acima da Mão, o painel da Convocação ativa, com "Tô dentro!", "Dessa vez não · FADIGA" e "Sair". O detalhe e as "Convocações anteriores" ficam em `/grupos/{id}/convocacoes/{convocacaoId}`.
+
+**Atualização (2026-12-21):** o painel mostrava a última Convocação encerrada por 3 dias, e sem limite enquanto houvesse treino em verificação. Agora ele sai da praça no prazo. Só a votação da melhor pose (`0094-imita-eu.md`) o traz de volta, até 3 dias depois que ela abre. As Convocações, ativa e encerradas, ficam na seção "Convocações" da página do grupo, abaixo de "Todos os desafios".
 
 ## Impacto
 

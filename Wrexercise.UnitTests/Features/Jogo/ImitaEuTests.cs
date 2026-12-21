@@ -284,6 +284,24 @@ public class ImitaEuTests
     }
 
     [Fact]
+    public void NaPraca_DepoisDoPrazoSoComVotacao()
+    {
+        var bia = Treino(Bia, 1);
+        var ana = Treino(Anfitriao, 1);
+        bool NaPraca(IReadOnlyList<AtividadeConvocacao> treinos, IReadOnlyList<FotoPose> poses, DateTimeOffset agora) =>
+            Avaliar([P(Bia)], treinos, poses, agora).IsNaPraca(agora);
+
+        // Uma foto só no álbum: não há votação, e o painel sai na hora.
+        Assert.False(NaPraca([bia], [Pose(bia, true)], Prazo));
+
+        // Com votação, o painel fica até 3 dias depois que ela abre.
+        IReadOnlyList<FotoPose> poses = [Pose(bia, true), Pose(ana, true)];
+        Assert.True(NaPraca([bia, ana], poses, Prazo.AddHours(1)));
+        Assert.True(NaPraca([bia, ana], poses, Prazo.AddHours(71)));
+        Assert.False(NaPraca([bia, ana], poses, Prazo.AddHours(72)));
+    }
+
+    [Fact]
     public void MelhorPose_EmpateDaBonusParaTodosEVotoNaPropriaFotoNaoConta()
     {
         var tb = Treino(Bia, 1);

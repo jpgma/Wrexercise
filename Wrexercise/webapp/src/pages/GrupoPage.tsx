@@ -40,6 +40,7 @@ import {
   useMembros,
   useSairDoGrupo,
 } from "@/features/grupos";
+import { ConvocacoesGrupo } from "@/features/jogo";
 import {
   ComoFuncionaClassificacao,
   ListaClassificacao,
@@ -465,6 +466,8 @@ export function GrupoPage() {
           ))}
         </ul>
       )}
+
+      <ConvocacoesGrupo grupoId={id} />
 
       <p className="mt-6 text-center text-xs text-muted">
         Fuso do grupo: {fusoHorario.replaceAll("_", " ")}

@@ -39,6 +39,9 @@ internal static class MelhorPose
     public const int MinimoFotos = 2;
     public static readonly TimeSpan Duracao = TimeSpan.FromHours(48);
 
+    /// <summary>Por quanto tempo o painel fica na praça desde que a votação abre: ela inteira e mais um dia de resultado.</summary>
+    public static readonly TimeSpan ResultadoNaPraca = TimeSpan.FromDays(3);
+
     /// <summary>A foto de cada pessoa que cumpriu: a que ela escolheu para o álbum, ou a mais recente.</summary>
     public static IReadOnlyList<PoseAvaliada> GetAlbum(
         IReadOnlyList<TreinoPose> treinos,

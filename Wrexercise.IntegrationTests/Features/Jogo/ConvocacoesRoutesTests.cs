@@ -284,7 +284,7 @@ public sealed class ConvocacoesRoutesTests : IAsyncLifetime
         Assert.Equal(SituacaoConvocacao.Falhou, encerrada.MinhaSituacao);
 
         var lista = await GetConvocacoesAsync(ana, grupoId);
-        Assert.Equal(convocacao.Id, lista.Destaque!.Id);
+        Assert.Null(lista.Destaque); // sem votação, sai da praça no prazo e fica só no histórico
         Assert.Single(lista.Recentes);
     }
 

@@ -1,11 +1,10 @@
 import { Check } from "lucide-react";
-import { Link } from "react-router";
 import { Avatar } from "@/components/Avatar";
 import { SectionTitle } from "@/components/PageHeader";
-import { tipoAtividadeLabels } from "@/features/atividades";
 import { useSessao } from "@/features/autenticacao";
 import { getErrorMessage } from "@/services/api";
 import { AlbumPoses } from "./AlbumPoses";
+import { ListaConvocacoes } from "./ConvocacoesGrupo";
 import {
   IconeConvocacao,
   MinhaParte,
@@ -137,39 +136,9 @@ export function DetalheConvocacao({
       {anteriores.length > 0 && (
         <section className="mt-6">
           <SectionTitle>Convocações anteriores</SectionTitle>
-          <ul className="space-y-2">
-            {anteriores.map((a) => (
-              <ItemAnterior key={a.id} grupoId={grupoId} convocacao={a} />
-            ))}
-          </ul>
+          <ListaConvocacoes grupoId={grupoId} convocacoes={anteriores} />
         </section>
       )}
     </>
-  );
-}
-
-function ItemAnterior({
-  grupoId,
-  convocacao: c,
-}: {
-  grupoId: string;
-  convocacao: Convocacao;
-}) {
-  return (
-    <li>
-      <Link
-        to={`/grupos/${grupoId}/convocacoes/${c.id}`}
-        className="card flex items-center gap-3 p-3 tap"
-      >
-        <IconeConvocacao convocacao={c} tamanho="sm" />
-        <span className="min-w-0 flex-1 text-sm">
-          {c.tipoAtividade ? tipoAtividadeLabels[c.tipoAtividade] : c.nome} ·
-          por {primeiroNome(c.anfitriaoNome)}
-        </span>
-        <span className="text-xs text-muted">
-          {c.concluidas} de {c.participantes.length}
-        </span>
-      </Link>
-    </li>
   );
 }

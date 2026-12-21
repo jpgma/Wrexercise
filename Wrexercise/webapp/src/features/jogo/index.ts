@@ -10,6 +10,7 @@ export {
   useEmChegada,
 } from "./ChegadaCarta";
 export { ConviteJogo } from "./ConviteJogo";
+export { ConvocacoesGrupo } from "./ConvocacoesGrupo";
 export { DetalheConvocacao } from "./DetalheConvocacao";
 export { HoraDaPose } from "./HoraDaPose";
 export { PoseAtividade, usePoseEsperaMeuVoto } from "./PoseAtividade";
