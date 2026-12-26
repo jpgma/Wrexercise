@@ -1219,7 +1219,13 @@ function Praca({
                     item={item}
                     reduzido={reduzido}
                     apagado={emFoco && !atuaNoFoco(item.usuarioId)}
-                    sumido={entrada.saindo && item.usuarioId !== usuarioId}
+                    // Na troca de grupo: os dos colegas somem com eles, e os de quem vê só
+                    // aparecem quando ele chega ao lugar novo.
+                    sumido={
+                      item.usuarioId === usuarioId
+                        ? troca && entrada.atuacoes.has(usuarioId)
+                        : entrada.saindo
+                    }
                     aceso={isLuzAcesa(periodo)}
                     forma={treino.formas.get(item.chave)}
                     brilho={

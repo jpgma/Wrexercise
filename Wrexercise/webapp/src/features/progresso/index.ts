@@ -6,6 +6,7 @@ export { getDisputa, getMotivacao } from "./motivacao";
 export {
   useClassificacao,
   useHistoricoSemanal,
+  usePrepararResumo,
   useResumoGrupo,
 } from "./useProgressoCompeticao";
 export type { ClassificacaoParticipante, ResumoGrupo } from "./types";

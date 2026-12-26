@@ -4,6 +4,7 @@ import { Link, useMatch, useNavigate } from "react-router";
 import { Dialog } from "@/components/Dialog";
 import { useGrupos, usePrepararGrupo } from "@/features/grupos";
 import { sairDaPraca, usePrepararCena } from "@/features/jogo";
+import { usePrepararResumo } from "@/features/progresso";
 
 /**
  * A troca de grupo: uma pílula com o nome do grupo atual, só nas abas que são de um grupo (Início,
@@ -14,6 +15,7 @@ export function SeletorDeGrupo({ grupoId }: { grupoId: string }) {
   const navigate = useNavigate();
   const prepararCena = usePrepararCena();
   const prepararGrupo = usePrepararGrupo();
+  const prepararResumo = usePrepararResumo();
   const [aberto, setAberto] = useState(false);
   const noInicio = useMatch("/grupos/:id/inicio");
   const emAtividades = useMatch("/grupos/:id/atividades");
@@ -65,7 +67,11 @@ export function SeletorDeGrupo({ grupoId }: { grupoId: string }) {
                   if (id === grupoId) return;
                   // Na praça, os colegas saem antes, e os do outro grupo entram (useEntrada).
                   void sairDaPraca(() =>
-                    Promise.all([prepararGrupo(id), prepararCena(id)]),
+                    Promise.all([
+                      prepararGrupo(id),
+                      prepararResumo(id),
+                      prepararCena(id),
+                    ]),
                   ).then(() =>
                     navigate(destino(id), { state: { trocaDeGrupo: true } }),
                   );

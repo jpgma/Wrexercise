@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { shouldRetry } from "@/features/grupos";
 import { getJson } from "@/services/api";
 import type { Classificacao, HistoricoSemanal, ResumoGrupo } from "./types";
@@ -38,12 +38,22 @@ export function useHistoricoSemanal(desafioId: string) {
   });
 }
 
+const resumoDoGrupo = (grupoId: string) => ({
+  queryKey: resumoGrupoKey(grupoId),
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    getJson<ResumoGrupo>(`/api/grupos/${grupoId}/resumo`, signal),
+});
+
 export function useResumoGrupo(grupoId: string, enabled = true) {
-  return useQuery({
-    queryKey: resumoGrupoKey(grupoId),
-    queryFn: ({ signal }) =>
-      getJson<ResumoGrupo>(`/api/grupos/${grupoId}/resumo`, signal),
-    enabled,
-    retry: shouldRetry,
-  });
+  return useQuery({ ...resumoDoGrupo(grupoId), enabled, retry: shouldRetry });
+}
+
+/** Na troca de grupo: busca o resumo do grupo novo antes, para o cabeçalho do Início abrir completo. */
+export function usePrepararResumo() {
+  const queryClient = useQueryClient();
+  return (grupoId: string) =>
+    queryClient.prefetchQuery({
+      ...resumoDoGrupo(grupoId),
+      staleTime: 10_000,
+    });
 }
