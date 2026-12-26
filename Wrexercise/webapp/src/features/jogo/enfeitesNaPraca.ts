@@ -152,6 +152,11 @@ const corpo = {
   topo: 36 * escala,
   cintura: 14 * escala,
 };
+/**
+ * O selo sob os pés de um avatar (medalha, dias seguidos, FADIGA, Rival), em px da praça a partir dos
+ * pés: nenhum Enfeite fica por baixo dele.
+ */
+const selo = { meiaLargura: 24, topo: 2, base: 18 };
 const MargemLateral = 18;
 /**
  * O miolo da elipse dos avatares é o palco das encenações: nenhum Enfeite fica nele. Fração da elipse
@@ -232,6 +237,7 @@ export function posicionarEnfeites({
 }): EnfeiteColocado[] {
   const porPessoa = getEnfeitesPorPessoa(membros.length);
   const corpos: { pes: Ponto; caixa: Caixa }[] = [];
+  const selos: Caixa[] = [];
   for (const m of membros) {
     const p = posicoes.get(m.usuarioId);
     if (!p) continue;
@@ -243,6 +249,12 @@ export function posicionarEnfeites({
         x1: p.x + corpo.meiaLargura,
         y1: p.y - corpo.cintura,
       },
+    });
+    selos.push({
+      x0: p.x - selo.meiaLargura,
+      y0: p.y + selo.topo,
+      x1: p.x + selo.meiaLargura,
+      y1: p.y + selo.base,
     });
   }
   const pessoas = membros
@@ -313,6 +325,7 @@ export function posicionarEnfeites({
           !noMiolo(x, y) &&
           !obstaculos.some((o) => cruza(chao, o)) &&
           !chaos.some((c) => cruza(chao, c)) &&
+          !selos.some((s) => cruza(inteiro, s)) &&
           // Na frente de alguém (base mais abaixo que os pés), não cobre a cabeça nem o tronco.
           !corpos.some((c) =>
             y > c.pes.y - 6
