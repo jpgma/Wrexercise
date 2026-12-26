@@ -25,6 +25,10 @@ const MaxSoPelaPorta = 3;
 const MargemDeBaixo = 90;
 /** A saída na troca de grupo é mais rápida que a entrada: a pessoa está esperando o outro grupo. */
 const VelocidadeSaida = 0.5;
+/** O passo de quem vê até o lugar dele na praça do grupo novo, em px por ms. */
+const VelocidadeTroca = 0.1;
+/** Onde quem vê estava na praça do grupo anterior: o lugar muda com o tamanho do grupo. */
+let posicaoNaTroca: Ponto | null = null;
 
 /** A saída da praça que está na tela, se há uma: quem troca de grupo espera por ela. */
 let saidaDaPraca: (() => Promise<void>) | null = null;
@@ -91,8 +95,8 @@ function getChegadas(
 /**
  * Na primeira visita do dia, cada avatar chega ao seu lugar: pela porta do fundo ou subindo pela
  * borda de baixo, correndo. A entrada não conta no limite de encenações: elas começam depois dela.
- * Na troca de grupo (`troca`), os colegas do grupo novo entram sempre, e quem vê já está no lugar:
- * foi quem ficou quando os colegas do grupo anterior saíram (`sairDaPraca`).
+ * Na troca de grupo (`troca`), os colegas do grupo novo entram sempre. Quem vê ficou na praça quando
+ * os colegas do grupo anterior saíram (`sairDaPraca`), e anda de lá até o lugar novo.
  */
 export function useEntrada({
   posicoes,
@@ -128,34 +132,57 @@ export function useEntrada({
     troca
       ? getColegas()
       : getChegadas(posicoes, centroY, porta, largura, altura);
+  // Na troca, quem vê anda do lugar que tinha na praça anterior até o lugar novo, sem pular.
+  const [caminho] = useState(() => {
+    const para = posicoes.get(usuarioId);
+    const de = troca ? posicaoNaTroca : null;
+    if (reduzido || document.visibilityState !== "visible" || !de || !para)
+      return null;
+    const distancia = Math.hypot(para.x - de.x, para.y - de.y);
+    return distancia < 2
+      ? null
+      : {
+          dx: de.x - para.x,
+          dy: de.y - para.y,
+          direcao: getDirecao(de, para),
+          ms: Math.round(distancia / VelocidadeTroca),
+        };
+  });
   const [ativa, setAtiva] = useState(
     () =>
       !reduzido &&
       document.visibilityState === "visible" &&
-      (troca ? getColegas().length > 0 : posicoes.size > 0 && !jaEntrouHoje()),
+      (troca
+        ? getColegas().length > 0 || caminho !== null
+        : posicoes.size > 0 && !jaEntrouHoje()),
   );
   const [saindo, setSaindo] = useState(false);
   // Todos começam fora da praça, sem transição: atrás da porta (escondidos) ou abaixo da borda.
-  const [atuacoes, setAtuacoes] = useState<Map<string, Atuacao>>(() =>
-    ativa
-      ? new Map(
-          getQuemEntra().map(({ id, p, de, pelaPorta }) => {
-            const inicio = pelaPorta ? porta : de;
-            return [
-              id,
-              {
-                animacao: "correr",
-                dx: inicio.x - p.x,
-                dy: inicio.y - p.y,
-                direcao: "sul",
-                passoMs: 0,
-                oculto: pelaPorta,
-              },
-            ];
-          }),
-        )
-      : new Map(),
-  );
+  const [atuacoes, setAtuacoes] = useState<Map<string, Atuacao>>(() => {
+    const inicial = new Map<string, Atuacao>();
+    if (!ativa) return inicial;
+    for (const { id, p, de, pelaPorta } of getQuemEntra()) {
+      const inicio = pelaPorta ? porta : de;
+      inicial.set(id, {
+        animacao: "correr",
+        dx: inicio.x - p.x,
+        dy: inicio.y - p.y,
+        direcao: "sul",
+        passoMs: 0,
+        oculto: pelaPorta,
+      });
+    }
+    if (caminho) {
+      inicial.set(usuarioId, {
+        animacao: "andar",
+        dx: caminho.dx,
+        dy: caminho.dy,
+        direcao: caminho.direcao,
+        passoMs: 0,
+      });
+    }
+    return inicial;
+  });
   const [portaAberta, setPortaAberta] = useState(false);
   const temporizadores = useRef<number[]>([]);
 
@@ -185,6 +212,20 @@ export function useEntrada({
     const deBaixo = chegadas.filter((c) => !c.pelaPorta);
 
     let fim = 0;
+    posicaoNaTroca = null;
+    if (caminho) {
+      depois(60, () =>
+        atuar(usuarioId, {
+          animacao: "andar",
+          dx: 0,
+          dy: 0,
+          direcao: caminho.direcao,
+          passoMs: caminho.ms,
+        }),
+      );
+      depois(60 + caminho.ms, () => atuar(usuarioId, null));
+      fim = 60 + caminho.ms;
+    }
     const correr = (c: Chegada, largada: number) => {
       const corrida = Math.round(
         Math.hypot(c.p.x - c.de.x, c.p.y - c.de.y) / Velocidade,
@@ -239,6 +280,7 @@ export function useEntrada({
   useEffect(() => {
     const sair = () =>
       new Promise<void>((resolve) => {
+        posicaoNaTroca = posicoes.get(usuarioId) ?? null;
         const colegas = getColegas();
         if (
           reduzido ||
@@ -281,7 +323,7 @@ export function useEntrada({
     return () => {
       if (saidaDaPraca === sair) saidaDaPraca = null;
     };
-  }, [getColegas, porta, reduzido]);
+  }, [getColegas, porta, reduzido, posicoes, usuarioId]);
 
   return {
     ativa: ativa || saindo,
