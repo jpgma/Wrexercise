@@ -1219,6 +1219,7 @@ function Praca({
                     item={item}
                     reduzido={reduzido}
                     apagado={emFoco && !atuaNoFoco(item.usuarioId)}
+                    sumido={entrada.saindo && item.usuarioId !== usuarioId}
                     aceso={isLuzAcesa(periodo)}
                     forma={treino.formas.get(item.chave)}
                     brilho={

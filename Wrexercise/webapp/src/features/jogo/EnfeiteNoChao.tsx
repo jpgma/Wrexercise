@@ -23,6 +23,7 @@ export function EnfeiteNoChao({
   item,
   reduzido,
   apagado,
+  sumido = false,
   aceso,
   brilho,
   forma,
@@ -31,6 +32,8 @@ export function EnfeiteNoChao({
   reduzido: boolean;
   /** Durante o Foco, os Enfeites de quem não atua ficam apagados, como os avatares. */
   apagado: boolean;
+  /** Na troca de grupo, o Enfeite some com o dono, que sai da praça. */
+  sumido?: boolean;
   /** As luminárias da praça estão acesas. */
   aceso: boolean;
   /** É o Enfeite novo de quem vê a cena: brilha enquanto a encenação toca. */
@@ -77,7 +80,7 @@ export function EnfeiteNoChao({
         width: celula,
         height: celula,
         zIndex: item.y,
-        opacity: apagado ? 0.45 : undefined,
+        opacity: sumido ? 0 : apagado ? 0.45 : undefined,
         transition: "opacity 300ms ease-out",
       }}
     >

@@ -25,7 +25,6 @@ const MaxSoPelaPorta = 3;
 const MargemDeBaixo = 90;
 /** A saída na troca de grupo é mais rápida que a entrada: a pessoa está esperando o outro grupo. */
 const VelocidadeSaida = 0.5;
-const IntervaloSaida = 50;
 
 /** A saída da praça que está na tela, se há uma: quem troca de grupo espera por ela. */
 let saidaDaPraca: (() => Promise<void>) | null = null;
@@ -235,7 +234,8 @@ export function useEntrada({
   // Roda uma vez, com as posições do primeiro desenho da cena.
   useEffect(() => entrar(), [ativa]);
 
-  // A saída: cada colega corre de volta por onde entraria, todos quase juntos.
+  // A saída: cada colega corre de volta por onde entraria, todos de uma vez. Quem dormia levanta
+  // no mesmo instante: nenhum "Zzz" fica para trás.
   useEffect(() => {
     const sair = () =>
       new Promise<void>((resolve) => {
@@ -253,9 +253,8 @@ export function useEntrada({
         setPortaAberta(colegas.some((c) => c.pelaPorta));
         setAtuacoes(new Map());
         let fim = 0;
-        colegas.forEach((c, i) => {
+        colegas.forEach((c) => {
           const destino = c.pelaPorta ? porta : c.de;
-          const largada = 30 + i * IntervaloSaida;
           const corrida = Math.round(
             Math.hypot(destino.x - c.p.x, destino.y - c.p.y) / VelocidadeSaida,
           );
@@ -270,14 +269,11 @@ export function useEntrada({
                 ...atuacao,
               }),
             );
+          ate({});
           temporizadores.current.push(
-            window.setTimeout(() => ate({}), largada),
-            window.setTimeout(
-              () => ate({ passoMs: 0, oculto: true }),
-              largada + corrida,
-            ),
+            window.setTimeout(() => ate({ passoMs: 0, oculto: true }), corrida),
           );
-          fim = Math.max(fim, largada + corrida);
+          fim = Math.max(fim, corrida);
         });
         temporizadores.current.push(window.setTimeout(resolve, fim + 80));
       });
@@ -289,6 +285,8 @@ export function useEntrada({
 
   return {
     ativa: ativa || saindo,
+    /** Os colegas estão saindo: os Enfeites deles somem junto. */
+    saindo,
     atuacoes,
     portaAberta,
     // A saída é curta e a troca já está a caminho: não há o que pular.
