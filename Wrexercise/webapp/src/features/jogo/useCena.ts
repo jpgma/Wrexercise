@@ -61,17 +61,13 @@ const cenaDoGrupo = (grupoId: string) => ({
 
 /**
  * Na troca de grupo: busca a cena do grupo novo enquanto os colegas saem da praça, para a praça nova
- * abrir sem o "Carregando a praça…". Não espera mais que `LimiteMs`: numa rede lenta, a troca segue.
+ * abrir sem o "Carregando a praça…".
  */
 export function usePrepararCena() {
   const queryClient = useQueryClient();
   return (grupoId: string) =>
-    Promise.race([
-      queryClient.prefetchQuery({ ...cenaDoGrupo(grupoId), staleTime: 10_000 }),
-      new Promise<void>((resolve) => window.setTimeout(resolve, LimiteMs)),
-    ]);
+    queryClient.prefetchQuery({ ...cenaDoGrupo(grupoId), staleTime: 10_000 });
 }
-const LimiteMs = 1500;
 
 export function useCena(grupoId: string) {
   return useQuery({

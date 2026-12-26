@@ -6,6 +6,7 @@ export {
   useGrupo,
   useGrupos,
   useMembros,
+  usePrepararGrupo,
   useRemoverMembro,
   useSairDoGrupo,
   useTransferirGrupo,

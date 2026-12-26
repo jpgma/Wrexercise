@@ -2,7 +2,7 @@ import { Check, ChevronDown, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useMatch, useNavigate } from "react-router";
 import { Dialog } from "@/components/Dialog";
-import { useGrupos } from "@/features/grupos";
+import { useGrupos, usePrepararGrupo } from "@/features/grupos";
 import { sairDaPraca, usePrepararCena } from "@/features/jogo";
 
 /**
@@ -13,6 +13,7 @@ export function SeletorDeGrupo({ grupoId }: { grupoId: string }) {
   const grupos = useGrupos();
   const navigate = useNavigate();
   const prepararCena = usePrepararCena();
+  const prepararGrupo = usePrepararGrupo();
   const [aberto, setAberto] = useState(false);
   const noInicio = useMatch("/grupos/:id/inicio");
   const emAtividades = useMatch("/grupos/:id/atividades");
@@ -63,7 +64,9 @@ export function SeletorDeGrupo({ grupoId }: { grupoId: string }) {
                   setAberto(false);
                   if (id === grupoId) return;
                   // Na praça, os colegas saem antes, e os do outro grupo entram (useEntrada).
-                  void sairDaPraca(() => prepararCena(id)).then(() =>
+                  void sairDaPraca(() =>
+                    Promise.all([prepararGrupo(id), prepararCena(id)]),
+                  ).then(() =>
                     navigate(destino(id), { state: { trocaDeGrupo: true } }),
                   );
                 }}

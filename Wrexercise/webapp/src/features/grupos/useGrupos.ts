@@ -63,12 +63,21 @@ export function useGrupos() {
   });
 }
 
+const grupoPorId = (grupoId: string) => ({
+  queryKey: grupoKey(grupoId),
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    getJson<Grupo>(`${basePath}/${grupoId}`, signal),
+});
+
 export function useGrupo(grupoId: string) {
-  return useQuery({
-    queryKey: grupoKey(grupoId),
-    queryFn: ({ signal }) => getJson<Grupo>(`${basePath}/${grupoId}`, signal),
-    retry: shouldRetry,
-  });
+  return useQuery({ ...grupoPorId(grupoId), retry: shouldRetry });
+}
+
+/** Na troca de grupo: busca o grupo novo antes de abrir a tela dele, que assim não mostra a espera. */
+export function usePrepararGrupo() {
+  const queryClient = useQueryClient();
+  return (grupoId: string) =>
+    queryClient.prefetchQuery({ ...grupoPorId(grupoId), staleTime: 10_000 });
 }
 
 export function useMembros(grupoId: string) {

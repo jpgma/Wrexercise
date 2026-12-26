@@ -25,6 +25,8 @@ const MaxSoPelaPorta = 3;
 const MargemDeBaixo = 90;
 /** A saída na troca de grupo é mais rápida que a entrada: a pessoa está esperando o outro grupo. */
 const VelocidadeSaida = 0.5;
+/** O quanto a troca espera pelos dados do grupo novo: numa rede lenta, ela segue sem eles. */
+const LimitePreparoMs = 1500;
 /** O passo de quem vê até o lugar dele na praça do grupo novo, em px por ms. */
 const VelocidadeTroca = 0.1;
 /** Onde quem vê estava na praça do grupo anterior: o lugar muda com o tamanho do grupo. */
@@ -42,7 +44,14 @@ export async function sairDaPraca(
   preparar?: () => Promise<unknown>,
 ): Promise<void> {
   if (!saidaDaPraca) return;
-  await Promise.all([saidaDaPraca(), preparar?.()]);
+  await Promise.all([
+    saidaDaPraca(),
+    preparar &&
+      Promise.race([
+        preparar(),
+        new Promise((resolve) => window.setTimeout(resolve, LimitePreparoMs)),
+      ]),
+  ]);
 }
 
 function hoje(): string {
