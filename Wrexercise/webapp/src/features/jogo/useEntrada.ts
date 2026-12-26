@@ -37,8 +37,12 @@ let saidaDaPraca: (() => Promise<void>) | null = null;
  * Na troca de grupo: os colegas da praça que está na tela saem correndo, e quem vê fica. Resolve
  * quando a praça esvaziou, ou na hora, se não há praça na tela.
  */
-export function sairDaPraca(): Promise<void> {
-  return saidaDaPraca?.() ?? Promise.resolve();
+export async function sairDaPraca(
+  /** O que adiantar enquanto os colegas saem; sem praça na tela, não roda. */
+  preparar?: () => Promise<unknown>,
+): Promise<void> {
+  if (!saidaDaPraca) return;
+  await Promise.all([saidaDaPraca(), preparar?.()]);
 }
 
 function hoje(): string {

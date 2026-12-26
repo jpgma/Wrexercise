@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { shouldRetry } from "@/features/grupos";
 import { getJson } from "@/services/api";
 
@@ -53,11 +53,29 @@ export type Cena = {
   membros: MembroCena[];
 };
 
+const cenaDoGrupo = (grupoId: string) => ({
+  queryKey: ["jogo", "cena", grupoId],
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    getJson<Cena>(`/api/grupos/${grupoId}/cena`, signal),
+});
+
+/**
+ * Na troca de grupo: busca a cena do grupo novo enquanto os colegas saem da praça, para a praça nova
+ * abrir sem o "Carregando a praça…". Não espera mais que `LimiteMs`: numa rede lenta, a troca segue.
+ */
+export function usePrepararCena() {
+  const queryClient = useQueryClient();
+  return (grupoId: string) =>
+    Promise.race([
+      queryClient.prefetchQuery({ ...cenaDoGrupo(grupoId), staleTime: 10_000 }),
+      new Promise<void>((resolve) => window.setTimeout(resolve, LimiteMs)),
+    ]);
+}
+const LimiteMs = 1500;
+
 export function useCena(grupoId: string) {
   return useQuery({
-    queryKey: ["jogo", "cena", grupoId],
-    queryFn: ({ signal }) =>
-      getJson<Cena>(`/api/grupos/${grupoId}/cena`, signal),
+    ...cenaDoGrupo(grupoId),
     // Sem WebSocket: a praça se atualiza a cada 30 segundos enquanto está aberta, para mostrar quem
     // começou ou terminou um treino ao vivo (ADR 0078).
     refetchInterval: 30_000,
