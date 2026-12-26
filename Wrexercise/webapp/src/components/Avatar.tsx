@@ -36,7 +36,8 @@ export function Avatar({ nome, id, size = 40, ring = false }: AvatarProps) {
     return (
       <span
         aria-hidden="true"
-        className={`avatar shrink-0 rounded-full ${ring ? "ring-2 ring-surface" : ""}`}
+        // `block`: fora de um pai flex, um `span` em linha ignora a largura e some.
+        className={`avatar block shrink-0 rounded-full ${ring ? "ring-2 ring-surface" : ""}`}
         style={
           {
             width: size,

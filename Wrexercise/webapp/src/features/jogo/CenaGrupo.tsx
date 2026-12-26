@@ -26,6 +26,7 @@ import { getChaoDosEnfeites, posicionarEnfeites } from "./enfeitesNaPraca";
 import { MaoJogo, type SelecaoMao } from "./MaoJogo";
 import { PainelConvocacao } from "./PainelConvocacao";
 import { ObjetosPraca, vaoDaPorta } from "./ObjetosPraca";
+import { useLocation } from "react-router";
 import { getAnimacaoDoTreino } from "./AvatarTreino";
 import { SpriteAvatar } from "./SpriteAvatar";
 import { useMarcarEnfeitesVistos, useMeuAvatar } from "./useAvatares";
@@ -80,6 +81,8 @@ const semNovos: string[] = [];
 const semRivais: RivalEmCena[] = [];
 const largura = 360;
 const altura = 400;
+/** Num celular mais largo, a praça cresce com o conteúdo até aqui; a Mão acompanha. */
+const larguraMaxima = 420;
 const centroX = largura / 2;
 const { ancora, corpo } = formatoFolha;
 /** Altura do corpo acima dos pés, em px da folha. */
@@ -687,7 +690,7 @@ function useFatorDeEncaixe() {
   useEffect(() => {
     if (!elemento) return;
     const medir = () =>
-      setFator(Math.min(1, elemento.clientWidth / largura) || 1);
+      setFator(Math.min(larguraMaxima, elemento.clientWidth) / largura || 1);
     medir();
     const observador = new ResizeObserver(medir);
     observador.observe(elemento);
@@ -731,7 +734,10 @@ export function CenaGrupo({
       <div
         role="status"
         className="mx-auto grid w-full place-items-center rounded-xl bg-surface-muted text-sm text-muted"
-        style={{ maxWidth: largura, height: altura }}
+        style={{
+          maxWidth: larguraMaxima,
+          aspectRatio: `${largura} / ${altura}`,
+        }}
       >
         Carregando a praça…
       </div>
@@ -740,6 +746,8 @@ export function CenaGrupo({
 
   return (
     <Praca
+      // Cada grupo tem a sua praça: na troca, ela nasce de novo, com a entrada dos colegas.
+      key={grupoId}
       cena={cena.data}
       grupoId={grupoId}
       usuarioId={usuarioId}
@@ -890,7 +898,12 @@ function Praca({
     [membros, posicoes],
   );
   const periodo = usePeriodoDoDia();
+  const troca =
+    (useLocation().state as { trocaDeGrupo?: boolean } | null)?.trocaDeGrupo ===
+    true;
   const entrada = useEntrada({
+    usuarioId,
+    troca,
     posicoes: porUsuario,
     centroY: elipse.centroY,
     porta: vaoDaPorta,
@@ -1130,7 +1143,7 @@ function Praca({
     <div
       ref={palco}
       className="mx-auto w-full scroll-mt-2"
-      style={{ maxWidth: largura }}
+      style={{ maxWidth: larguraMaxima }}
     >
       <div ref={ref} className="w-full" style={{ height: altura * fator }}>
         <section

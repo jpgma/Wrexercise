@@ -23,6 +23,20 @@ const PassoPortaMs = 220;
 const MaxSoPelaPorta = 3;
 /** A faixa da borda de baixo por onde se entra: fora dela, ficam as floreiras dos cantos. */
 const MargemDeBaixo = 90;
+/** A saída na troca de grupo é mais rápida que a entrada: a pessoa está esperando o outro grupo. */
+const VelocidadeSaida = 0.5;
+const IntervaloSaida = 50;
+
+/** A saída da praça que está na tela, se há uma: quem troca de grupo espera por ela. */
+let saidaDaPraca: (() => Promise<void>) | null = null;
+
+/**
+ * Na troca de grupo: os colegas da praça que está na tela saem correndo, e quem vê fica. Resolve
+ * quando a praça esvaziou, ou na hora, se não há praça na tela.
+ */
+export function sairDaPraca(): Promise<void> {
+  return saidaDaPraca?.() ?? Promise.resolve();
+}
 
 function hoje(): string {
   const d = new Date();
@@ -78,6 +92,8 @@ function getChegadas(
 /**
  * Na primeira visita do dia, cada avatar chega ao seu lugar: pela porta do fundo ou subindo pela
  * borda de baixo, correndo. A entrada não conta no limite de encenações: elas começam depois dela.
+ * Na troca de grupo (`troca`), os colegas do grupo novo entram sempre, e quem vê já está no lugar:
+ * foi quem ficou quando os colegas do grupo anterior saíram (`sairDaPraca`).
  */
 export function useEntrada({
   posicoes,
@@ -86,6 +102,8 @@ export function useEntrada({
   largura,
   altura,
   reduzido,
+  usuarioId,
+  troca,
 }: {
   posicoes: Map<string, Ponto>;
   /** O centro da elipse: quem fica acima dele está na metade de trás. */
@@ -95,34 +113,47 @@ export function useEntrada({
   largura: number;
   altura: number;
   reduzido: boolean;
+  usuarioId: string;
+  /** A praça abriu por uma troca de grupo. */
+  troca: boolean;
 }) {
+  /** Quem entra: todos, ou só os colegas na troca de grupo. Quem sai: sempre só os colegas. */
+  const getColegas = useCallback(
+    () =>
+      getChegadas(posicoes, centroY, porta, largura, altura).filter(
+        (c) => c.id !== usuarioId,
+      ),
+    [posicoes, centroY, porta, largura, altura, usuarioId],
+  );
+  const getQuemEntra = () =>
+    troca
+      ? getColegas()
+      : getChegadas(posicoes, centroY, porta, largura, altura);
   const [ativa, setAtiva] = useState(
     () =>
       !reduzido &&
       document.visibilityState === "visible" &&
-      posicoes.size > 0 &&
-      !jaEntrouHoje(),
+      (troca ? getColegas().length > 0 : posicoes.size > 0 && !jaEntrouHoje()),
   );
+  const [saindo, setSaindo] = useState(false);
   // Todos começam fora da praça, sem transição: atrás da porta (escondidos) ou abaixo da borda.
   const [atuacoes, setAtuacoes] = useState<Map<string, Atuacao>>(() =>
     ativa
       ? new Map(
-          getChegadas(posicoes, centroY, porta, largura, altura).map(
-            ({ id, p, de, pelaPorta }) => {
-              const inicio = pelaPorta ? porta : de;
-              return [
-                id,
-                {
-                  animacao: "correr",
-                  dx: inicio.x - p.x,
-                  dy: inicio.y - p.y,
-                  direcao: "sul",
-                  passoMs: 0,
-                  oculto: pelaPorta,
-                },
-              ];
-            },
-          ),
+          getQuemEntra().map(({ id, p, de, pelaPorta }) => {
+            const inicio = pelaPorta ? porta : de;
+            return [
+              id,
+              {
+                animacao: "correr",
+                dx: inicio.x - p.x,
+                dy: inicio.y - p.y,
+                direcao: "sul",
+                passoMs: 0,
+                oculto: pelaPorta,
+              },
+            ];
+          }),
         )
       : new Map(),
   );
@@ -150,7 +181,7 @@ export function useEntrada({
         return proxima;
       });
 
-    const chegadas = getChegadas(posicoes, centroY, porta, largura, altura);
+    const chegadas = getQuemEntra();
     const pelaPorta = chegadas.filter((c) => c.pelaPorta);
     const deBaixo = chegadas.filter((c) => !c.pelaPorta);
 
@@ -204,5 +235,63 @@ export function useEntrada({
   // Roda uma vez, com as posições do primeiro desenho da cena.
   useEffect(() => entrar(), [ativa]);
 
-  return { ativa, atuacoes, portaAberta, pular: encerrar };
+  // A saída: cada colega corre de volta por onde entraria, todos quase juntos.
+  useEffect(() => {
+    const sair = () =>
+      new Promise<void>((resolve) => {
+        const colegas = getColegas();
+        if (
+          reduzido ||
+          document.visibilityState !== "visible" ||
+          colegas.length === 0
+        )
+          return resolve();
+        temporizadores.current.forEach((t) => window.clearTimeout(t));
+        temporizadores.current = [];
+        setAtiva(false);
+        setSaindo(true);
+        setPortaAberta(colegas.some((c) => c.pelaPorta));
+        setAtuacoes(new Map());
+        let fim = 0;
+        colegas.forEach((c, i) => {
+          const destino = c.pelaPorta ? porta : c.de;
+          const largada = 30 + i * IntervaloSaida;
+          const corrida = Math.round(
+            Math.hypot(destino.x - c.p.x, destino.y - c.p.y) / VelocidadeSaida,
+          );
+          const ate = (atuacao: Partial<Atuacao>) =>
+            setAtuacoes((atual) =>
+              new Map(atual).set(c.id, {
+                animacao: "correr",
+                dx: destino.x - c.p.x,
+                dy: destino.y - c.p.y,
+                direcao: getDirecao(c.p, destino),
+                passoMs: corrida,
+                ...atuacao,
+              }),
+            );
+          temporizadores.current.push(
+            window.setTimeout(() => ate({}), largada),
+            window.setTimeout(
+              () => ate({ passoMs: 0, oculto: true }),
+              largada + corrida,
+            ),
+          );
+          fim = Math.max(fim, largada + corrida);
+        });
+        temporizadores.current.push(window.setTimeout(resolve, fim + 80));
+      });
+    saidaDaPraca = sair;
+    return () => {
+      if (saidaDaPraca === sair) saidaDaPraca = null;
+    };
+  }, [getColegas, porta, reduzido]);
+
+  return {
+    ativa: ativa || saindo,
+    atuacoes,
+    portaAberta,
+    // A saída é curta e a troca já está a caminho: não há o que pular.
+    pular: saindo ? () => {} : encerrar,
+  };
 }

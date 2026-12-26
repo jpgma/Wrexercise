@@ -1,5 +1,17 @@
 [
   {
+    "versao": "1.20.0",
+    "data": "2026-12-26",
+    "novidades": [
+      "Trocar de grupo ficou mais fácil: toque no nome dele no alto da tela",
+      "Na troca, a galera sai correndo da praça e a do outro grupo chega 🏃",
+      "Corrigido: seu avatar sumia do alto do Início sem desafio rolando",
+      "A praça e a Mão agora ocupam a largura toda nos celulares maiores",
+      "A dica da Mão ganhou uma linha só dela, sem aperto",
+      "Sozinho no grupo? A Mão agora te chama pra convidar a galera"
+    ]
+  },
+  {
     "versao": "1.19.0",
     "data": "2026-12-21",
     "novidades": [

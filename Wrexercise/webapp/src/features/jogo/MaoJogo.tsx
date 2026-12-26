@@ -10,6 +10,7 @@ import { getProximoPasso } from "./proximoPasso";
 import { FadigaExplicada, SaldoEnergia } from "./SaldoEnergia";
 import { useAvisoFadiga, useEnergia } from "./useEnergia";
 import type { TipoAtividade } from "@/features/atividades";
+import { canConvidar, useGrupo } from "@/features/grupos";
 import {
   exigeTipo,
   getBloqueioJogada,
@@ -26,7 +27,7 @@ import {
   useLoja,
   usePreviaJogada,
 } from "./useCartas";
-import type { MembroCena } from "./useCena";
+import { type MembroCena, useCena } from "./useCena";
 
 /** Arrastar a carta para cima além disto, ou rápido o bastante, arremessa. */
 const ArrastoMinimo = 60;
@@ -258,6 +259,10 @@ export function MaoJogo({
 }) {
   const loja = useLoja();
   const jogadas = useJogadas(grupoId);
+  const cena = useCena(grupoId);
+  const grupo = useGrupo(grupoId);
+  const sozinho = cena.data?.membros.length === 1;
+  const podeConvidar = !!grupo.data && canConvidar(grupo.data.papel);
   useAvisoFadiga();
   const fadiga = useEnergia().data?.fadigaRestante ?? 0;
   // A Mão remonta a cada Foco: o instante da abertura basta para o limite de 24 horas.
@@ -368,8 +373,8 @@ export function MaoJogo({
     onSelecao({ tipo: "carta", carta });
   };
 
-  // Sem nada a dizer, a linha mostra o título; com algo, o texto toma o lugar dele.
-  let contexto: string | null = null;
+  // O título fica sempre na linha dos botões; o que há a dizer vem numa linha própria, logo abaixo.
+  let contexto: ReactNode = null;
   if (rivalMarcado) {
     contexto =
       "Vence quem cumprir a meta da semana primeiro e ganha 15 EN. Vale até domingo.";
@@ -388,12 +393,24 @@ export function MaoJogo({
   } else if (revanche && mao.length > 0) {
     contexto = `${nome} recusou a sua carta. Revanche liberada: dá pra mandar outra agora!`;
   }
-  // Fora do Foco e sem nada escolhido, a linha sugere o próximo passo; a contagem vira um selo.
-  const proximoPasso =
-    contexto === null && !alvo && loja.data && jogadas.data
-      ? getProximoPasso(jogadas.data, loja.data)
-      : null;
-  contexto ??= proximoPasso;
+  // Fora do Foco e sem nada escolhido, a linha sugere o próximo passo. Sozinho no grupo, não há a
+  // quem jogar carta: o passo é chamar gente.
+  if (contexto === null && !alvo && loja.data && jogadas.data) {
+    contexto = !sozinho ? (
+      getProximoPasso(jogadas.data, loja.data)
+    ) : podeConvidar ? (
+      <>
+        Sem colegas por aqui ainda.{" "}
+        <Link
+          to={`/grupos/${grupoId}/convidar`}
+          className="alvo-toque font-semibold text-link"
+        >
+          Convide amigos
+        </Link>{" "}
+        pra jogar cartas.
+      </>
+    ) : null;
+  }
 
   let indice = 0;
 
@@ -408,13 +425,13 @@ export function MaoJogo({
         className={
           pronta
             ? "flex flex-col gap-2 pb-3"
-            : "flex min-h-11 items-center gap-2"
+            : "flex min-h-11 flex-wrap items-center gap-x-2"
         }
       >
         <h2
           id="mao-titulo"
           className={
-            contexto ? "sr-only" : "min-w-0 flex-1 text-sm font-semibold"
+            pronta ? "sr-only" : "min-w-0 flex-1 text-sm font-semibold"
           }
         >
           Sua Mão{" "}
@@ -431,7 +448,7 @@ export function MaoJogo({
               ? "sr-only"
               : pronta
                 ? "text-xs text-muted"
-                : "line-clamp-3 min-w-0 flex-1 text-xs text-muted"
+                : "order-last basis-full pb-1 text-xs text-muted"
           }
         >
           {contexto}
@@ -450,12 +467,6 @@ export function MaoJogo({
           </button>
         ) : (
           <>
-            {proximoPasso && (
-              <span className="chip font-score font-normal">
-                <span className="sr-only">Cartas na Mão: </span>
-                {mao.length}/{limite}
-              </span>
-            )}
             <ComoJogar />
             <FadigaExplicada />
             <Link

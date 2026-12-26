@@ -6,13 +6,21 @@ type DialogProps = {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Folha de baixo: a janela sobe do pé da tela, ao alcance do polegar. Para listas de escolha. */
+  folha?: boolean;
 };
 
 /**
  * Janela com o `<dialog>` nativo, que já prende o foco, fecha com Esc e devolve o foco a quem abriu.
  * Para confirmações simples, use `ConfirmDialog`.
  */
-export function Dialog({ open, title, onClose, children }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  onClose,
+  children,
+  folha = false,
+}: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tituloId = useId();
 
@@ -35,7 +43,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
         // Toque no fundo escurecido fecha a janela.
         if (event.target === event.currentTarget) onClose();
       }}
-      className="card-sticker m-auto w-[calc(100%-2rem)] max-w-sm p-0 text-foreground backdrop:bg-scrim backdrop:backdrop-blur-sm"
+      className={`card-sticker w-[calc(100%-2rem)] max-w-sm p-0 text-foreground backdrop:bg-scrim backdrop:backdrop-blur-sm ${folha ? "mx-auto mt-auto mb-[calc(env(safe-area-inset-bottom)+1rem)] open:animate-slide-up sm:m-auto" : "m-auto"}`}
     >
       <div className="p-5">
         <div className="mb-4 flex items-start justify-between gap-3">

@@ -6,7 +6,6 @@ import {
   Outlet,
   useLocation,
   useMatch,
-  useNavigate,
   useNavigationType,
 } from "react-router";
 import { Logo } from "@/components/BrandMark";
@@ -18,6 +17,7 @@ import {
   useEmChegada,
 } from "@/features/jogo";
 import { NovidadesDialog } from "@/features/novidades";
+import { SeletorDeGrupo } from "./SeletorDeGrupo";
 
 type ItemNavegacao = {
   to: string;
@@ -60,32 +60,6 @@ function useComecarDoAlto() {
   useLayoutEffect(() => {
     if (tipo !== "POP") window.scrollTo(0, 0);
   }, [pathname, tipo]);
-}
-
-function SeletorDeGrupo({ grupoId }: { grupoId: string }) {
-  const grupos = useGrupos();
-  const navigate = useNavigate();
-
-  if (!grupos.data || grupos.data.length < 2) return null;
-
-  return (
-    <label className="mb-4 block">
-      <span className="sr-only">Trocar de grupo</span>
-      <select
-        className="input-field h-10 font-semibold"
-        value={grupoId}
-        onChange={(event) =>
-          void navigate(`/grupos/${event.target.value}/inicio`)
-        }
-      >
-        {grupos.data.map(({ id, nome }) => (
-          <option key={id} value={id}>
-            {nome}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
 }
 
 export function AppLayout() {
