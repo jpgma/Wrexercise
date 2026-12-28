@@ -22,7 +22,7 @@ Duas queixas do mantenedor, num grupo de 4 pessoas:
 
 ## Decisão
 
-- **Lista:** toda linha diz como se ganha o Enfeite. O liberado mostra a conquista do nível que a pessoa tem e, se houver, o próximo nível com o progresso. O bloqueado mostra a conquista do primeiro nível, o que falta e o progresso. A janela do Enfeite ("Como você ganhou" ou "Como ganhar") lista os níveis.
+- **Lista:** toda linha diz como se ganha o Enfeite. O liberado mostra a conquista do nível que a pessoa tem e, se houver, o próximo nível com o progresso. O bloqueado mostra a conquista do primeiro nível, o que falta e o progresso. A janela do Enfeite ("Como você ganhou" ou "Como ganhar") lista os níveis. A janela da Vitrine no Foco (a própria e a de um colega) usa a mesma explicação em cada linha; a conquista e a descrição são iguais para todos, então vêm dos `niveis` de quem vê, sem expor o progresso do colega.
 - **API:** `GET /api/jogo/avatar` devolve `niveis` em cada item de `liberados` e de `bloqueados`: `conquista`, `nome`, `tituloConquista`, `descricao`, `atual`, `alvo`, `liberada` e `falta`. A descrição é a mesma do Perfil.
 - **Orçamento:** até 4 membros, 3 Enfeites por pessoa; 5 ou 6, 2; 7 ou mais, 1. Quem vê tem sempre a própria Vitrine inteira no chão, em qualquer tamanho de grupo; os colegas veem dele o que o orçamento dá.
 - **Chão:** sem chão livre no cantinho, o Enfeite procura em volta do dono, da direção do cantinho até o lado oposto, cada vez mais longe (até 44 px além do afastamento). Só some quando não há mesmo chão por perto. As regras da 0050 (miolo, selo, corpos, objetos, porta) não mudam, e entra mais uma, vista na conferência ao vivo: um Enfeite nunca esconde mais da metade de outro (o troféu ficava quase todo atrás da árvore).

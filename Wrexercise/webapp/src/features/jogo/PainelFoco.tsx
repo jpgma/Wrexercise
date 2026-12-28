@@ -123,8 +123,8 @@ function Dado({ icone, children }: { icone: ReactNode; children: ReactNode }) {
 }
 
 /**
- * Os Enfeites da Vitrine de quem está em Foco, num botão só: tocar abre o nome de cada um e, para
- * os que quem vê ainda não tem, o que falta para liberar.
+ * Os Enfeites da Vitrine de quem está em Foco, num botão só: tocar abre uma linha por Enfeite, com
+ * como ele foi ganho e, na Vitrine de um colega, se quem vê já o tem ou o que falta para liberar.
  */
 function VitrineDoColega({
   vitrine,
@@ -137,13 +137,27 @@ function VitrineDoColega({
 }) {
   const [aberta, setAberta] = useState(false);
   const meu = useMeuAvatar().data;
+  const meuLiberado = (enfeite: Enfeite) =>
+    meu?.liberados.find((e) => e.codigo === enfeite.codigo);
+  const meuBloqueado = (enfeite: Enfeite) =>
+    meu?.bloqueados.find((e) => e.codigo === enfeite.codigo);
+  /**
+   * Como o Enfeite foi ganho: a conquista do nível que está na Vitrine. A conquista e a descrição são
+   * as mesmas para todos, e vêm com os Enfeites de quem vê.
+   */
+  const comoGanhou = (enfeite: Enfeite) => {
+    const niveis = (meuLiberado(enfeite) ?? meuBloqueado(enfeite))?.niveis;
+    const nivel = niveis?.find((n) => n.conquista === enfeite.conquista);
+    return nivel ? `${nivel.tituloConquista} · ${nivel.descricao}` : null;
+  };
   const situacao = (enfeite: Enfeite) => {
     if (proprio || !meu) return null;
-    if (meu.liberados.some((e) => e.codigo === enfeite.codigo))
-      return "Você também tem esse.";
-    const falta = meu.bloqueados.find(
-      (e) => e.codigo === enfeite.codigo,
-    )?.falta;
+    const tenho = meuLiberado(enfeite);
+    if (tenho)
+      return tenho.conquista === enfeite.conquista
+        ? "Você também tem esse."
+        : `Você tem o seu: ${tenho.nome}.`;
+    const falta = meuBloqueado(enfeite)?.falta;
     return falta ? `Você ainda não tem. ${falta}.` : "Você ainda não tem.";
   };
 
@@ -168,11 +182,18 @@ function VitrineDoColega({
         <ul className="space-y-3">
           {vitrine.map((enfeite) => (
             <li key={enfeite.codigo} className="flex items-center gap-3">
-              <EnfeiteIcone conquista={enfeite.conquista} tamanho={48} />
+              <EnfeiteIcone
+                conquista={enfeite.conquista}
+                tamanho={48}
+                className="shrink-0"
+              />
               <div className="min-w-0">
                 <p className="text-sm font-semibold">{enfeite.nome}</p>
+                {comoGanhou(enfeite) && (
+                  <p className="text-xs text-muted">{comoGanhou(enfeite)}</p>
+                )}
                 {situacao(enfeite) && (
-                  <p className="text-xs text-muted">{situacao(enfeite)}</p>
+                  <p className="text-xs font-semibold">{situacao(enfeite)}</p>
                 )}
               </div>
             </li>
