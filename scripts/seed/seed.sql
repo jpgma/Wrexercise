@@ -93,6 +93,14 @@ SELECT c.id FROM convocacoes c
 WHERE c.grupo_id IN (SELECT id FROM velhos_grupos) OR c.anfitriao_id IN (SELECT id FROM velhos_usuarios)
    OR c.carta_id IN (SELECT id FROM cartas WHERE usuario_id IN (SELECT id FROM velhos_usuarios));
 
+-- IMITA EU! (ADR 0094): os votos e as fotos da pose apontam para a Convocação sem cascata, e saem antes
+-- dela. Os votos de cada foto saem em cascata com a foto; a foto escolhida para o álbum fica nula.
+DELETE FROM votos_melhor_pose
+WHERE convocacao_id IN (SELECT id FROM velhas_convocacoes) OR usuario_id IN (SELECT id FROM velhos_usuarios);
+DELETE FROM votos_pose WHERE usuario_id IN (SELECT id FROM velhos_usuarios);
+DELETE FROM fotos_pose
+WHERE convocacao_id IN (SELECT id FROM velhas_convocacoes) OR usuario_id IN (SELECT id FROM velhos_usuarios);
+
 DELETE FROM participantes_convocacao
 WHERE convocacao_id IN (SELECT id FROM velhas_convocacoes) OR usuario_id IN (SELECT id FROM velhos_usuarios);
 DELETE FROM convocacoes WHERE id IN (SELECT id FROM velhas_convocacoes);
