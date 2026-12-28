@@ -1052,8 +1052,9 @@ function Praca({
         largura,
         altura,
         extras,
+        quemVe: usuarioId,
       }),
-    [membros, porUsuario, vitrines, extras],
+    [membros, porUsuario, vitrines, extras, usuarioId],
   );
   const chaoDosEnfeites = useMemo(
     () => getChaoDosEnfeites(enfeites),

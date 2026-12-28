@@ -52,6 +52,23 @@ export function useRedefinirAvatarMembro(grupoId: string) {
   });
 }
 
+/** Um nível de um Enfeite: a conquista que o libera, como ganhá-la e o progresso de quem vê. */
+export type NivelEnfeite = {
+  /** A conquista do nível; define o desenho. */
+  conquista: string;
+  nome: string;
+  tituloConquista: string;
+  /** Como se ganha a conquista: "10 treinos verificados de corrida". */
+  descricao: string;
+  atual: number;
+  alvo: number;
+  liberada: boolean;
+  falta: string | null;
+};
+
+/** Um Enfeite que a pessoa já tem, no nível mais alto que liberou, com todos os níveis dele. */
+export type EnfeiteLiberado = Enfeite & { niveis: NivelEnfeite[] };
+
 /** Um Enfeite que a pessoa ainda não tem, com o progresso na conquista que o libera. */
 export type EnfeiteBloqueado = Enfeite & {
   tituloConquista: string;
@@ -59,6 +76,8 @@ export type EnfeiteBloqueado = Enfeite & {
   alvo: number;
   /** O que falta para liberar, por extenso: "Faltam 2 treinos no fim de semana". */
   falta: string | null;
+  /** Os níveis do Enfeite, do mais baixo ao mais alto. */
+  niveis: NivelEnfeite[];
 };
 
 /** Uma conquista que a pessoa ainda não comemorou, com o Enfeite que ela liberou ou evoluiu. */
@@ -73,7 +92,7 @@ export type ConquistaNova = {
 export type MeuAvatar = {
   folha: string | null;
   vitrine: Enfeite[];
-  liberados: Enfeite[];
+  liberados: EnfeiteLiberado[];
   /** Códigos dos Enfeites que a pessoa ainda não viu. */
   novos: string[];
   bloqueados: EnfeiteBloqueado[];

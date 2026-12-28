@@ -67,6 +67,28 @@ public sealed class EnfeitesTests
     }
 
     [Fact]
+    public void Niveis_TrazTodosOsEnfeites_DoNivelMaisBaixoAoMaisAlto_ComComoGanhar()
+    {
+        ProgressoConquista[] progresso =
+        [
+            new("Treinos100", "100 treinos", 23, 100, false, "Faltam 77 dias com treino", "Dias com treino"),
+            new("Treinos50", "50 treinos", 23, 50, false, "Faltam 27 dias com treino", "Dias com treino"),
+            new("Treinos10", "10 treinos", 10, 10, true, null, "Dias com treino"),
+            new("Madrugador", "Madrugador", 3, 10, false, "Faltam 7 treinos antes das 7h", "10 treinos verificados antes das 7h"),
+        ];
+
+        var niveis = Enfeites.Niveis(progresso);
+
+        Assert.Equal(["Treinos10", "Treinos50", "Treinos100"], niveis["kettlebell"].Select(n => n.Conquista));
+        Assert.Equal(
+            new NivelEnfeite("Treinos50", "Kettlebell de prata", "50 treinos", "Dias com treino", 23, 50, false, "Faltam 27 dias com treino"),
+            niveis["kettlebell"][1]);
+        Assert.Equal(
+            new NivelEnfeite("Madrugador", "Galo", "Madrugador", "10 treinos verificados antes das 7h", 3, 10, false, "Faltam 7 treinos antes das 7h"),
+            Assert.Single(niveis["galo"]));
+    }
+
+    [Fact]
     public void Resolver_EnfeitesNovosEntramNasVagas()
     {
         var liberados = Enfeites.Liberados(["Treinos10", "Corredor", "Zen", "Noturno"]);

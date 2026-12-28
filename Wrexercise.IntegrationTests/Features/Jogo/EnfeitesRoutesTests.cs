@@ -182,4 +182,25 @@ public sealed class EnfeitesRoutesTests : IAsyncLifetime
 
         Assert.Equal(("DiasSeguidos7", "Fogueirinha"), (fogueira.Conquista, fogueira.Nome));
     }
+
+    [Fact]
+    public async Task MeuAvatar_TodoEnfeiteDizComoGanhar_ETrazOsNiveis()
+    {
+        var (ana, _) = await CriarAnaComKettlebellAsync();
+
+        var meu = await GetMeuAsync(ana);
+
+        var kettlebell = meu.Liberados.Single(e => e.Codigo == "kettlebell");
+        Assert.Equal(["Treinos10", "Treinos50", "Treinos100"], kettlebell.Niveis.Select(n => n.Conquista));
+        Assert.Equal([true, false, false], kettlebell.Niveis.Select(n => n.Liberada));
+        Assert.Equal("Dias com treino verificado pelos amigos", kettlebell.Niveis[0].Descricao);
+        Assert.Equal("Kettlebell de prata", kettlebell.Niveis[1].Nome);
+        Assert.NotNull(kettlebell.Niveis[1].Falta);
+
+        var galo = meu.Bloqueados.Single(e => e.Codigo == "galo");
+        var nivel = Assert.Single(galo.Niveis);
+        Assert.Equal(("Madrugador", "10 treinos verificados antes das 7h"), (nivel.TituloConquista, nivel.Descricao));
+        Assert.Equal(23, meu.Liberados.Count + meu.Bloqueados.Count);
+        Assert.All(meu.Liberados.SelectMany(e => e.Niveis).Concat(meu.Bloqueados.SelectMany(e => e.Niveis)), n => Assert.NotEmpty(n.Descricao));
+    }
 }

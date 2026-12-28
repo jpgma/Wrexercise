@@ -26,7 +26,8 @@ internal static class Vitrines
         IReadOnlyList<string> Vitrine,
         IReadOnlyList<string> Novos,
         IReadOnlyList<EnfeiteBloqueado> Bloqueados,
-        IReadOnlyList<ConquistaNovaResponse> ConquistasNovas);
+        IReadOnlyList<ConquistaNovaResponse> ConquistasNovas,
+        IReadOnlyDictionary<string, IReadOnlyList<NivelEnfeite>> Niveis);
 
     /// <summary>Os Enfeites liberados, a vitrine em vigor, o que a pessoa ainda não viu e o que falta liberar.</summary>
     public static async Task<EstadoVitrine> LoadEstadoAsync(
@@ -42,7 +43,7 @@ internal static class Vitrines
         var conquistasNovas = Enfeites.ConquistasNovas(liberados, vistos)
             .Select(e => new ConquistaNovaResponse(e.Conquista, titulos[e.Conquista], e.Codigo, e.Nome))
             .ToList();
-        return new EstadoVitrine(liberados, vitrine, novos, Enfeites.Bloqueados(progresso), conquistasNovas);
+        return new EstadoVitrine(liberados, vitrine, novos, Enfeites.Bloqueados(progresso), conquistasNovas, Enfeites.Niveis(progresso));
     }
 
     /// <summary>Guarda a vitrine e marca todos os Enfeites liberados, e o nível de cada um, como vistos.</summary>
@@ -69,7 +70,18 @@ internal static class Vitrines
     public static EnfeiteResponse ToResponse(EnfeiteLiberado enfeite) =>
         new(enfeite.Codigo, enfeite.Conquista, enfeite.Nome);
 
-    public static EnfeiteBloqueadoResponse ToResponse(EnfeiteBloqueado enfeite) =>
+    public static EnfeiteLiberadoResponse ToResponse(EnfeiteLiberado enfeite, EstadoVitrine estado) =>
+        new(enfeite.Codigo, enfeite.Conquista, enfeite.Nome, ToNiveis(enfeite.Codigo, estado));
+
+    private static IReadOnlyList<NivelEnfeiteResponse> ToNiveis(string codigo, EstadoVitrine estado) =>
+        estado.Niveis.TryGetValue(codigo, out var niveis)
+            ? niveis
+                .Select(n => new NivelEnfeiteResponse(
+                    n.Conquista, n.Nome, n.TituloConquista, n.Descricao, n.Atual, n.Alvo, n.Liberada, n.Falta))
+                .ToList()
+            : [];
+
+    public static EnfeiteBloqueadoResponse ToResponse(EnfeiteBloqueado enfeite, EstadoVitrine estado) =>
         new(
             enfeite.Codigo,
             enfeite.Conquista,
@@ -77,7 +89,8 @@ internal static class Vitrines
             enfeite.TituloConquista,
             enfeite.Atual,
             enfeite.Alvo,
-            enfeite.Falta);
+            enfeite.Falta,
+            ToNiveis(enfeite.Codigo, estado));
 
     public static IReadOnlyList<EnfeiteResponse> ToResponses(
         IReadOnlyList<EnfeiteLiberado> liberados,

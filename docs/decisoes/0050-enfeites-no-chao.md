@@ -17,7 +17,7 @@ Pôr objetos do tamanho de um avatar na praça tem um risco: com 10 membros e 3 
 
 ## Decisão
 
-- **Orçamento pelo tamanho do grupo:** até 3 membros, 3 Enfeites por pessoa; 4 ou 5, 2; 6 ou mais, 1. No Foco, os Enfeites do alvo que não estavam no chão caem em volta dele. O Enfeite novo cai no chão na encenação, mesmo além do orçamento.
+- **Orçamento pelo tamanho do grupo:** até 3 membros, 3 Enfeites por pessoa; 4 ou 5, 2; 6 ou mais, 1 (mudado pela `0105-enfeites-explicados-e-vitrine-de-quem-ve.md`: 3 até 4 membros, 2 com 5 ou 6, 1 com 7 ou mais, e a Vitrine inteira de quem vê). No Foco, os Enfeites do alvo que não estavam no chão caem em volta dele. O Enfeite novo cai no chão na encenação, mesmo além do orçamento.
 - **Cantinho do dono:** o Enfeite fica fora da elipse, atrás de quem está na metade de trás e ao lado de quem está na metade da frente. Ele é ordenado pela base, como avatares e objetos. Regras: não cobre a cabeça nem o tronco de quem está atrás dele; atrás de alguém, ao menos metade aparece; dois Enfeites nunca dividem o chão; o caminho da porta e os objetos da praça ficam livres. Sem chão livre, ele não aparece. A conta é pura, em `enfeitesNaPraca.ts`.
 - **Tamanho real:** três portes na escala do mestre da praça (P ≈16×16, M ≈24×24, G até 36×40), num atlas de células de 40×40 com o objeto apoiado na base. O maior tem a altura de um avatar.
 - **Animação:** ciclo parado de 4 quadros, fora de sincronia. O poste fica apagado de dia e aceso no entardecer e à noite. A interação com o dono (o cachorro que segue, a caixa que pula) fica para depois; o atlas aceita linhas novas.

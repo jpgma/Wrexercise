@@ -18,6 +18,20 @@ internal readonly record struct EnfeiteBloqueado(
     int Alvo,
     string? Falta = null);
 
+/// <summary>Um nível de um Enfeite, com a conquista que o libera e o progresso da pessoa nela.</summary>
+/// <param name="Conquista">A conquista do nível; define o desenho.</param>
+/// <param name="Descricao">Como se ganha a conquista ("10 treinos verificados de corrida").</param>
+/// <param name="Falta">O que falta para liberar, por extenso; nulo se liberada.</param>
+internal readonly record struct NivelEnfeite(
+    string Conquista,
+    string Nome,
+    string TituloConquista,
+    string Descricao,
+    int Atual,
+    int Alvo,
+    bool Liberada,
+    string? Falta);
+
 /// <summary>
 /// Os Enfeites liberados pelas conquistas e a vitrine (docs/gamificacao.md §9). A vitrine guarda o código do
 /// Enfeite, e não o da conquista: quando a planta, o kettlebell ou a fogueira evolui, ela continua no mesmo lugar.
@@ -95,6 +109,29 @@ internal static class Enfeites
         }
 
         return bloqueados;
+    }
+
+    /// <summary>
+    /// Os níveis de cada Enfeite do catálogo, do mais baixo ao mais alto, por código: é o que explica como
+    /// a pessoa ganhou o Enfeite, ou como ganhar, e o que falta para o próximo nível.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<NivelEnfeite>> Niveis(IEnumerable<ProgressoConquista> progresso)
+    {
+        var porCodigo = progresso.ToDictionary(c => c.Codigo, StringComparer.Ordinal);
+        var niveis = new Dictionary<string, IReadOnlyList<NivelEnfeite>>(StringComparer.Ordinal);
+        foreach (var (codigo, doEnfeite) in Catalogo)
+        {
+            niveis[codigo] = doEnfeite
+                .Where(n => porCodigo.ContainsKey(n.Conquista))
+                .Select(n =>
+                {
+                    var c = porCodigo[n.Conquista];
+                    return new NivelEnfeite(c.Codigo, n.Nome, c.Titulo, c.Descricao, c.Atual, c.Alvo, c.Liberada, c.Falta);
+                })
+                .ToList();
+        }
+
+        return niveis;
     }
 
     /// <summary>

@@ -1,5 +1,16 @@
 [
   {
+    "versao": "1.21.0",
+    "data": "2026-12-28",
+    "novidades": [
+      "A Vitrine agora explica cada Enfeite: como você ganhou ou como ganhar",
+      "Toque num Enfeite pra ver os níveis dele e quanto falta pro próximo",
+      "Sua Vitrine inteira agora aparece pra você na praça, em qualquer grupo",
+      "Grupos de até 4 pessoas agora mostram os 3 Enfeites de cada um",
+      "Corrigido: Enfeite da Vitrine sumia da praça por falta de espaço"
+    ]
+  },
+  {
     "versao": "1.20.0",
     "data": "2026-12-26",
     "novidades": [

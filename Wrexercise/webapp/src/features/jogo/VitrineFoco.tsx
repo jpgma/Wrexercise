@@ -1,8 +1,9 @@
 import { Link } from "react-router";
 import { useState } from "react";
 import { getErrorMessage } from "@/services/api";
-import { Bloqueado, maxVitrine } from "./EditorVitrine";
+import { maxVitrine } from "./EditorVitrine";
 import { EnfeiteIcone } from "./EnfeiteIcone";
+import { BotaoVitrine, LinhaEnfeite } from "./LinhaEnfeite";
 import {
   type EnfeiteBloqueado,
   type MeuAvatar,
@@ -109,38 +110,21 @@ function Editor({ avatar }: { avatar: MeuAvatar }) {
         <>
           <p className="mt-3 text-xs text-muted">
             {cheia
-              ? "Vitrine cheia: toque num escolhido para tirar."
-              : "Toque para pôr na próxima vaga. A 1ª fica ao lado do seu avatar."}
+              ? "Vitrine cheia: toque no número de um escolhido para tirar."
+              : "Toque no + para pôr na próxima vaga. A 1ª fica ao lado do seu avatar."}{" "}
+            Toque num Enfeite para ver como você ganhou.
           </p>
-          <ul className="mt-2 grid grid-cols-4 gap-2">
-            {avatar.liberados.map((enfeite) => {
-              const posicao = escolhidos.indexOf(enfeite.codigo);
-              const marcado = posicao >= 0;
-              return (
-                <li key={enfeite.codigo}>
-                  <button
-                    type="button"
-                    aria-pressed={marcado}
-                    disabled={!marcado && cheia}
-                    onClick={() => alternar(enfeite.codigo)}
-                    className={`relative flex min-h-11 w-full flex-col items-center gap-1 rounded-lg p-1.5 tap disabled:opacity-50 ${marcado ? "ring-3 ring-game" : ""}`}
-                  >
-                    {marcado && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute top-0.5 right-1 font-score text-xs text-game"
-                      >
-                        {posicao + 1}
-                      </span>
-                    )}
-                    <EnfeiteIcone conquista={enfeite.conquista} tamanho={48} />
-                    <span className="text-2xs leading-tight">
-                      {enfeite.nome}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+          <ul className="mt-2 space-y-1">
+            {avatar.liberados.map((enfeite) => (
+              <LinhaEnfeite key={enfeite.codigo} enfeite={enfeite} liberado>
+                <BotaoVitrine
+                  nome={enfeite.nome}
+                  posicao={escolhidos.indexOf(enfeite.codigo)}
+                  cheia={cheia}
+                  onAlternar={() => alternar(enfeite.codigo)}
+                />
+              </LinhaEnfeite>
+            ))}
           </ul>
         </>
       )}
@@ -154,9 +138,16 @@ function Editor({ avatar }: { avatar: MeuAvatar }) {
       {bloqueados.length > 0 && (
         <div className="mt-4">
           <h3 className="text-sm font-semibold">Ainda bloqueados</h3>
-          <ul className="mt-2 grid grid-cols-3 gap-2">
+          <p className="text-xs text-muted">
+            Toque num deles para ver como ganhar.
+          </p>
+          <ul className="mt-2 space-y-2">
             {bloqueados.map((enfeite) => (
-              <Bloqueado key={enfeite.codigo} enfeite={enfeite} />
+              <LinhaEnfeite
+                key={enfeite.codigo}
+                enfeite={enfeite}
+                liberado={false}
+              />
             ))}
           </ul>
         </div>
@@ -167,7 +158,8 @@ function Editor({ avatar }: { avatar: MeuAvatar }) {
 
 /**
  * No próprio Foco, a Vitrine toma o lugar da Mão (docs/gamificacao.md §3.5): as vagas em ordem,
- * os Enfeites liberados e os que faltam, dos mais perto de liberar aos mais longe. Cada toque
+ * os Enfeites liberados e os que faltam, dos mais perto de liberar aos mais longe, cada um com a
+ * explicação de como se ganha. Cada toque
  * salva, e o primeiro Enfeite troca na praça logo em seguida.
  */
 export function VitrineFoco() {

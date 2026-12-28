@@ -141,6 +141,15 @@ const AngulosDasVagas = [
 ].map((angulos) => angulos.map((g) => (g * Math.PI) / 180));
 /** Tentativas de cada vaga quando a primeira posição está ocupada: mais longe, depois mais perto. */
 const Recuos = [0, 10, 20, -6];
+/**
+ * Sem chão livre no cantinho, o Enfeite procura em volta do dono: primeiro perto da direção do
+ * cantinho, depois abrindo até o lado oposto, cada vez mais longe. Assim ele só some da praça quando
+ * não há mesmo chão livre por perto.
+ */
+const AngulosEmVolta = [20, 60, 90, 105, 120, 135, 150, 165, 180]
+  .flatMap((g) => (g === 180 ? [g] : [g, -g]))
+  .map((g) => (g * Math.PI) / 180);
+const RecuosEmVolta = [0, 10, 20, 32, 44];
 /** Altura da faixa de chão que um Enfeite ocupa: dois Enfeites nunca dividem o mesmo chão. */
 const FaixaDeChao = 10 * escala;
 /**
@@ -184,8 +193,8 @@ const obstaculos: Caixa[] = [
 
 /** Quantos Enfeites cada pessoa mostra: com mais gente na praça, menos objetos por pessoa. */
 function getEnfeitesPorPessoa(membros: number): number {
-  if (membros <= 3) return 3;
-  if (membros <= 5) return 2;
+  if (membros <= 4) return 3;
+  if (membros <= 6) return 2;
   return 1;
 }
 
@@ -215,6 +224,7 @@ function getDirecaoDoCantinho(posicao: Ponto, centro: Ponto): Ponto {
  * sem cobrir ninguém, sem dividir o chão com outro Enfeite e longe da porta, da barra e das floreiras.
  * As vagas são preenchidas por ordem (a primeira de todos, depois a segunda...), de quem está na frente
  * para quem está atrás: quando falta chão, quem cede é a vaga maior de quem está mais atrás.
+ * Quem vê (`quemVe`) tem sempre a Vitrine inteira no chão, qualquer que seja o tamanho do grupo.
  * `extras` mostra mais Enfeites de uma pessoa (o Foco: todos; o Enfeite novo: os códigos dados), sem
  * mudar o lugar dos que já estão no chão.
  */
@@ -226,6 +236,7 @@ export function posicionarEnfeites({
   largura,
   altura,
   extras,
+  quemVe,
 }: {
   membros: { usuarioId: string }[];
   posicoes: Map<string, Ponto>;
@@ -234,6 +245,7 @@ export function posicionarEnfeites({
   largura: number;
   altura: number;
   extras: Map<string, "todos" | string[]>;
+  quemVe?: string;
 }): EnfeiteColocado[] {
   const porPessoa = getEnfeitesPorPessoa(membros.length);
   const corpos: { pes: Ponto; caixa: Caixa }[] = [];
@@ -264,6 +276,8 @@ export function posicionarEnfeites({
     })
     .sort((a, b) => b.posicao.y - a.posicao.y);
   const chaos: Caixa[] = [];
+  /** O desenho inteiro de cada Enfeite colocado: um não esconde mais da metade do outro. */
+  const inteiros: Caixa[] = [];
   const colocados: EnfeiteColocado[] = [];
   const raio = {
     x: Math.max(
@@ -292,66 +306,74 @@ export function posicionarEnfeites({
     const meia = (desenho.largura * escala) / 2;
     const alto = desenho.altura * escala;
     const base = getDirecaoDoCantinho(posicao, centro);
-    for (const angulo of AngulosDasVagas[vaga] ?? AngulosDasVagas[0]!) {
+    const tentar = (angulo: number, recuo: number): boolean => {
       const cos = Math.cos(angulo);
       const sen = Math.sin(angulo);
       const direcao = {
         x: base.x * cos - base.y * sen,
         y: base.x * sen + base.y * cos,
       };
-      for (const recuo of Recuos) {
-        // De lado, o Enfeite também precisa sair de baixo do corpo do dono.
-        const distancia = Afastamento + recuo + Math.abs(direcao.x) * meia;
-        const x = Math.round(
-          Math.min(
-            Math.max(posicao.x + direcao.x * distancia, MargemLateral + meia),
-            largura - MargemLateral - meia,
-          ),
+      // De lado, o Enfeite também precisa sair de baixo do corpo do dono.
+      const distancia = Afastamento + recuo + Math.abs(direcao.x) * meia;
+      const x = Math.round(
+        Math.min(
+          Math.max(posicao.x + direcao.x * distancia, MargemLateral + meia),
+          largura - MargemLateral - meia,
+        ),
+      );
+      const y = Math.round(
+        Math.min(
+          Math.max(posicao.y + direcao.y * distancia, peDaMureta + 6),
+          altura - 2,
+        ),
+      );
+      const chao: Caixa = {
+        x0: x - meia,
+        y0: y - FaixaDeChao,
+        x1: x + meia,
+        y1: y,
+      };
+      const inteiro: Caixa = { ...chao, y0: y - alto };
+      const livre =
+        !noMiolo(x, y) &&
+        !obstaculos.some((o) => cruza(chao, o)) &&
+        !chaos.some((c) => cruza(chao, c)) &&
+        !selos.some((s) => cruza(inteiro, s)) &&
+        !inteiros.some((outro) =>
+          outro.y1 > y
+            ? getCoberto(inteiro, outro) > 0.5
+            : getCoberto(outro, inteiro) > 0.5,
+        ) &&
+        // Na frente de alguém (base mais abaixo que os pés), não cobre a cabeça nem o tronco.
+        !corpos.some((c) =>
+          y > c.pes.y - 6
+            ? cruza(inteiro, c.caixa)
+            : // Atrás de alguém, ao menos metade do Enfeite aparece.
+              getCoberto(inteiro, { ...c.caixa, y1: c.pes.y }) > 0.5,
         );
-        const y = Math.round(
-          Math.min(
-            Math.max(posicao.y + direcao.y * distancia, peDaMureta + 6),
-            altura - 2,
-          ),
-        );
-        const chao: Caixa = {
-          x0: x - meia,
-          y0: y - FaixaDeChao,
-          x1: x + meia,
-          y1: y,
-        };
-        const inteiro: Caixa = { ...chao, y0: y - alto };
-        const livre =
-          !noMiolo(x, y) &&
-          !obstaculos.some((o) => cruza(chao, o)) &&
-          !chaos.some((c) => cruza(chao, c)) &&
-          !selos.some((s) => cruza(inteiro, s)) &&
-          // Na frente de alguém (base mais abaixo que os pés), não cobre a cabeça nem o tronco.
-          !corpos.some((c) =>
-            y > c.pes.y - 6
-              ? cruza(inteiro, c.caixa)
-              : // Atrás de alguém, ao menos metade do Enfeite aparece.
-                getCoberto(inteiro, { ...c.caixa, y1: c.pes.y }) > 0.5,
-          );
-        if (livre) {
-          chaos.push(chao);
-          colocados.push({
-            chave: `${usuarioId}:${enfeite.codigo}`,
-            usuarioId,
-            enfeite,
-            desenho,
-            x,
-            y,
-            extra,
-          });
-          return;
-        }
-      }
-    }
+      if (!livre) return false;
+      chaos.push(chao);
+      inteiros.push(inteiro);
+      colocados.push({
+        chave: `${usuarioId}:${enfeite.codigo}`,
+        usuarioId,
+        enfeite,
+        desenho,
+        x,
+        y,
+        extra,
+      });
+      return true;
+    };
+    for (const angulo of AngulosDasVagas[vaga] ?? AngulosDasVagas[0]!)
+      for (const recuo of Recuos) if (tentar(angulo, recuo)) return;
+    for (const recuo of RecuosEmVolta)
+      for (const angulo of AngulosEmVolta) if (tentar(angulo, recuo)) return;
   };
 
-  for (let vaga = 0; vaga < porPessoa; vaga++) {
+  for (let vaga = 0; vaga < AngulosDasVagas.length; vaga++) {
     for (const { usuarioId, posicao } of pessoas) {
+      if (vaga >= porPessoa && usuarioId !== quemVe) continue;
       const enfeite = vitrines.get(usuarioId)?.[vaga];
       if (enfeite) colocar(usuarioId, posicao, enfeite, vaga, false);
     }

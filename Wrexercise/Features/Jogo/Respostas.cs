@@ -203,7 +203,28 @@ internal sealed record EnfeiteBloqueadoResponse(
     string TituloConquista,
     int Atual,
     int Alvo,
+    string? Falta,
+    IReadOnlyList<NivelEnfeiteResponse> Niveis);
+
+/// <summary>Um nível de um Enfeite: a conquista que o libera, como ganhá-la e o progresso de quem consulta.</summary>
+/// <param name="Conquista">A conquista do nível; define o desenho.</param>
+/// <param name="Descricao">Como se ganha a conquista ("10 treinos verificados de corrida").</param>
+internal sealed record NivelEnfeiteResponse(
+    string Conquista,
+    string Nome,
+    string TituloConquista,
+    string Descricao,
+    int Atual,
+    int Alvo,
+    bool Liberada,
     string? Falta);
+
+/// <summary>Um Enfeite que quem consulta já tem, no nível mais alto que liberou, com todos os níveis.</summary>
+internal sealed record EnfeiteLiberadoResponse(
+    string Codigo,
+    string Conquista,
+    string Nome,
+    IReadOnlyList<NivelEnfeiteResponse> Niveis);
 
 /// <summary>Uma conquista que a pessoa ainda não comemorou, com o Enfeite que ela liberou ou evoluiu.</summary>
 /// <param name="Conquista">O código da conquista; define o desenho do Enfeite.</param>
@@ -218,7 +239,7 @@ internal sealed record AvatarMembroResponse(Guid UsuarioId, string? Folha, IRead
 internal sealed record MeuAvatarResponse(
     string? Folha,
     IReadOnlyList<EnfeiteResponse> Vitrine,
-    IReadOnlyList<EnfeiteResponse> Liberados,
+    IReadOnlyList<EnfeiteLiberadoResponse> Liberados,
     IReadOnlyList<string> Novos,
     IReadOnlyList<EnfeiteBloqueadoResponse> Bloqueados,
     IReadOnlyList<ConquistaNovaResponse> ConquistasNovas);
