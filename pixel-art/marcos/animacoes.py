@@ -281,9 +281,11 @@ def calistenia():
 
 def barra():
     """Barra fixa: as mãos ficam 34 px acima do chão."""
-    def puxa(z, abre=1.0):
-        return pose(pelve=(0.0, 0.0, z), maoD=(10.5, 0.0, 32.5), maoE=(-10.5, 0.0, 32.5), poloD=(abre, 0.0, -0.4),
-                    poloE=(-abre, 0.0, -0.4), frente=True, peD=(3.2, -1.6, z - 4.6), peE=(-3.2, -1.6, z - 4.6),
+    def puxa(z):
+        # Os cotovelos abrem para fora: os braços sobem por fora da cabeça, sem cruzar o rosto.
+        cz = min(27.0, z + 12.0)
+        return pose(pelve=(0.0, 0.0, z), maoD=(10.5, 0.0, 32.5), maoE=(-10.5, 0.0, 32.5), frente=True,
+                    cotD=(12.6, 0.0, cz), cotE=(-12.6, 0.0, cz), peD=(3.2, -1.6, z - 4.6), peE=(-3.2, -1.6, z - 4.6),
                     joD=(0.2, 1.0, 0.0), joE=(-0.2, 1.0, 0.0))
 
     return [puxa(10.0), puxa(13.0), puxa(17.0), puxa(17.4), puxa(13.5), puxa(10.0)]

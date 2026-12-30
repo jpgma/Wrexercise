@@ -155,6 +155,7 @@ PADRAO = {
     "giro": 0.0,                    # giro do corpo inteiro, em graus
     "poloD": (0.15, -1.0, 0.2), "poloE": (-0.15, -1.0, 0.2),  # para onde dobram os cotovelos
     "joD": (0.2, 1.0, 0.0), "joE": (-0.2, 1.0, 0.0),        # e os joelhos
+    # "cotD" e "cotE": cotovelo em lugar fixo, quando o braço precisa contornar a cabeça (barra)
     "peGiro": 0.0,                  # os pés apontam para a frente; ou (dx, dy, dz) por pé em "ponta"
     "objetos": [],                  # ("halter" | "volei" | "futebol", ponto 3D) ou ("bicicleta",)
     "frente": False,                # braços desenhados na frente da cabeça
@@ -235,7 +236,7 @@ def partes(p: dict, direcao: int):
     for lado, sinal in (("D", 1), ("E", -1)):
         om = ombro(sinal)
         mao = p["mao" + lado]
-        cot = joelho(om, mao, 2.4, p["polo" + lado])
+        cot = p.get("cot" + lado) or joelho(om, mao, 2.4, p["polo" + lado])
         pts = [vista(om), vista(cot), vista(mao)]
         total = sum(math.dist(a[:2], b[:2]) for a, b in zip(pts, pts[1:]))
 
