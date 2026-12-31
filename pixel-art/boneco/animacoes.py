@@ -1,24 +1,22 @@
-"""As 28 animações do avatar do Marcos, como poses do boneco (boneco.py).
+"""As 28 animações dos avatares do boneco (boneco.py), como poses.
 
 Cada animação é uma lista de poses, uma por quadro, na ordem e na quantidade das linhas de
-docs/avatar-formato.md §6. A mesma pose vale para as 8 direções.
+docs/avatar-formato.md §6. A mesma pose vale para as 8 direções e para todos os personagens.
 
-Uso: python animacoes.py [animacao ...]   (sem argumentos: todas)
-Gera preview/anim-<animacao>.png (8 direções × quadros, ampliado 3×) e preview/anim-<animacao>.gif.
+conferir(nome) gera, na pasta do personagem, preview/anim-<animacao>.png (8 direções × quadros,
+ampliado 3×) e preview/anim-<animacao>.gif.
 """
 
 from __future__ import annotations
 
 import math
-import pathlib
-import sys
 from functools import cache
 
 from PIL import Image
 
+import boneco
 from boneco import CELULA, PADRAO, desenhar, pose
 
-AQUI = pathlib.Path(__file__).resolve().parent
 FUNDO = (0x22, 0x26, 0x33, 255)
 
 # (nome, quadros na folha, ms por quadro), na ordem das linhas de docs/avatar-formato.md §6.
@@ -373,21 +371,15 @@ def conferir(nome: str) -> None:
     for d in range(8):
         for i, img in enumerate(q[d]):
             folha.alpha_composite(img, (i * CELULA, d * CELULA))
-    folha.resize((folha.width * 3, folha.height * 3), Image.NEAREST).save(AQUI / "preview" / f"anim-{nome}.png")
+    folha.resize((folha.width * 3, folha.height * 3), Image.NEAREST).save(boneco.PASTA / "preview" / f"anim-{nome}.png")
     telas = []
     for i in range(len(q[0])):
         tela = Image.new("RGBA", (CELULA * 8, CELULA), FUNDO)
         for d in range(8):
             tela.alpha_composite(q[d][i], (d * CELULA, 0))
         telas.append(tela.resize((tela.width * 3, tela.height * 3), Image.NEAREST))
-    telas[0].save(AQUI / "preview" / f"anim-{nome}.gif", save_all=True, append_images=telas[1:], duration=ms, loop=0,
+    telas[0].save(boneco.PASTA / "preview" / f"anim-{nome}.gif", save_all=True, append_images=telas[1:], duration=ms, loop=0,
                   disposal=2)
     fora = [(d, i) for d in range(8) for i, img in enumerate(q[d])
             if (b := img.getbbox()) and (b[0] == 0 or b[1] == 0 or b[2] == CELULA or b[3] == CELULA)]
     print(f"{nome}: {len(q[0])} quadros" + (f"; encosta na borda da célula em {fora}" if fora else ""))
-
-
-if __name__ == "__main__":
-    (AQUI / "preview").mkdir(exist_ok=True)
-    for nome in sys.argv[1:] or [n for n, _, _ in ANIMACOES]:
-        conferir(nome)

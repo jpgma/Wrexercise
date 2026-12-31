@@ -1,9 +1,10 @@
-"""Boneco articulado do Marcos: de uma pose em 3D sai um quadro de 48×48 em qualquer das 8 direções.
+"""Boneco articulado dos avatares desenhados à mão: de uma pose em 3D sai um quadro de 48×48 em
+qualquer das 8 direções.
 
-A cabeça é a das rotações aprovadas (opcoes.py e rotacoes.py), colada inteira. O corpo é desenhado
-por partes (pernas, quadril, tronco, braços), cada uma com o seu contorno, da mais distante para a
-mais próxima de quem vê. Assim a mesma pose serve para as 8 direções, sem espelho: o relógio fica
-sempre no pulso esquerdo e a tatuagem no antebraço direito.
+O personagem chama configurar() antes de tudo (ver marcos/personagem.py). A cabeça é a das rotações
+aprovadas, colada inteira; com cabelo comprido, as mechas abaixo do pescoço vão junto. O corpo é
+desenhado por partes (pernas, quadril, tronco, braços), cada uma com o seu contorno, da mais
+distante para a mais próxima de quem vê. Assim a mesma pose serve para as 8 direções, sem espelho.
 
 Eixos do corpo, em pixels: X para a direita do personagem, Y para a frente, Z para cima; o chão é
 Z = 0 e a origem fica entre os pés.
@@ -12,44 +13,72 @@ Z = 0 e a origem fica entre os pés.
 from __future__ import annotations
 
 import math
+import pathlib
 from functools import cache
 
 from PIL import Image
 
-from opcoes import OPCOES, PELE
-from rotacoes import grades
-
 CELULA = 48
 CX, GY, K = 24.0, 44.0, 0.2  # centro, linha do chão e quanto a proximidade desce o ponto na tela
-CORES = PELE | OPCOES[3][2] | {
+OBJETOS = {
     "c": "#ff684a", "C": "#d94f36",  # objetos coral (halteres, bicicleta)
     "a": "#4aa3e8", "A": "#8fd0ff",  # água
     "Y": "#ffd34e", "v": "#7957e8", "k": "#55585e", "K": "#8d8d9c",
 }
-RGB = {m: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for m, c in CORES.items()}
+CORES: dict[str, str] = {}
+RGB: dict[str, tuple] = {}
 DIRECOES = ["south", "southeast", "east", "northeast", "north", "northwest", "west", "southwest"]
-FAMILIA = {"T": "T", "t": "T", "P": "P", "p": "P", "E": "T", "e": "T", "y": "T"}
+FAMILIA: dict[str, str] = {}  # letras de roupa → peça; roupa sobre roupa não ganha contorno
 SOMBRA = {"s": "d", "T": "t"}
-
-# Linhas da grade que são cabeça e a coluna do pescoço, por direção desenhada.
-CABECA = {"south": (17, 12.0), "southeast": (16, 12.0), "east": (16, 12.0), "northeast": (16, 12.0),
-          "north": (17, 12.0)}
+CABECA: dict[str, tuple[int, float]] = {}  # linhas da grade que são cabeça e a coluna do pescoço, por direção
 OLHOS = {  # (colunas, linhas) de cada olho e do branco ao lado, para fechar os olhos
     "south": [((7, 10), (11, 14)), ((14, 17), (11, 14))],
     "southeast": [((11, 14), (10, 13)), ((16, 19), (10, 13))],
     "east": [((15, 18), (10, 13))],
 }
+CORPO: dict = {}
+PASTA: pathlib.Path | None = None  # a pasta do personagem
+NOME = ""
+_grades = None
+
+
+def configurar(*, pasta, nome, cores, grades, cabeca, familia, corpo) -> None:
+    """Liga o boneco a um personagem.
+
+    cores: letra → cor; grades(): as 8 rotações aprovadas; cabeca: por direção desenhada, quantas
+    linhas da grade são cabeça e a coluna do pescoço; familia: letras de roupa → peça.
+    corpo: "ombro" (meia largura), "braco" (raio), "manga"(lado, d, total) → letra, "tatuagem" (letra
+    ou None), "perna" (raios), "barra" (onde a perna acaba, de 0 no tornozelo a 1 no joelho),
+    "calca"(d, total) → letra, "quadril" (largura, espessura), "tronco" (trechos: de, até, largura,
+    espessura, letra), "estampa" (linhas ou None), "fivela" (letra ou None), "pescoco_meio" (na
+    linha do pescoço só o meio é cabeça?), "cabelo" (letras do cabelo que desce além do pescoço).
+    """
+    global PASTA, NOME, _grades
+    PASTA, NOME, _grades = pathlib.Path(pasta), nome, grades
+    CORES.clear()
+    CORES.update(cores | OBJETOS)
+    RGB.clear()
+    RGB.update({m: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,) for m, c in CORES.items()})
+    FAMILIA.clear()
+    FAMILIA.update(familia)
+    CABECA.clear()
+    CABECA.update(cabeca)
+    CORPO.clear()
+    CORPO.update(corpo)
+    cabeca_.cache_clear()
 
 
 @cache
-def cabeca(direcao: int, fechados: bool) -> tuple[dict[tuple[int, int], str], float]:
+def cabeca_(direcao: int, fechados: bool) -> tuple[dict[tuple[int, int], str], float]:
     """Os pixels da cabeça (com o contorno) e a coluna do pescoço, na grade de 24 colunas."""
     nome = DIRECOES[direcao % 8]
     espelho = {"northwest": "northeast", "west": "east", "southwest": "southeast"}.get(nome)
     fonte = espelho or nome
     linhas, ax = CABECA[fonte]
-    g = [list(linha) for linha in grades()[fonte][:linhas]]
-    if fonte in ("south", "north"):  # a linha do pescoço: só o meio é cabeça
+    inteira = _grades()[fonte]
+    g = [list(linha) for linha in inteira[:linhas]]
+    g += [[c if c in CORPO["cabelo"] else "." for c in linha] for linha in inteira[linhas:]]
+    if CORPO["pescoco_meio"] and fonte in ("south", "north"):  # a linha do pescoço: só o meio é cabeça
         g[16] = [c if 7 <= x <= 16 else "." for x, c in enumerate(g[16])]
     if fechados:
         for (x0, x1), (y0, y1) in OLHOS.get(fonte, []):
@@ -169,9 +198,8 @@ def pose(**mudancas) -> dict:
     return p
 
 
-def _estampa(vista, topo, base):
-    """A estampa no peito: retângulo azul claro na frente do tronco."""
-    padrao = ["wwwwww", "EEyyEE", "EyeeEE", "EeeeEE", "EEeeeE"]
+def _estampa(vista, topo, base, padrao):
+    """A estampa no peito: retângulo na frente do tronco, 5 linhas de 6 letras."""
     px = {}
     for j in range(40):
         v = j / 39
@@ -200,15 +228,16 @@ def partes(p: dict, direcao: int):
 
     # Lateral do corpo no espaço: X local, inclinado junto com o tronco.
     def ombro(sinal):
-        return (peito[0] + sinal * 6.5 - eixo[0] * 3.3, peito[1] - 1.0 - eixo[1] * 3.3, peito[2] - eixo[2] * 3.3)
+        return (peito[0] + sinal * CORPO["ombro"] - eixo[0] * 3.3, peito[1] - 1.0 - eixo[1] * 3.3, peito[2] - eixo[2] * 3.3)
 
     for lado, sinal in (("D", 1), ("E", -1)):
         quadril = (pel[0] + sinal * 3.3, pel[1], pel[2] - 1.0)
         tornozelo = p["pe" + lado]
         jo = joelho(quadril, tornozelo, 2.4, p["jo" + lado])
-        canela = tuple(tornozelo[k] + (jo[k] - tornozelo[k]) * 0.45 for k in range(3))
+        canela = tuple(tornozelo[k] + (jo[k] - tornozelo[k]) * CORPO["barra"] for k in range(3))
         pts = [vista(quadril), vista(jo), vista(canela)]
-        perna = capsula([q[:2] for q in pts], [2.4, 2.0, 1.5], lambda d: "P" if d < 3.0 else "p" if d < 4.0 else "s")
+        comprido = sum(math.dist(a[:2], b[:2]) for a, b in zip(pts, pts[1:]))
+        perna = capsula([q[:2] for q in pts], CORPO["perna"], lambda d, t=comprido: CORPO["calca"](d, t))
         ponta = p.get("ponta" + lado, (0.0, 1.0, 0.0))
         tenis = []
         for i in range(9):
@@ -223,13 +252,22 @@ def partes(p: dict, direcao: int):
         longe = vista(tornozelo)[2] < -1.2
         lista.append((k, {q: SOMBRA.get(m, m) if longe else m for q, m in perna.items()} | sapato, False))
 
-    lista.append((chave([pel]) + 0.3, volume(vista, cilindro((pel[0], pel[1], pel[2] - 1.7), (pel[0], pel[1], pel[2] - 0.2), 5.9, 3.4), "P"), False))
-    tronco = volume(vista, cilindro(tuple(pel[k] + eixo[k] * 0.3 + (0.4 if k == 1 else 0) for k in range(3)),
-                                      tuple(peito[k] - eixo[k] * 0.2 + (0.4 if k == 1 else 0) for k in range(3)), 4.5, 3.2), "T")
-    if vista.c > 0.3:
-        for q, m in _estampa(vista, peito, pel).items():
+    lista.append((chave([pel]) + 0.3, volume(vista, cilindro((pel[0], pel[1], pel[2] - 1.7), (pel[0], pel[1], pel[2] - 0.2), *CORPO["quadril"]), "P"), False))
+    embaixo = tuple(pel[k] + eixo[k] * 0.3 + (0.4 if k == 1 else 0) for k in range(3))
+    emcima = tuple(peito[k] - eixo[k] * 0.2 + (0.4 if k == 1 else 0) for k in range(3))
+    tronco = {}
+    for de, ate, largura, espessura, letra in CORPO["tronco"]:
+        tronco |= volume(vista, cilindro(tuple(embaixo[k] + (emcima[k] - embaixo[k]) * de for k in range(3)),
+                                         tuple(embaixo[k] + (emcima[k] - embaixo[k]) * ate for k in range(3)),
+                                         largura, espessura), letra)
+    if CORPO["estampa"] and vista.c > 0.3:
+        for q, m in _estampa(vista, peito, pel, CORPO["estampa"]).items():
             if q in tronco:
                 tronco[q] = m
+    if CORPO["fivela"] and vista.c > 0.3:
+        for dx in (-0.5, 0.5):
+            x, y, _ = vista((embaixo[0] + dx, embaixo[1] + 3.2, embaixo[2] - 0.8), embaixo)
+            tronco[_pix(x), _pix(y)] = CORPO["fivela"]
     kt = chave([pel, peito]) + 0.6
     lista.append((kt, tronco, False))
 
@@ -240,19 +278,13 @@ def partes(p: dict, direcao: int):
         pts = [vista(om), vista(cot), vista(mao)]
         total = sum(math.dist(a[:2], b[:2]) for a, b in zip(pts, pts[1:]))
 
-        def material(d, lado=lado, total=total):
-            if d < 2.1:
-                return "T"
-            if lado == "E" and total - 1.7 <= d < total - 0.6:
-                return "W"
-            return "s"
-
-        braco = capsula([q[:2] for q in pts], [1.5, 1.5, 1.5], material)
-        if lado == "D":  # tatuagem: dois pixels no meio do antebraço
+        braco = capsula([q[:2] for q in pts], [CORPO["braco"]] * 3,
+                        lambda d, lado=lado, total=total: CORPO["manga"](lado, d, total))
+        if lado == "D" and CORPO["tatuagem"]:  # tatuagem: dois pixels no meio do antebraço
             for t in (0.25, 0.65):
                 x, y = pts[1][0] + (pts[2][0] - pts[1][0]) * t, pts[1][1] + (pts[2][1] - pts[1][1]) * t
                 if braco.get((_pix(x), _pix(y))) == "s":
-                    braco[_pix(x), _pix(y)] = "x"
+                    braco[_pix(x), _pix(y)] = CORPO["tatuagem"]
         k = chave([om, cot, mao], 1.0)
         if p["frente"] and abs(vista.c) > 0.5:
             k = chave([peito], 3.5)  # braços erguidos por fora da cabeça, à frente dela (barra)
@@ -263,11 +295,13 @@ def partes(p: dict, direcao: int):
     for item in p["objetos"]:
         lista.append(_objeto(item, vista, chave))
 
-    px, ax = cabeca(direcao + p["olhar"], p["olhos"])
+    px, ax = cabeca_(direcao + p["olhar"], p["olhos"])
     pescoco = (peito[0] + p["cabeca"][0], peito[1] + p["cabeca"][1], peito[2] + p["cabeca"][2])
     x, y, _ = vista(pescoco)
     ox, oy = round(x - ax), round(y - 17 + 1.0)
-    lista.append((chave([pescoco], 3.0), {(ox + i, oy + j): m for (i, j), m in px.items()}, False))
+    # O cabelo comprido não atravessa o chão (deitado, na prancha).
+    lista.append((chave([pescoco], 3.0), {(ox + i, oy + j): m for (i, j), m in px.items()
+                                          if oy + j < GY or m not in CORPO["cabelo"]}, False))
     return lista, vista
 
 
@@ -325,6 +359,8 @@ def desenhar(p: dict, direcao: int) -> Image.Image:
             for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
                 if q in px:
                     continue
+                if m in CORPO["cabelo"] and q in tela:  # mecha de cabelo sobre o corpo: sem contorno
+                    continue
                 if m in FAMILIA and tela.get(q) in FAMILIA:  # roupa sobre roupa: sem contorno
                     if FAMILIA[m] == "T" and tela[q] == "T":
                         tela[q] = "t"  # só uma sombra entre a manga e o tronco
@@ -351,15 +387,14 @@ def desenhar(p: dict, direcao: int) -> Image.Image:
     return img
 
 
-if __name__ == "__main__":
-    import pathlib
+def conferir() -> None:
+    """preview/boneco-4x.png: as rotações aprovadas em cima e o boneco parado embaixo."""
+    from grade import FUNDO, desenhar as grade
 
-    aqui = pathlib.Path(__file__).resolve().parent
-    g = grades()
-    from opcoes import FUNDO, desenhar as grade
-
+    g = _grades()
     folha = Image.new("RGBA", (CELULA * 8, CELULA * 2), FUNDO)
     for i, d in enumerate(DIRECOES):
         folha.alpha_composite(grade(g[d], CORES), (i * CELULA, 0))
         folha.alpha_composite(desenhar(pose(), i), (i * CELULA, CELULA))
-    folha.resize((folha.width * 4, folha.height * 4), Image.NEAREST).save(aqui / "preview" / "boneco-4x.png")
+    (PASTA / "preview").mkdir(exist_ok=True)
+    folha.resize((folha.width * 4, folha.height * 4), Image.NEAREST).save(PASTA / "preview" / "boneco-4x.png")
