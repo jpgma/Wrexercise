@@ -17,12 +17,12 @@ import pathlib
 import sys
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import boneco
 from animacoes import ANIMACOES, conferir, quadros
 from boneco import CELULA, CELULA as N, CORES, DIRECOES as NOMES
-from grade import desenhar as grade
+from grade import FUNDO, desenhar as grade
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "avatar-base"))
 from aseprite_mcp import Aseprite  # noqa: E402
@@ -35,7 +35,8 @@ TAGS = ["south", "south-east", "east", "north-east", "north", "north-west", "wes
 
 
 def build() -> None:
-    """A folha do Jogo: saida/<nome>.png, <nome>-importar.png (indexado), <nome>.json e preview/folha-*.gif."""
+    """A folha do Jogo: saida/<nome>.png, <nome>-importar.png (indexado), <nome>.json, preview/folha-*.gif e
+    preview/animacoes-8x.gif."""
     aqui, nome_ = boneco.PASTA, boneco.NOME
     sys.stdout.reconfigure(encoding="utf-8")
     g = boneco._grades()
@@ -94,8 +95,33 @@ def build() -> None:
             telas.append(tela.resize((tela.width * 3, tela.height * 3), Image.NEAREST))
         telas[0].save(prev / f"folha-{nome}.gif", save_all=True, append_images=telas[1:], duration=info["ms"], loop=0,
                       disposal=2)
+    todas(prev / "animacoes-8x.gif", linhas, meta["animacoes"], cores)
     print(f"{importar.relative_to(aqui).as_posix()}: {folha.width}×{folha.height}, {kb:.1f} KB, {len(cores)} cores; "
           f"âncora {meta['ancora']}")
+
+
+def todas(saida: pathlib.Path, linhas: list, animacoes: dict, cores: list) -> None:
+    """Um GIF só, com as 8 direções lado a lado (4 × 2, como o rotacao-8x.png) e todas as animações em sequência.
+
+    Cada animação repete até passar de 1,6 s, com o nome dela no canto.
+    """
+    texto = (0xC8, 0xCC, 0xDA)
+    paleta = Image.new("P", (1, 1))
+    paleta.putpalette(list(FUNDO[:3]) + list(texto) + [v for c in cores for v in c[:3]])
+    telas, tempos = [], []
+    for nome, info in animacoes.items():
+        if nome == "rotacao":
+            continue
+        qt, ms = info["quadros"], info["ms"]
+        for i in list(range(qt)) * -(-1600 // (qt * ms)):
+            tela = Image.new("RGBA", (4 * N, 2 * N), FUNDO)
+            for k in range(8):
+                tela.alpha_composite(linhas[info["linha"] + k][i], (k % 4 * N, k // 4 * N))
+            tela = tela.resize((tela.width * ESCALA, tela.height * ESCALA), Image.NEAREST).convert("RGB")
+            ImageDraw.Draw(tela).text((16, 12), nome, fill=texto, font_size=28)
+            telas.append(tela.quantize(palette=paleta, dither=Image.Dither.NONE))
+            tempos.append(ms)
+    telas[0].save(saida, save_all=True, append_images=telas[1:], duration=tempos, loop=0, optimize=False)
 
 
 def rotacao() -> list[Image.Image]:
