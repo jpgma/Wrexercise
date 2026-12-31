@@ -299,9 +299,9 @@ def partes(p: dict, direcao: int):
     pescoco = (peito[0] + p["cabeca"][0], peito[1] + p["cabeca"][1], peito[2] + p["cabeca"][2])
     x, y, _ = vista(pescoco)
     ox, oy = round(x - ax), round(y - 17 + 1.0)
-    # O cabelo comprido não atravessa o chão (deitado, na prancha).
+    # A cabeça de cabelo comprido não atravessa o chão (deitada, na prancha).
     lista.append((chave([pescoco], 3.0), {(ox + i, oy + j): m for (i, j), m in px.items()
-                                          if oy + j < GY or m not in CORPO["cabelo"]}, False))
+                                          if oy + j < GY or not CORPO["cabelo"]}, False))
     return lista, vista
 
 
