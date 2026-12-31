@@ -278,6 +278,17 @@ def calistenia():
     return [prancha(0.0), prancha(-1.0), prancha(-1.8), prancha(-1.0)]
 
 
+def agachamento():
+    """Agachamento livre, no lugar da flexão (calistenia): desce com os braços estendidos à frente."""
+    def desce(dz):
+        f = -dz / 3.8  # 0 em pé, 1 no fundo
+        return pose(pelve=(0.0, -1.6 * f, 8.0 + dz), tronco=(2.6 * f, 0.0), peD=(4.4, 0.0, 2.5), peE=(-4.4, 0.0, 2.5),
+                    maoD=(3.2, 2.0 + 5.0 * f, 9.5 + dz + 4.5 * f), maoE=(-3.2, 2.0 + 5.0 * f, 9.5 + dz + 4.5 * f),
+                    joD=(0.5, 1.0, 0.0), joE=(-0.5, 1.0, 0.0))
+
+    return [desce(-0.2), desce(-2.2), desce(-3.8), desce(-2.2)]
+
+
 def barra():
     """Barra fixa: as mãos ficam 34 px acima do chão."""
     def puxa(z):
@@ -372,7 +383,7 @@ def _balanco(poses: list[dict]) -> list[dict]:
 @cache
 def quadros(nome: str) -> tuple[tuple[Image.Image, ...], ...]:
     """Os quadros de 48×48 da animação: [direção 0..7][quadro]."""
-    poses = globals()[nome]()
+    poses = globals()[boneco.CORPO.get("trocas", {}).get(nome, nome)]()
     qt = next(q for n, q, _ in ANIMACOES if n == nome)
     if len(poses) != qt:
         raise SystemExit(f"{nome}: {len(poses)} poses; a folha pede {qt}")

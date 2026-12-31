@@ -52,7 +52,8 @@ def configurar(*, pasta, nome, cores, grades, cabeca, familia, corpo) -> None:
     "calca"(d, total) → letra, "quadril" (largura, espessura), "tronco" (trechos: de, até, largura,
     espessura, letra), "estampa" (linhas ou None), "fivela" (letra ou None), "pescoco_meio" (na
     linha do pescoço só o meio é cabeça?), "cabelo" (letras do cabelo que desce além do pescoço), "pegada" (opcional: meia largura das mãos na
-    barra, com o braço reto por fora do rosto).
+    barra, com o braço reto por fora do rosto), "trocas" (opcional: animação → função de animacoes.py que
+    entra no lugar dela).
     """
     global PASTA, NOME, _grades
     PASTA, NOME, _grades = pathlib.Path(pasta), nome, grades
