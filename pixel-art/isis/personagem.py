@@ -28,7 +28,7 @@ boneco.configurar(
         "quadril": (6.3, 3.4),
         # cintura fina, sombra sob o busto e busto
         "tronco": [(0.0, 0.42, 3.3, 2.8, "T"), (0.42, 0.56, 4.6, 3.3, "t"), (0.56, 1.0, 4.6, 3.3, "T")],
-        "estampa": None, "fivela": "g", "pescoco_meio": False, "cabelo": "Hhq",
+        "estampa": None, "fivela": "g", "pescoco_meio": False, "cabelo": "Hhq", "pegada": 9.6,
     },
 )
 

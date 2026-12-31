@@ -65,6 +65,7 @@ def passada(i, n, amplitude, levanta, balanco, inclina=0.0, cotovelo=False, pulo
     dz = pulo * abs(s) - 0.5 * abs(s)
     kw = dict(
         pelve=(0.0, 0.0, 8.0 + dz), tronco=(inclina, 0.0),
+        cabelo=(0.5 * amplitude * s, -0.35 * amplitude, 0.6 * pulo * abs(s)),  # de um lado para o outro, e para trás
         peD=(3.6, amplitude * s, 2.5 + levanta * max(0.0, c) + pulo * abs(s)),
         peE=(-3.6, -amplitude * s, 2.5 + levanta * max(0.0, -c) + pulo * abs(s)),
     )
@@ -280,13 +281,16 @@ def calistenia():
 def barra():
     """Barra fixa: as mãos ficam 34 px acima do chão."""
     def puxa(z):
-        # Os cotovelos abrem para fora: os braços sobem por fora da cabeça, sem cruzar o rosto.
-        cz = min(27.0, z + 12.0)
-        return pose(pelve=(0.0, 0.0, z), maoD=(10.5, 0.0, 32.5), maoE=(-10.5, 0.0, 32.5), frente=True,
-                    cotD=(12.6, 0.0, cz), cotE=(-12.6, 0.0, cz), peD=(3.2, -1.6, z - 4.6), peE=(-3.2, -1.6, z - 4.6),
-                    joD=(0.2, 1.0, 0.0), joE=(-0.2, 1.0, 0.0))
+        # Braços retos e junto da cabeça, na frente dela, como na barra do Fillype: pendurado, as mãos ficam
+        # na altura do topo da cabeça; no alto, o queixo passa das mãos.
+        x = boneco.CORPO.get("pegada", 8.6)
+        extra = {}
+        if "pegada" in boneco.CORPO:  # cabelo largo: o braço sobe reto por fora do rosto
+            extra = dict(cotD=(x, 0.0, min(31.0, z + 6.0)), cotE=(-x, 0.0, min(31.0, z + 6.0)))
+        return pose(pelve=(0.0, 0.0, z), maoD=(x, 0.0, 32.5), maoE=(-x, 0.0, 32.5), frente=True, **extra,
+                    peD=(3.2, -1.6, z - 4.6), peE=(-3.2, -1.6, z - 4.6), joD=(0.2, 1.0, 0.0), joE=(-0.2, 1.0, 0.0))
 
-    return [puxa(10.0), puxa(13.0), puxa(17.0), puxa(17.4), puxa(13.5), puxa(10.0)]
+    return [puxa(9.0), puxa(12.5), puxa(17.0), puxa(17.4), puxa(13.0), puxa(9.0)]
 
 
 def _manchete(dz, frente, altura, bola=None):
@@ -353,6 +357,18 @@ def largada():
     ]
 
 
+def _balanco(poses: list[dict]) -> list[dict]:
+    """Cabelo comprido: as pontas ficam para trás do movimento da cabeça de um quadro para o outro."""
+    def nuca(p):
+        return tuple(p["pelve"][k] + p["cabeca"][k] + (p["tronco"][1], p["tronco"][0], p["alto"])[k] for k in range(3))
+
+    novas = []
+    for i, p in enumerate(poses):
+        a, b = nuca(poses[i - 1]), nuca(p)
+        novas.append(dict(p, cabelo=tuple(max(-3.0, min(3.0, p["cabelo"][k] - 0.8 * (b[k] - a[k]))) for k in range(3))))
+    return novas
+
+
 @cache
 def quadros(nome: str) -> tuple[tuple[Image.Image, ...], ...]:
     """Os quadros de 48×48 da animação: [direção 0..7][quadro]."""
@@ -360,6 +376,8 @@ def quadros(nome: str) -> tuple[tuple[Image.Image, ...], ...]:
     qt = next(q for n, q, _ in ANIMACOES if n == nome)
     if len(poses) != qt:
         raise SystemExit(f"{nome}: {len(poses)} poses; a folha pede {qt}")
+    if boneco.CORPO["cabelo"]:
+        poses = _balanco(poses)
     direcoes = UMA_DIRECAO.get(nome, range(8))
     return tuple(tuple(desenhar(p, d) for p in poses) for d in direcoes)
 

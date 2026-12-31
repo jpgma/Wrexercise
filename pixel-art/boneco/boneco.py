@@ -51,7 +51,8 @@ def configurar(*, pasta, nome, cores, grades, cabeca, familia, corpo) -> None:
     ou None), "perna" (raios), "barra" (onde a perna acaba, de 0 no tornozelo a 1 no joelho),
     "calca"(d, total) → letra, "quadril" (largura, espessura), "tronco" (trechos: de, até, largura,
     espessura, letra), "estampa" (linhas ou None), "fivela" (letra ou None), "pescoco_meio" (na
-    linha do pescoço só o meio é cabeça?), "cabelo" (letras do cabelo que desce além do pescoço).
+    linha do pescoço só o meio é cabeça?), "cabelo" (letras do cabelo que desce além do pescoço), "pegada" (opcional: meia largura das mãos na
+    barra, com o braço reto por fora do rosto).
     """
     global PASTA, NOME, _grades
     PASTA, NOME, _grades = pathlib.Path(pasta), nome, grades
@@ -188,6 +189,7 @@ PADRAO = {
     "peGiro": 0.0,                  # os pés apontam para a frente; ou (dx, dy, dz) por pé em "ponta"
     "objetos": [],                  # ("halter" | "volei" | "futebol", ponto 3D) ou ("bicicleta",)
     "frente": False,                # braços desenhados na frente da cabeça
+    "cabelo": (0.0, 0.0, 0.0),      # para onde as pontas do cabelo comprido vão (balanço), em px do corpo
     "agua": False,                  # natação: água na cintura, o que fica abaixo some
 }
 
@@ -299,9 +301,20 @@ def partes(p: dict, direcao: int):
     pescoco = (peito[0] + p["cabeca"][0], peito[1] + p["cabeca"][1], peito[2] + p["cabeca"][2])
     x, y, _ = vista(pescoco)
     ox, oy = round(x - ax), round(y - 17 + 1.0)
-    # A cabeça de cabelo comprido não atravessa o chão (deitada, na prancha).
-    lista.append((chave([pescoco], 3.0), {(ox + i, oy + j): m for (i, j), m in px.items()
-                                          if oy + j < GY or not CORPO["cabelo"]}, False))
+    cab = {}
+    if CORPO["cabelo"]:  # as mechas abaixo do pescoço balançam: cada linha desliza mais que a de cima
+        nome = DIRECOES[(direcao + p["olhar"]) % 8]
+        solto = CABECA[{"northwest": "northeast", "west": "east", "southwest": "southeast"}.get(nome, nome)][0]
+        fundo = max(j for _, j in px)
+        bx, by, bz = p["cabelo"]
+        sx, sy = -bx * vista.c + by * vista.s, min(0.0, -bz)
+    for (i, j), m in px.items():
+        if CORPO["cabelo"] and j >= solto:
+            t = (j - solto + 1) / max(1, fundo - solto + 1)
+            i, j = i + round(sx * t), j + round(sy * t)
+        if oy + j < GY or not CORPO["cabelo"]:  # a cabeça de cabelo comprido não atravessa o chão
+            cab[ox + i, oy + j] = m
+    lista.append((chave([pescoco], 3.0), cab, False))
     return lista, vista
 
 
