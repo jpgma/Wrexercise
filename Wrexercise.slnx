@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="Wrexercise/Wrexercise.csproj" />
+  <Project Path="Wrexercise.csproj" />
   <Project Path="Wrexercise.UnitTests/Wrexercise.UnitTests.csproj" />
   <Project Path="Wrexercise.IntegrationTests/Wrexercise.IntegrationTests.csproj" />
 </Solution>

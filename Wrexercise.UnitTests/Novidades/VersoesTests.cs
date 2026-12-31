@@ -15,7 +15,7 @@ public partial class VersoesTests
     private const int MaximoNovidades = 6;
 
     private static readonly string Arquivo = Path.Combine(
-        RepositoryPaths.Root, "Wrexercise", "webapp", "src", "features", "novidades", "versoes.json");
+        RepositoryPaths.Root, "webapp", "src", "features", "novidades", "versoes.json");
 
     [GeneratedRegex(@"^\d+\.\d+\.\d+$")]
     private static partial Regex Semver();

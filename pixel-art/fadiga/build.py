@@ -4,7 +4,7 @@ Bateria deitada, com uma só barra coral de carga, no traço dos ícones das car
 contorno em tinta por fora, corpo em giz, polo à direita. Desenhado em 16×16 e ampliado 2× para 32×32,
 o mesmo tamanho dos ícones das cartas.
 
-Uso: python build.py   (gera saida/fadiga.png, copiado para Wrexercise/webapp/public/fadiga.png, e preview/)
+Uso: python build.py   (gera saida/fadiga.png, copiado para webapp/public/fadiga.png, e preview/)
 """
 
 import pathlib
@@ -15,7 +15,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parents[1] / ".claude/skills/pixel-art-studio/scripts"))
 from pixelstudio import Sprite  # noqa: E402
 
-PUBLICO = AQUI.parents[1] / "Wrexercise/webapp/public/fadiga.png"
+PUBLICO = AQUI.parents[1] / "webapp/public/fadiga.png"
 LADO = 32
 
 # As mesmas cores de pixel-art/cartas/build.py.

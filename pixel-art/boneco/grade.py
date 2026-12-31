@@ -31,7 +31,7 @@ def desenhar(grade: list[str], cores: dict[str, str]) -> Image.Image:
 
 def folha_base() -> Image.Image | None:
     """A folha do base masculino, para comparar o tamanho: a do disco ou, sem ela, a do último commit."""
-    caminho = "Wrexercise/webapp/public/avatar-base-masculino.png"
+    caminho = "webapp/public/avatar-base-masculino.png"
     raiz = AQUI.parent.parent
     if (raiz / caminho).exists():
         return Image.open(raiz / caminho).convert("RGBA")

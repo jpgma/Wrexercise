@@ -230,9 +230,9 @@ As peças da carta Global (decisão 0091) foram geradas no ChatGPT, numa convers
 
 ## DEPOIS DAS 18 (ChatGPT)
 
-O ícone da DEPOIS DAS 18 (decisão 0102) é o par noturno da ANTES DAS 8: uma lua sobre a cidade. Salve a imagem em `fonte/depois-das-18.png` e rode `python build.py`: ele a reduz como o TODO MUNDO e grava `saida/carta-depoisdas18.png`. Copie esse arquivo para `Wrexercise/webapp/public/`. Sem a fonte, o ícone sai do desenho de 16 × 16 do `build.py` (`depois_das_18`).
+O ícone da DEPOIS DAS 18 (decisão 0102) é o par noturno da ANTES DAS 8: uma lua sobre a cidade. Salve a imagem em `fonte/depois-das-18.png` e rode `python build.py`: ele a reduz como o TODO MUNDO e grava `saida/carta-depoisdas18.png`. Copie esse arquivo para `webapp/public/`. Sem a fonte, o ícone sai do desenho de 16 × 16 do `build.py` (`depois_das_18`).
 
-Na mesma conversa, anexe como referência `carta-antesdas8.png` e `carta-todomundo.png` (de `Wrexercise/webapp/public/`), ampliados 16× com vizinho mais próximo sobre branco.
+Na mesma conversa, anexe como referência `carta-antesdas8.png` e `carta-todomundo.png` (de `webapp/public/`), ampliados 16× com vizinho mais próximo sobre branco.
 
 ```text
 Create an image: ONE pixel-art icon in exactly the same style as these two attached reference icons
@@ -248,9 +248,9 @@ O ChatGPT devolve duas opções: escolha a que tem a silhueta mais limpa (a outr
 
 ## IMITA EU! (ChatGPT)
 
-O ícone do IMITA EU! (decisão 0094) ainda sai do desenho de 16 × 16 do `build.py`: dois atletas fazendo o mesmo muque, com um flash entre eles. Para trocar pela arte gerada, salve a imagem em `fonte/imita-eu.png` e rode `python build.py`: ele a reduz como o TODO MUNDO e grava `saida/carta-imitaeu.png`. Copie esse arquivo para `Wrexercise/webapp/public/`.
+O ícone do IMITA EU! (decisão 0094) ainda sai do desenho de 16 × 16 do `build.py`: dois atletas fazendo o mesmo muque, com um flash entre eles. Para trocar pela arte gerada, salve a imagem em `fonte/imita-eu.png` e rode `python build.py`: ele a reduz como o TODO MUNDO e grava `saida/carta-imitaeu.png`. Copie esse arquivo para `webapp/public/`.
 
-Na mesma conversa, anexe como referência `carta-global.png` e `carta-todomundo.png` (de `Wrexercise/webapp/public/`), ampliados 16× com vizinho mais próximo sobre branco, e `preview/carta-imitaeu-8x.png` (o desenho atual). Depois do prompt, acrescente o bloco de estilo de §2.
+Na mesma conversa, anexe como referência `carta-global.png` e `carta-todomundo.png` (de `webapp/public/`), ampliados 16× com vizinho mais próximo sobre branco, e `preview/carta-imitaeu-8x.png` (o desenho atual). Depois do prompt, acrescente o bloco de estilo de §2.
 
 - **Ícone** (`fonte/imita-eu.png` → `carta-imitaeu.png`), sobre magenta:
 

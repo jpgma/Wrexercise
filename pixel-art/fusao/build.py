@@ -5,7 +5,7 @@ se desfaz em faíscas que voam para fora. No traço dos ícones das cartas (pixe
 tinta por fora, miolo em giz e amarelo, pontas em coral, a cor das Provocações. Desenhado em 16×16 por
 quadro e ampliado 2×.
 
-Uso: python build.py   (gera saida/fusao.png, copiado para Wrexercise/webapp/public/fusao.png, e preview/)
+Uso: python build.py   (gera saida/fusao.png, copiado para webapp/public/fusao.png, e preview/)
 """
 
 import pathlib
@@ -16,7 +16,7 @@ AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI.parents[1] / ".claude/skills/pixel-art-studio/scripts"))
 from pixelstudio import Sprite  # noqa: E402
 
-PUBLICO = AQUI.parents[1] / "Wrexercise/webapp/public/fusao.png"
+PUBLICO = AQUI.parents[1] / "webapp/public/fusao.png"
 CELULA = 16
 QUADROS = 6
 ESCALA = 2

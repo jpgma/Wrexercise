@@ -1,6 +1,6 @@
 # 0004 — Estrutura do repositório
 
-**Status:** DECIDIDA · Altera a seção 4 de `arquitetura.md`
+**Status:** DECIDIDA · Altera a seção 4 de `arquitetura.md` · A pasta `Wrexercise/` foi desfeita pela `0105-aplicacao-na-raiz.md`
 
 ## Contexto
 

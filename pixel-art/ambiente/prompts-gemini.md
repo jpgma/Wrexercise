@@ -10,7 +10,7 @@
 - **Uma folha só.** Gerados juntos, pombo, bola e luminárias saem com o mesmo contorno, a mesma luz e a mesma escala.
 - **Proporção:** 4:5, em pé. A grade tem 4 colunas e 5 linhas de células quadradas iguais.
 - **Fundo:** magenta chapado `#FF00FF`. O Gemini não gera transparência, e o magenta não existe na paleta, então o `build.py` o remove sem ambiguidade.
-- **Referência:** anexe `Wrexercise/webapp/public/praca.png` e uma captura de um quadro de `pixel-art/base-masculino/preview/folha-parado.gif` (o Gemini não lê GIF animado), e diga que são só para estilo e escala, sem copiá-los. Não anexe arte de terceiros.
+- **Referência:** anexe `webapp/public/praca.png` e uma captura de um quadro de `pixel-art/base-masculino/preview/folha-parado.gif` (o Gemini não lê GIF animado), e diga que são só para estilo e escala, sem copiá-los. Não anexe arte de terceiros.
 - **Iteração:** corrija uma linha por vez na mesma conversa ("keep every other cell identical, only redraw row 3, the flying pigeon"). Gerar do zero muda tudo.
 - **Salvar:** baixe o PNG em resolução cheia e salve em `fonte/folha.png`.
 

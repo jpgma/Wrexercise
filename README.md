@@ -21,9 +21,9 @@ Aplicação web privada para pequenos grupos de amigos manterem uma rotina de ex
 ```bash
 scripts/dev-db.sh                                  # PostgreSQL na porta 5433
 scripts/test-db.sh                                 # PostgreSQL dos testes de integração, na porta 5434
-dotnet run --project Wrexercise -- migrate         # aplica as migrações
-dotnet run --project Wrexercise                    # API em http://localhost:8080
-cd Wrexercise/webapp && npm ci && npm run dev      # interface em http://localhost:5173
+dotnet run --project Wrexercise.csproj -- migrate  # aplica as migrações
+dotnet run --project Wrexercise.csproj             # API em http://localhost:8080
+cd webapp && npm ci && npm run dev      # interface em http://localhost:5173
 ```
 
 ### Pilha completa no Windows

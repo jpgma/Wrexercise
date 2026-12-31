@@ -13,7 +13,7 @@ como a bola. As linhas 7 (a bola de futebol) e 8 (a de vôlei) também: são as 
 de Futebol, Vôlei e Outro esporte (docs/decisoes/0082-esportes-e-animacoes-por-tipo.md).
 
 Uso: python build.py   (gera saida/ambiente.png e preview/ambiente-4x.png;
-copie saida/ambiente.png para Wrexercise/webapp/public/ambiente.png)
+copie saida/ambiente.png para webapp/public/ambiente.png)
 """
 
 import pathlib

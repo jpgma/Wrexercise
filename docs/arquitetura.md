@@ -309,7 +309,7 @@ A fatia se organiza por operação HTTP (ver `docs/decisoes/0010-fatia-por-opera
 Exemplo:
 
 ```text
-Wrexercise/Features/Autenticacao/
+Features/Autenticacao/
 ├── Routes.cs              # MapAutenticacaoRoutes(): ligação fina
 ├── Registrar.cs           # handler, contratos, SQL e regras da operação
 ├── Entrar.cs
@@ -348,63 +348,62 @@ wrexercise/
 ├── global.json                # versão do SDK do .NET
 ├── pixel-art/                 # scripts Python que geram a arte do Jogo
 │
-├── Wrexercise/                # aplicação: API e frontend
-│   ├── Program.cs
-│   ├── Wrexercise.csproj
-│   │
-│   ├── Infrastructure/
-│   │   ├── Database/
-│   │   │   ├── DataSourceFactory.cs
-│   │   │   └── Migrations/
-│   │   ├── Errors/
-│   │   ├── Json/
-│   │   ├── Authentication/
-│   │   ├── Files/
-│   │   ├── Push/
-│   │   └── StaticFiles/
-│   │
-│   ├── Features/
-│   │   ├── Health/
-│   │   ├── Autenticacao/
-│   │   ├── Usuarios/
-│   │   ├── Grupos/
-│   │   ├── Convites/
-│   │   ├── Desafios/
-│   │   ├── Atividades/
-│   │   ├── Reacoes/
-│   │   ├── Progresso/
-│   │   ├── Notificacoes/
-│   │   ├── Integracoes/
-│   │   └── Jogo/
-│   │
-│   ├── webapp/                # código-fonte do frontend
-│   │   ├── public/
-│   │   ├── src/
-│   │   │   ├── components/
-│   │   │   ├── features/
-│   │   │   │   ├── atividades/
-│   │   │   │   ├── autenticacao/
-│   │   │   │   ├── convites/
-│   │   │   │   ├── desafios/
-│   │   │   │   ├── feed/
-│   │   │   │   ├── grupos/
-│   │   │   │   ├── integracoes/
-│   │   │   │   ├── jogo/
-│   │   │   │   ├── notificacoes/
-│   │   │   │   ├── novidades/
-│   │   │   │   ├── percurso/
-│   │   │   │   ├── progresso/
-│   │   │   │   ├── reacoes/
-│   │   │   │   └── usuarios/
-│   │   │   ├── pages/
-│   │   │   ├── navigation/
-│   │   │   ├── services/
-│   │   │   ├── styles/
-│   │   │   └── main.tsx
-│   │   ├── sw.js              # Service Worker, escrito à mão (ver §6.1)
-│   │   └── package.json
-│   │
-│   └── wwwroot/               # gerado a partir de webapp/, fora do git
+├── Program.cs                 # aplicação: API e frontend, na raiz
+├── Wrexercise.csproj
+│
+├── Infrastructure/
+│   ├── Database/
+│   │   ├── DataSourceFactory.cs
+│   │   └── Migrations/
+│   ├── Errors/
+│   ├── Json/
+│   ├── Authentication/
+│   ├── Files/
+│   ├── Push/
+│   └── StaticFiles/
+│
+├── Features/
+│   ├── Health/
+│   ├── Autenticacao/
+│   ├── Usuarios/
+│   ├── Grupos/
+│   ├── Convites/
+│   ├── Desafios/
+│   ├── Atividades/
+│   ├── Reacoes/
+│   ├── Progresso/
+│   ├── Notificacoes/
+│   ├── Integracoes/
+│   └── Jogo/
+│
+├── webapp/                # código-fonte do frontend
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── features/
+│   │   │   ├── atividades/
+│   │   │   ├── autenticacao/
+│   │   │   ├── convites/
+│   │   │   ├── desafios/
+│   │   │   ├── feed/
+│   │   │   ├── grupos/
+│   │   │   ├── integracoes/
+│   │   │   ├── jogo/
+│   │   │   ├── notificacoes/
+│   │   │   ├── novidades/
+│   │   │   ├── percurso/
+│   │   │   ├── progresso/
+│   │   │   ├── reacoes/
+│   │   │   └── usuarios/
+│   │   ├── pages/
+│   │   ├── navigation/
+│   │   ├── services/
+│   │   ├── styles/
+│   │   └── main.tsx
+│   ├── sw.js              # Service Worker, escrito à mão (ver §6.1)
+│   └── package.json
+│
+├── wwwroot/               # gerado a partir de webapp/, fora do git
 │
 ├── Wrexercise.UnitTests/
 ├── Wrexercise.IntegrationTests/
@@ -436,7 +435,7 @@ wrexercise/
 └── README.md
 ```
 
-A estrutura é descrita em `docs/decisoes/0004-estrutura-do-repositorio.md`.
+A estrutura é descrita em `docs/decisoes/0004-estrutura-do-repositorio.md` e `docs/decisoes/0105-aplicacao-na-raiz.md`.
 
 Não há fatia `Feed` no backend: o feed do grupo é a lista de atividades da fatia `Atividades` (`ListarAtividades`).
 

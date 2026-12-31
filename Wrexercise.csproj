@@ -12,8 +12,9 @@
     <!-- A imagem de produção não leva símbolos de depuração (Wrexercise.dbg). -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
-    <!-- O frontend é um projeto Node à parte; sem isto, node_modules entraria na publicação. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);webapp/**</DefaultItemExcludes>
+    <!-- O projeto fica na raiz do repositório: o que não é da aplicação sai dos itens padrão. O frontend é
+         um projeto Node à parte; sem isto, node_modules entraria na publicação. Os testes têm projeto próprio. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);webapp/**;Wrexercise.UnitTests/**;Wrexercise.IntegrationTests/**;pixel-art/**;docs/**;deploy/**;scripts/**;specs/**;TestResults/**;global.json;nuget.config</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

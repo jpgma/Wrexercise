@@ -423,7 +423,7 @@ if not defined SSH_IMAGE (
 if defined DIRTY echo AVISO: há alterações sem commit; a imagem será marcada como %SSH_IMAGE%.
 rem Decisão 0077: a versão do app é a primeira entrada do versoes.json.
 set "APP_VERSAO="
-for /f %%v in ('powershell -NoProfile -Command "(ConvertFrom-Json (Get-Content -Raw -Encoding UTF8 Wrexercise/webapp/src/features/novidades/versoes.json))[0].versao"') do set "APP_VERSAO=%%v"
+for /f %%v in ('powershell -NoProfile -Command "(ConvertFrom-Json (Get-Content -Raw -Encoding UTF8 webapp/src/features/novidades/versoes.json))[0].versao"') do set "APP_VERSAO=%%v"
 if not defined APP_VERSAO (
   echo Não foi possível ler a versão do app em versoes.json.
   goto :fail

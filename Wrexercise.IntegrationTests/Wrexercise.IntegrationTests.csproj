@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Wrexercise\Wrexercise.csproj" />
+    <ProjectReference Include="..\Wrexercise.csproj" />
   </ItemGroup>
 
 </Project>

@@ -11,10 +11,10 @@ A `ui-ux-pro-max` sabe as regras, mas não enxerga o app. Esta skill abre o app 
 
 ## 1. Preparar
 
-1. Carregue a skill `ui-ux-pro-max` (regra de `Wrexercise/webapp/AGENTS.md`) e a `claude-in-chrome`. Carregue as ferramentas `mcp__claude-in-chrome__*` numa só chamada de `ToolSearch`.
+1. Carregue a skill `ui-ux-pro-max` (regra de `webapp/AGENTS.md`) e a `claude-in-chrome`. Carregue as ferramentas `mcp__claude-in-chrome__*` numa só chamada de `ToolSearch`.
 2. A pilha local precisa estar no ar: `docker ps` mostra `wrexercise-local-app-1`. Se não, peça `run.bat` ao mantenedor (demora e ocupa as portas 80 e 443).
 3. Dados: `seed.bat` cria o grupo "Seed de testes" e 4 contas (`scripts/seed/README.md`, com as senhas de teste). `seed.bat --reset` apaga as Jogadas e as Convocações. Rode o seed só com a autorização do mantenedor: ele apaga o que foi criado no grupo.
-4. Depois de mudar o frontend, a pilha local só mostra a mudança com `run.bat --rebuild`. Para iterar rápido, rode o Vite contra a pilha local, em segundo plano: `WX_BACKEND=http://localhost npm run dev -- --port 5173 --strictPort`, em `Wrexercise/webapp`. Abra a moldura em `http://localhost:5173/LICENSE-arte.txt`: a sessão é a mesma (o cookie não depende da porta) e a tela se atualiza sozinha a cada mudança. Mudança no backend ainda pede `run.bat --rebuild`. Pare o Vite antes de rodar `scripts/verify.sh`: no Windows, ele trava arquivos de `node_modules` e o `npm ci` falha com `EPERM`. Se a janela do Chrome estiver coberta por outra, a página não desenha quadros: a rolagem suave (`behavior: "smooth"`) e as animações não andam, embora as capturas funcionem. Antes de dar uma rolagem por quebrada, confira com `requestAnimationFrame` se há quadros, ou teste com `behavior: "auto"`.
+4. Depois de mudar o frontend, a pilha local só mostra a mudança com `run.bat --rebuild`. Para iterar rápido, rode o Vite contra a pilha local, em segundo plano: `WX_BACKEND=http://localhost npm run dev -- --port 5173 --strictPort`, em `webapp`. Abra a moldura em `http://localhost:5173/LICENSE-arte.txt`: a sessão é a mesma (o cookie não depende da porta) e a tela se atualiza sozinha a cada mudança. Mudança no backend ainda pede `run.bat --rebuild`. Pare o Vite antes de rodar `scripts/verify.sh`: no Windows, ele trava arquivos de `node_modules` e o `npm ci` falha com `EPERM`. Se a janela do Chrome estiver coberta por outra, a página não desenha quadros: a rolagem suave (`behavior: "smooth"`) e as animações não andam, embora as capturas funcionem. Antes de dar uma rolagem por quebrada, confira com `requestAnimationFrame` se há quadros, ou teste com `behavior: "auto"`.
 
 ## 2. A moldura de celular
 
@@ -50,7 +50,7 @@ Revise uma área por vez, de ponta a ponta, como a pessoa a usa. Para cada tela:
 | Perfil | `/perfil`, `/perfil/avatar`, `/perfil/configuracoes`, `/perfil/novidades`, apps conectados |
 | Notificações | `/notificacoes`, o sino, o diálogo "Novidades" |
 
-A lista de rotas de verdade está em `Wrexercise/webapp/src/navigation/router.tsx`, e as regras de cada tela em `docs/funcionalidades.md`.
+A lista de rotas de verdade está em `webapp/src/navigation/router.tsx`, e as regras de cada tela em `docs/funcionalidades.md`.
 
 ## 4. O que olhar em cada tela
 
@@ -64,7 +64,7 @@ Nesta ordem. As regras completas estão em `ui-ux-pro-max/references/quick-refer
 6. **Texto:** pt-BR, curto, com os nomes da interface do glossário do `AGENTS.md`. Estado vazio diz o que fazer. Erro diz como resolver.
 7. **Navegação:** voltar leva aonde se espera; a aba ativa está marcada; link profundo abre a tela certa.
 8. **Acessibilidade:** contraste 4,5:1 nos dois temas, rótulo em botão só de ícone, foco visível, `prefers-reduced-motion` respeitado.
-9. **Identidade:** tokens semânticos, adesivos e Anton com parcimônia (`Wrexercise/webapp/AGENTS.md`). As sugestões da `ui-ux-pro-max` não trocam paleta, fontes nem ícones.
+9. **Identidade:** tokens semânticos, adesivos e Anton com parcimônia (`webapp/AGENTS.md`). As sugestões da `ui-ux-pro-max` não trocam paleta, fontes nem ícones.
 
 ## 5. Registrar e corrigir
 

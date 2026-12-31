@@ -10,12 +10,12 @@ You find things in the Wrexercise repository and report where they are. You neve
 
 Where to look:
 
-- Backend: `Wrexercise/Features/<Fatia>/` (one file per HTTP operation) and `Wrexercise/Infrastructure/`. SQL lives next to the slice; migrations are in `Wrexercise/Infrastructure/Database/Migrations/`.
-- Frontend: `Wrexercise/webapp/src/` (`features/`, `pages/`, `components/`, `navigation/`, `services/`, `styles/`).
+- Backend: `Features/<Fatia>/` (one file per HTTP operation) and `Infrastructure/`. SQL lives next to the slice; migrations are in `Infrastructure/Database/Migrations/`.
+- Frontend: `webapp/src/` (`features/`, `pages/`, `components/`, `navigation/`, `services/`, `styles/`).
 - Tests: `Wrexercise.UnitTests/` and `Wrexercise.IntegrationTests/`, which mirror the slice paths.
 - Behavior summary: `docs/funcionalidades.md`. Decisions: `docs/decisoes/`. Architecture: `docs/arquitetura.md`.
 - Domain names are Portuguese without accents (`Atividade`, `Reacao`, `Desafio`). Search for both the Portuguese name and the English technical term.
 
-Skip `.claude/skills/`, `node_modules/`, `bin/`, `obj/`, `Wrexercise/wwwroot/`, `TestResults/`, `.claude/worktrees/` and `pixel-art/` unless you are asked to search them.
+Skip `.claude/skills/`, `node_modules/`, `bin/`, `obj/`, `wwwroot/`, `TestResults/`, `.claude/worktrees/` and `pixel-art/` unless you are asked to search them.
 
 Read excerpts (with `offset`/`limit` or Grep context), not whole files. Your answer is a short list of findings, each with a `path:line` reference and one line saying what is there. Say plainly if something was not found and where you looked. Do not paste large blocks of code.

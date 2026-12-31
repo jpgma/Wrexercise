@@ -1,6 +1,6 @@
 # Modelo de dados — Wrexercise
 
-Este documento descreve o esquema em uso e cresce junto com as migrações. Cobre todas as tabelas das migrações 001 a 046. O modelo planejado está em `arquitetura.md`, seções 7 e 9. A fonte da verdade são os arquivos em `Wrexercise/Infrastructure/Database/Migrations/`.
+Este documento descreve o esquema em uso e cresce junto com as migrações. Cobre todas as tabelas das migrações 001 a 046. O modelo planejado está em `arquitetura.md`, seções 7 e 9. A fonte da verdade são os arquivos em `Infrastructure/Database/Migrations/`.
 
 ## `usuarios`
 

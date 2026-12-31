@@ -95,7 +95,7 @@ export default tseslint.config(
         {
           name: "localStorage",
           message:
-            "Credenciais e tokens nunca ficam em localStorage. Ver Wrexercise/webapp/AGENTS.md.",
+            "Credenciais e tokens nunca ficam em localStorage. Ver webapp/AGENTS.md.",
         },
       ],
     },

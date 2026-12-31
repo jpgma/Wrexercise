@@ -2,7 +2,7 @@
 
 Aplicação web privada para pequenos grupos manterem a rotina de exercícios por meio de desafios e validação comunitária. Arquitetura completa em `docs/arquitetura.md`; resumo de todas as funcionalidades em `docs/funcionalidades.md`; decisões pendentes em `docs/questoes-abertas.md`; decisões tomadas em `docs/decisoes/`.
 
-Regras específicas de cada stack: `Wrexercise/AGENTS.md` e `Wrexercise/webapp/AGENTS.md`.
+Regras específicas de cada stack: `Features/AGENTS.md` (backend) e `webapp/AGENTS.md` (frontend).
 
 **Princípio:** simples o suficiente para uma única pessoa entender, implantar e manter. Entre duas alternativas que atendem aos requisitos, escolha a mais simples.
 
@@ -105,11 +105,11 @@ Ao introduzir um conceito novo, acrescente-o aqui na mesma alteração.
 Monólito modular com fatias verticais. Cada funcionalidade é dona de seus endpoints, contratos, SQL, regras e testes.
 
 ```text
-Wrexercise/                 # aplicação: API e frontend
-├── Features/               # fatias verticais
-├── Infrastructure/         # recursos compartilhados
-├── webapp/                 # código-fonte do frontend (React)
-└── wwwroot/                # gerado a partir de webapp/, fora do git
+Program.cs  Wrexercise.csproj   # aplicação (API e frontend), na raiz do repositório
+Features/                   # fatias verticais
+Infrastructure/             # recursos compartilhados
+webapp/                     # código-fonte do frontend (React)
+wwwroot/                    # gerado a partir de webapp/, fora do git
 Wrexercise.UnitTests/       # regras puras e testes de arquitetura
 Wrexercise.IntegrationTests/   # HTTP e SQL contra o PostgreSQL
 deploy/  scripts/  docs/
@@ -120,13 +120,13 @@ Arte em pixel do Jogo: use a skill `.claude/skills/pixel-art-studio/` (ver `docs
 
 Especificações com Spec Kit: as skills `speckit-*` em `.claude/skills/` (`/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`) usam `.specify/` e gravam em `specs/NNN-nome/`. A constituição em `.specify/memory/constitution.md` apenas aponta para este arquivo e para `docs/`. Atualize com `specify init --here --force --integration claude --script ps`.
 
-Não recrie `src/`, `tests/` ou `web/`: projetos ficam na raiz e o frontend fica em `Wrexercise/webapp/`. Ver `docs/decisoes/0004-estrutura-do-repositorio.md`.
+Não recrie `src/`, `tests/`, `web/` nem a pasta `Wrexercise/`: a aplicação fica na raiz do repositório e o frontend fica em `webapp/`. Ver `docs/decisoes/0105-aplicacao-na-raiz.md`.
 
 Fatias, criadas na fase correspondente de `docs/arquitetura.md` §18: `Autenticacao`, `Usuarios`, `Grupos`, `Convites`, `Desafios`, `Atividades`, `Reacoes`, `Progresso`, `Notificacoes`, `Integracoes`, `Jogo` (fases em `docs/gamificacao.md`) e `Health`. `Feed` não tem pasta própria: as listas de atividades ficam em `Atividades`.
 
 - Não crie pastas, arquivos ou dependências antes de precisar deles.
-- Uma fatia não acessa detalhes internos de outra. Para obter dados de outra fatia, faça uma consulta SQL explícita ou use um contrato pequeno e estável (ver `Wrexercise/AGENTS.md`). Um teste de arquitetura e uma regra de ESLint verificam isso.
-- Testes ficam nos projetos de teste, espelhando o caminho da fatia, e nunca dentro de `Wrexercise/`.
+- Uma fatia não acessa detalhes internos de outra. Para obter dados de outra fatia, faça uma consulta SQL explícita ou use um contrato pequeno e estável (ver `Features/AGENTS.md`). Um teste de arquitetura e uma regra de ESLint verificam isso.
+- Testes ficam nos projetos de teste, espelhando o caminho da fatia, e nunca em `Features/` ou `Infrastructure/`.
 
 ## Proibido sem uma decisão registrada
 
@@ -169,7 +169,7 @@ Flags atuais: `TodoMundo` (a carta TODO MUNDO, ADR 0091; a Convocação vale tam
 
 ## Versões e novidades
 
-A versão do app e as novidades de cada versão ficam só em `Wrexercise/webapp/src/features/novidades/versoes.json`, da mais nova para a mais antiga. A primeira entrada é a versão atual. Ver `docs/decisoes/0077-versoes-e-novidades.md`.
+A versão do app e as novidades de cada versão ficam só em `webapp/src/features/novidades/versoes.json`, da mais nova para a mais antiga. A primeira entrada é a versão atual. Ver `docs/decisoes/0077-versoes-e-novidades.md`.
 
 **Quando mudar a versão.** Toda alteração que o participante percebe (funcionalidade, regra, tela, texto relevante ou correção visível) atualiza o `versoes.json` no mesmo commit:
 

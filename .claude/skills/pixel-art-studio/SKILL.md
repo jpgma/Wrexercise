@@ -168,7 +168,7 @@ These override the generic guidance above when working in this repository.
   trace or copy pixels from non-CC0 art; studying a reference for technique is fine.
 - **Where things live:** `pixel-art/<slug>/` holds `build.py` (source of truth, committed) and
   previews. Only the final 1x PNG goes into the webapp; if its destination folder under
-  `Wrexercise/webapp/` does not exist yet, ask before creating it (repo rule: no folders before
+  `webapp/` does not exist yet, ask before creating it (repo rule: no folders before
   they are needed).
 - **Verify the shipped file** before finishing: dimensions, mode `RGBA`, size in bytes, no
   semi-transparent edge pixels — e.g.

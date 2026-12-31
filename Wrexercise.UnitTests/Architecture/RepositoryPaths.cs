@@ -4,10 +4,10 @@ internal static class RepositoryPaths
 {
     public static string Root { get; } = FindRoot();
 
-    public static string FeaturesDirectory => Path.Combine(Root, "Wrexercise", "Features");
+    public static string FeaturesDirectory => Path.Combine(Root, "Features");
 
     public static string MigrationsDirectory =>
-        Path.Combine(Root, "Wrexercise", "Infrastructure", "Database", "Migrations");
+        Path.Combine(Root, "Infrastructure", "Database", "Migrations");
 
     private static string FindRoot()
     {

@@ -6,10 +6,10 @@
 # no BuildKit entre builds, sem entrar na imagem.
 
 FROM --platform=$BUILDPLATFORM node:24.22.2-alpine AS web
-WORKDIR /repo/Wrexercise/webapp
-COPY Wrexercise/webapp/package.json Wrexercise/webapp/package-lock.json ./
+WORKDIR /repo/webapp
+COPY webapp/package.json webapp/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
-COPY Wrexercise/webapp/ ./
+COPY webapp/ ./
 RUN npm run build
 
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.403-noble-aot AS api
@@ -23,15 +23,18 @@ RUN if [ "$BUILDARCH" = amd64 ] && [ "$TARGETARCH" = arm64 ]; then \
     fi
 WORKDIR /repo
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
-COPY Wrexercise/ Wrexercise/
-COPY --from=web /repo/Wrexercise/wwwroot/ Wrexercise/wwwroot/
+COPY Wrexercise.csproj Program.cs appsettings.json appsettings.Development.json ./
+COPY Features/ Features/
+COPY Infrastructure/ Infrastructure/
+COPY Properties/ Properties/
+COPY --from=web /repo/wwwroot/ wwwroot/
 RUN --mount=type=cache,target=/root/.nuget/packages \
     case "$TARGETARCH" in \
       amd64) rid=linux-x64 ;; \
       arm64) rid=linux-arm64 ;; \
       *) echo "Arquitetura não suportada: $TARGETARCH" >&2; exit 1 ;; \
     esac \
-    && dotnet publish Wrexercise/Wrexercise.csproj -c Release -r "$rid" -o /publish
+    && dotnet publish Wrexercise.csproj -c Release -r "$rid" -o /publish
 
 # A variante "extra" inclui tzdata, necessário para os fusos horários IANA dos grupos.
 FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled-extra AS final

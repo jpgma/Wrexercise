@@ -1,6 +1,6 @@
 """Folhas de avatar tingidas para o seed de testes (scripts/seed/README.md).
 
-Troca só a paleta da folha padrão (Wrexercise/webapp/public/avatar-base-masculino.png): os pixels, a grade
+Troca só a paleta da folha padrão (webapp/public/avatar-base-masculino.png): os pixels, a grade
 e a âncora continuam os mesmos, então cada folha segue o formato de docs/avatar-formato.md §6.
 Cada cor da paleta cai numa classe pelo matiz, saturação e luminosidade, e a classe recebe a cor da pessoa
 mantendo a luminosidade original, para preservar o sombreamento.
@@ -22,7 +22,7 @@ from PIL import Image
 
 AQUI = pathlib.Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
-BASE = RAIZ / "Wrexercise/webapp/public/avatar-base-masculino.png"
+BASE = RAIZ / "webapp/public/avatar-base-masculino.png"
 DESTINO = RAIZ / "scripts/seed/avatares"
 SEED_SQL = RAIZ / "scripts/seed/seed.sql"
 

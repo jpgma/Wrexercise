@@ -10,7 +10,7 @@ parcial ou com quantidade de quadros diferente da tabela ANIMACOES.
 
 Uso: python build.py   (exige Pillow e o pixel-plugin configurado; ver docs/avatar-kit.md §6)
 Gera saida/base-masculino.png, saida/base-masculino.json, preview/ e a folha padrão do frontend,
-Wrexercise/webapp/public/avatar-base-masculino.png (PNG indexado).
+webapp/public/avatar-base-masculino.png (PNG indexado).
 """
 
 from __future__ import annotations
@@ -191,7 +191,7 @@ def escrever_bundle(folha: Image.Image) -> pathlib.Path:
     ind = Image.new("P", folha.size, 0)
     ind.putpalette([0, 0, 0] + [v for c in cores for v in c[:3]])
     ind.putdata([indice[p] if p[3] else 0 for p in folha.get_flattened_data()])
-    destino = AQUI.parents[1] / "Wrexercise/webapp/public/avatar-base-masculino.png"
+    destino = AQUI.parents[1] / "webapp/public/avatar-base-masculino.png"
     ind.save(destino, optimize=True, transparency=0)
     if Image.open(destino).convert("RGBA").tobytes() != folha.tobytes():
         sys.exit(f"{destino}: a versão indexada difere da folha")

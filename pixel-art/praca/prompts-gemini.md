@@ -167,4 +167,4 @@ Antes de salvar, confira:
 3. Desenha a assinatura "WX" (coral e violeta) num trecho liso da cena.
 4. Grava `saida/praca.png` (180×200, RGBA), o fundo.
 5. Recorta a porta aberta de `praca-porta-aberta.png` e cada objeto de `praca-objetos.png`, numa folha `saida/praca-objetos.png`, com a posição e o y da base de cada recorte. A cena desenha cada objeto por cima do fundo, ordenado pela base, como os avatares.
-6. Grava `preview/praca-2x.png`. Copie as saídas para `Wrexercise/webapp/public/` (`docs/avatar-kit.md`).
+6. Grava `preview/praca-2x.png`. Copie as saídas para `webapp/public/` (`docs/avatar-kit.md`).

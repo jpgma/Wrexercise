@@ -10,7 +10,7 @@ céu de cima e um pouco do pé, chegando ao mestre 1× de 180×200. O magenta vi
 o fundo do aplicativo. Grava:
 - `saida/praca.png`: o fundo, com a assinatura "WX";
 - `saida/praca-objetos.png`: uma folha com cada objeto solto e a porta aberta, lado a lado.
-No fim, imprime a posição de cada recorte para `Wrexercise/webapp/src/features/jogo/ObjetosPraca.tsx`.
+No fim, imprime a posição de cada recorte para `webapp/src/features/jogo/ObjetosPraca.tsx`.
 
 Uso: python build.py   (gera saida/ e preview/)
 """

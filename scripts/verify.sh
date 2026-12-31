@@ -25,7 +25,7 @@ image_inputs_changed() {
   local base
   base=$(git rev-parse --verify --quiet '@{upstream}') || return 0
   { git diff --name-only "$base"; git ls-files --others --exclude-standard; } |
-    grep -qE '^(deploy/Dockerfile|\.dockerignore|global\.json|Directory\.(Build|Packages)\.props|.*\.csproj|Wrexercise/webapp/package(-lock)?\.json)$'
+    grep -qE '^(deploy/Dockerfile|\.dockerignore|global\.json|Directory\.(Build|Packages)\.props|.*\.csproj|webapp/package(-lock)?\.json)$'
 }
 
 step "Backend: formatação"
@@ -38,19 +38,19 @@ step "Backend: testes unitários e de arquitetura"
 dotnet test --project Wrexercise.UnitTests -c Release --no-build
 
 step "Frontend: dependências"
-(cd Wrexercise/webapp && npm ci --no-audit --no-fund)
+(cd webapp && npm ci --no-audit --no-fund)
 
 step "Frontend: Prettier"
-(cd Wrexercise/webapp && npm run --silent format:check)
+(cd webapp && npm run --silent format:check)
 
 step "Frontend: ESLint"
-(cd Wrexercise/webapp && npm run --silent lint)
+(cd webapp && npm run --silent lint)
 
 step "Frontend: tipos"
-(cd Wrexercise/webapp && npm run --silent typecheck)
+(cd webapp && npm run --silent typecheck)
 
 step "Frontend: build"
-(cd Wrexercise/webapp && npm run --silent build)
+(cd webapp && npm run --silent build)
 
 if [ "$full" = true ]; then
   step "Banco de testes"

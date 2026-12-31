@@ -2,9 +2,10 @@
 **/obj
 **/node_modules
 **/TestResults
-Wrexercise/wwwroot
+wwwroot
 .git
 .env
 docs
 Wrexercise.UnitTests
 Wrexercise.IntegrationTests
+pixel-art

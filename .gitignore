@@ -9,12 +9,12 @@ node_modules/
 *.tsbuildinfo
 
 # Gerado pelo build do frontend
-Wrexercise/wwwroot/
+/wwwroot/
 
 # Evidências em desenvolvimento local
-Wrexercise/evidencias-dev/
-Wrexercise/avatares-dev/
-Wrexercise/mapas-dev/
+/evidencias-dev/
+/avatares-dev/
+/mapas-dev/
 
 # Segredos e configuração local
 .env

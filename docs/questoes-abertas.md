@@ -481,7 +481,7 @@ Não considerar hashes iguais como prova definitiva de fraude.
 
 ## Q021 — Qual será a estratégia de estado?
 
-**Status:** DECIDIDA — ver `decisoes/0055-questoes-resolvidas-pela-implementacao.md`. TanStack Query para dados remotos e estado local do React, sem Redux (`Wrexercise/webapp/AGENTS.md`).
+**Status:** DECIDIDA — ver `decisoes/0055-questoes-resolvidas-pela-implementacao.md`. TanStack Query para dados remotos e estado local do React, sem Redux (`webapp/AGENTS.md`).
 
 Investigar:
 
@@ -730,7 +730,7 @@ A interface deve distinguir progresso confirmado de progresso provisório.
 
 ## Q034 — Como será a folha de avatar em 8 direções?
 
-**Status:** PROPOSTA — ver `decisoes/0039-avatar-em-8-direcoes.md`. Andamento: o base masculino é a folha padrão, a folha já tem as animações do Jogo e as dos esportes (`decisoes/0082-esportes-e-animacoes-por-tipo.md`), e a importação aceita as alturas 4656, 6192 e 10800 px (`Wrexercise/Infrastructure/Files/ValidacaoFolhaAvatar.cs`; seção "Andamento" do ADR).
+**Status:** PROPOSTA — ver `decisoes/0039-avatar-em-8-direcoes.md`. Andamento: o base masculino é a folha padrão, a folha já tem as animações do Jogo e as dos esportes (`decisoes/0082-esportes-e-animacoes-por-tipo.md`), e a importação aceita as alturas 4656, 6192 e 10800 px (`Infrastructure/Files/ValidacaoFolhaAvatar.cs`; seção "Andamento" do ADR).
 
 A folha atual é de lado (256×384, células de 32×32, espelhada para a esquerda). A proposta é trocar por personagens vistos de cima, em 8 direções, gerados no PixelLab.
 

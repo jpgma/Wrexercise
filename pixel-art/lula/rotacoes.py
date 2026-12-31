@@ -68,7 +68,7 @@ def main() -> None:
         print(f"{nome:10s} {tw}×{th} px, caixa {q.getbbox()}")
 
     linhas = [faixa]
-    base = AQUI.parent.parent / "Wrexercise/webapp/public/avatar-base-masculino.png"
+    base = AQUI.parent.parent / "webapp/public/avatar-base-masculino.png"
     if base.exists():
         linhas.append(Image.open(base).convert("RGBA").crop((0, 0, CELULA * 8, CELULA)))
     p = Image.new("RGBA", (CELULA * 8, CELULA * len(linhas)), (0x22, 0x26, 0x33, 255))

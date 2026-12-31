@@ -1,6 +1,6 @@
 # Backend — .NET 10 Native AOT
 
-Complementa o `AGENTS.md` da raiz.
+Complementa o `AGENTS.md` da raiz. Vale para todo o backend: `Features/`, `Infrastructure/` e `Program.cs`, na raiz do repositório.
 
 ## Estrutura de uma fatia
 
@@ -23,7 +23,7 @@ Features/Autenticacao/
 Crie apenas os arquivos necessários. Fatias triviais (ex.: Health) podem ficar só com `Routes.cs`.
 `Infrastructure/` contém somente recursos compartilhados.
 
-`webapp/` é um projeto Node independente, excluído dos itens padrão em `Wrexercise.csproj`. Não remova essa exclusão: sem ela, os arquivos de `node_modules/` entram na publicação.
+`Wrexercise.csproj` fica na raiz do repositório e exclui dos itens padrão tudo o que não é da aplicação: `webapp/` (projeto Node independente), os projetos de teste, `pixel-art/`, `docs/`, `deploy/` e `scripts/`. Não remova essas exclusões: sem elas, os arquivos de `node_modules/` e o código dos testes entram na publicação. Uma pasta nova na raiz que não seja da aplicação entra nessa lista.
 
 Fluxo de um endpoint: autenticação → validação do contrato → regra de negócio → SQL → resposta.
 `Routes.cs` fica fino (grupos, rate limit, `RequireSessao`, ligação rota → handler).
@@ -136,7 +136,7 @@ Arquivo compartilhado (`Respostas.cs`, `Sessoes.cs`): mesmo namespace da fatia; 
 
 - Arquivos em `Infrastructure/Database/Migrations/`, no formato `NNN-kebab-case.sql`, com numeração sequencial.
 - Só avançam: nunca edite uma migração já aplicada, crie outra. O executor recusa arquivos alterados.
-- Nunca rodam na inicialização. Em desenvolvimento, aplique com `dotnet run --project Wrexercise -- migrate`. A implantação já as aplica: em produção (A14), `run.bat --ssh` roda `app/Wrexercise migrate` no celular depois do backup; na pilha local em Docker, `run.bat` roda `docker compose ... run --rm app migrate`. Não há passo manual (ver `docs/decisoes/0001-migracoes-sql.md`).
+- Nunca rodam na inicialização. Em desenvolvimento, aplique com `dotnet run --project Wrexercise.csproj -- migrate`. A implantação já as aplica: em produção (A14), `run.bat --ssh` roda `app/Wrexercise migrate` no celular depois do backup; na pilha local em Docker, `run.bat` roda `docker compose ... run --rm app migrate`. Não há passo manual (ver `docs/decisoes/0001-migracoes-sql.md`).
 
 ## Erros
 

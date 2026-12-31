@@ -5,7 +5,7 @@ Esta constituição não repete as regras do projeto: ela aponta para as fontes 
 ## Fontes de verdade
 
 - `AGENTS.md`: regras do repositório, idioma, regra de nomes, glossário do domínio, organização, proibições, segurança, dependências e commits.
-- `Wrexercise/AGENTS.md` e `Wrexercise/webapp/AGENTS.md`: regras de cada stack.
+- `Features/AGENTS.md` e `webapp/AGENTS.md`: regras de cada stack.
 - `docs/arquitetura.md`: arquitetura, fases de implementação (§18) e itens fora do escopo (§19).
 - `docs/funcionalidades.md`: resumo de todas as funcionalidades (inglês ASD-STE100).
 - `docs/questoes-abertas.md` e `docs/decisoes/`: questões pendentes e ADRs.
