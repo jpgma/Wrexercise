@@ -92,6 +92,38 @@ internal static class SequenciaDias
         return new ResultadoDiasSeguidos(sequencia, descansos, disponiveis.Count(d => d <= hoje), melhor, marcos);
     }
 
+    /// <summary>
+    /// A sequência de um grupo só (página do membro): os treinos do grupo, ligados pelos Descansos que a conta de
+    /// todos os grupos já usou. Ficam só os Descansos entre dois dias do grupo (ou entre um dia dele e hoje), para não
+    /// revelar treinos de outros grupos.
+    /// </summary>
+    /// <param name="dias">Os dias com treino não rejeitado no grupo.</param>
+    /// <param name="descansosUsados">Os <see cref="ResultadoDiasSeguidos.Descansos"/> de todos os grupos.</param>
+    public static (int DiasSeguidos, IReadOnlyList<DateOnly> Descansos) CalcularDoGrupo(
+        IReadOnlyDictionary<DateOnly, bool> dias,
+        IReadOnlyList<DateOnly> descansosUsados,
+        DateOnly hoje)
+    {
+        var descansos = descansosUsados
+            .Where(d => d < hoje
+                && dias.ContainsKey(d.AddDays(-1))
+                && (dias.ContainsKey(d.AddDays(1)) || d.AddDays(1) == hoje))
+            .ToList();
+
+        var sequencia = 0;
+        for (var dia = dias.ContainsKey(hoje) ? hoje : hoje.AddDays(-1); ; dia = dia.AddDays(-1))
+        {
+            if (dias.ContainsKey(dia))
+            {
+                sequencia++;
+            }
+            else if (!descansos.Contains(dia))
+            {
+                return (sequencia, descansos);
+            }
+        }
+    }
+
     /// <summary>A segunda-feira da semana de <paramref name="dia"/>.</summary>
     public static DateOnly GetSegunda(DateOnly dia) => dia.AddDays(-(((int)dia.DayOfWeek + 6) % 7));
 

@@ -60,7 +60,7 @@ Os dias seguidos (`SequenciaDias`) só apareciam no calendário do Perfil e da p
   - Os Descansos grátis dos marcos de 7 e 30 dias são gravados quando a pessoa abre o Jogo (a Loja ou a Energia). Isso só acontece no modo Jogo, uma vez por marco, e só sem um Descanso guardado: sem vaga, o marco espera, e o Descanso chega quando a vaga abrir.
   - `POST /api/jogo/descansos` compra (erros `MODO_JOGO_NECESSARIO`, `DESCANSO_JA_GUARDADO`, `SALDO_INSUFICIENTE`). `GET /api/jogo/loja` devolve `descanso`: `preco`, `guardados`, `maxGuardados`, `usadoEstaSemana` e `modoJogo`.
 - **Visibilidade:**
-  - o calendário do Perfil mostra o dia do Descanso (a página do membro, só com o grupo, não mostra Descansos);
+  - o calendário do Perfil e o da página do membro mostram o dia do Descanso. Na página do membro, o uso é o calculado com todos os grupos, mas só aparece e liga a sequência o Descanso com treino do grupo na véspera e, no dia seguinte, treino do grupo ou hoje: assim, ele não revela treinos de outros grupos. (Revisto em 2027-01-01: antes, a página do membro não usava Descansos, e a sequência dela quebrava onde o resto do app a mantinha);
   - o Início mostra "🔥 N";
   - a praça mostra o fogo e o número ao lado do nome a partir de 3 dias (a bateria da FADIGA tem prioridade), e o Foco "N dias seguidos" a partir de 2;
   - a classificação mostra "N dias seguidos" embaixo do nome, em texto, sem mudar a ordem (o ícone do fogo, ali, já é das semanas seguidas);

@@ -516,7 +516,7 @@ The user cannot change the e-mail.
   - A user gets one free rest day at the day streak milestones of 7 and 30 verified days, one time for each milestone. The server saves it when the user opens the shop or the Energy (`GET /api/jogo/loja`, `GET /api/jogo/energia`).
   - A user keeps a maximum of 1 rest day. With 1, the shop does not sell another, and the free rest day of a milestone waits until the user uses the rest day.
 - `POST /api/jogo/descansos` buys a rest day. Errors: `MODO_JOGO_NECESSARIO` (mode `App`), `DESCANSO_JA_GUARDADO` (the user has 1), `SALDO_INSUFICIENTE`. `GET /api/jogo/loja` returns `descanso`: `preco`, `guardados`, `maxGuardados`, `usadoEstaSemana` and `modoJogo`.
-- In the calendar of the profile, the day of a rest day shows a moon. The legend then shows "Descanso".
+- In the calendar of the profile and of the member page (see 10.2), the day of a rest day shows a moon. The legend then shows "Descanso".
 - The system uses a rest day automatically on a day D without an activity when all of these are true:
   - The streak up to the day before D has 3 or more days with an activity.
   - The week of D (Monday to Sunday) did not use a rest day yet.
@@ -1046,7 +1046,7 @@ The profile shows the data of the current user in all his or her groups:
 
 - Only active members of the group can open it.
 - It shows only data from that group: name, role, progress in this week, completed weeks, the card "Calendário de treinos" and the activities of the member.
-- The calendar has the same rules as in the profile (see 10.1), but it uses only the activities of the member in this group. "Today" comes from the time zone of the group. `GET /api/grupos/{id}/membros/{usuarioId}/perfil` returns `calendario` with the same fields. This calendar does not use rest days (`Descanso`): `descansos` is always empty.
+- The calendar has the same rules as in the profile (see 10.1), but it uses only the activities of the member in this group. "Today" comes from the time zone of the group. `GET /api/grupos/{id}/membros/{usuarioId}/perfil` returns `calendario` with the same fields. This calendar shows the rest days (`Descanso`) to all members of the group. The system calculates their use from all the groups, as in the profile. A rest day shows and connects the streak only when the day before has an activity in this group, and the day after has an activity in this group or is today. A day with an activity only in a different group stops the streak in this calendar.
 - It does not show the e-mail or the achievements.
 
 ### 10.3. Achievements

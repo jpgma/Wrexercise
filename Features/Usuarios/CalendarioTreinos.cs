@@ -5,8 +5,8 @@ namespace Wrexercise.Features.Usuarios;
 
 /// <summary>
 /// O calendário de treinos (ADR 0103): as últimas 5 semanas e os dias seguidos. No próprio Perfil, ele
-/// cruza todos os grupos da pessoa e mostra os Descansos (ADR 0104); na página do membro, só o grupo de quem
-/// vê, sem Descansos.
+/// cruza todos os grupos da pessoa; na página do membro, só o grupo de quem vê. Os dois mostram os Descansos
+/// (ADR 0104).
 /// </summary>
 internal static class CalendarioTreinos
 {
@@ -19,10 +19,16 @@ internal static class CalendarioTreinos
         CancellationToken cancellationToken)
     {
         var carregados = await DiasSeguidosDoUsuario.LoadAsync(connection, null, usuarioId, cancellationToken);
-        return Criar(carregados.Hoje, carregados.Dias, carregados.Resultado);
+        return Criar(
+            carregados.Hoje,
+            carregados.Dias,
+            carregados.Resultado.DiasSeguidos,
+            carregados.Resultado.Descansos);
     }
 
-    /// <summary>O calendário da página do membro: só os treinos deste grupo, no fuso dele.</summary>
+    /// <summary>
+    /// O calendário da página do membro: só os treinos deste grupo, no fuso dele, ligados pelos Descansos.
+    /// </summary>
     public static async Task<CalendarioResponse> LoadDoGrupoAsync(
         NpgsqlConnection connection,
         Guid usuarioId,
@@ -66,23 +72,27 @@ internal static class CalendarioTreinos
             }
         }
 
-        return Criar(hoje, dias, SequenciaDias.Calcular(dias, [], hoje));
+        // O uso dos Descansos depende dos treinos de todos os grupos: a conta é a mesma do Perfil.
+        var global = await DiasSeguidosDoUsuario.LoadAsync(connection, null, usuarioId, cancellationToken);
+        var (diasSeguidos, descansos) = SequenciaDias.CalcularDoGrupo(dias, global.Resultado.Descansos, hoje);
+        return Criar(hoje, dias, diasSeguidos, descansos);
     }
 
     private static CalendarioResponse Criar(
         DateOnly hoje,
         IReadOnlyDictionary<DateOnly, bool> dias,
-        ResultadoDiasSeguidos resultado)
+        int diasSeguidos,
+        IReadOnlyList<DateOnly> descansos)
     {
         var inicio = SequenciaDias.GetSegunda(hoje).AddDays(-7 * (SemanasNoCalendario - 1));
         return new CalendarioResponse(
             hoje,
             inicio,
-            resultado.DiasSeguidos,
+            diasSeguidos,
             dias.Where(d => d.Key >= inicio && d.Key <= hoje)
                 .OrderBy(d => d.Key)
                 .Select(d => new DiaCalendarioResponse(d.Key, d.Value))
                 .ToList(),
-            resultado.Descansos.Where(d => d >= inicio).ToList());
+            descansos.Where(d => d >= inicio).ToList());
     }
 }

@@ -290,6 +290,12 @@ public sealed class UsuariosRoutesTests : IAsyncLifetime
         Assert.Equal(perfil.Calendario.Hoje.AddDays(-5), Assert.Single(perfil.Calendario.Descansos));
         Assert.Contains(perfil.Conquistas, c => c.Codigo == "DiasSeguidos7" && c.Liberada);
 
+        // A página do membro usa os mesmos Descansos, para qualquer pessoa do grupo.
+        var bia = await _host.AddMembroAsync(grupoId, nome: "Bia");
+        var doGrupo = (await GetPerfilAsync(bia, grupoId, ana.Id)).Calendario;
+        Assert.Equal(8, doGrupo.DiasSeguidos);
+        Assert.Equal(perfil.Calendario.Descansos, doGrupo.Descansos);
+
         var energia = (await ana.Client.GetFromJsonAsync(
             "/api/jogo/energia", AppJsonContext.Default.EnergiaResponse, Token))!;
         Assert.Equal(15, energia.Detalhamento.DiasSeguidos);

@@ -111,6 +111,44 @@ public class SequenciaDiasTests
         Assert.Equal(1, resultado.DiasSeguidos);
     }
 
+    private static (int DiasSeguidos, IReadOnlyList<DateOnly> Descansos) CalcularDoGrupo(
+        int[] treinos,
+        int[] descansosUsados) =>
+        SequenciaDias.CalcularDoGrupo(
+            treinos.ToDictionary(Dia, _ => true),
+            descansosUsados.Select(Dia).ToList(),
+            Hoje);
+
+    [Fact]
+    public void DoGrupo_DescansoLigaSemSomar()
+    {
+        var (diasSeguidos, descansos) = CalcularDoGrupo([0, 1, 3, 4, 5], [2]);
+
+        Assert.Equal(5, diasSeguidos);
+        Assert.Equal([Dia(2)], descansos);
+    }
+
+    [Fact]
+    public void DoGrupo_DescansoOntem_HojeSemTreino_MantemASequencia()
+    {
+        var (diasSeguidos, descansos) = CalcularDoGrupo([2, 3, 4], [1]);
+
+        Assert.Equal(3, diasSeguidos);
+        Assert.Equal([Dia(1)], descansos);
+    }
+
+    [Theory]
+    [InlineData(new[] { 0, 1, 4, 5 })] // véspera só em outro grupo
+    [InlineData(new[] { 0, 3, 4, 5 })] // dia seguinte só em outro grupo
+    [InlineData(new int[0])]
+    public void DoGrupo_DescansoSemTreinoDoGrupoAoLado_NaoAparece(int[] treinos)
+    {
+        var (diasSeguidos, descansos) = CalcularDoGrupo(treinos, [2]);
+
+        Assert.Equal(treinos.TakeWhile((d, i) => d == i).Count(), diasSeguidos);
+        Assert.Empty(descansos);
+    }
+
     [Fact]
     public void Marcos_GuardamOPrimeiroDiaDeCada()
     {
